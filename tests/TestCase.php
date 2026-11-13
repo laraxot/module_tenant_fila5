@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Mockery;
+use Mockery\CompositeExpectation;
 use Mockery\Expectation;
 use Mockery\MockInterface;
 use Modules\Tenant\Models\BaseModel;
@@ -329,10 +330,12 @@ abstract class TestCase extends BaseTestCase
      *
      * Statico: usabile anche dentro closure `static function` dei mock.
      */
-    public static function expectMockery(MockInterface $mock, string $method): Expectation
+    public static function expectMockery(MockInterface $mock, string $method): Expectation|CompositeExpectation
     {
+        // Mockery restituisce una CompositeExpectation (anche per un solo metodo): prima l'assert
+        // accettava solo Expectation e ogni test che usava questo helper falliva.
         $expectation = $mock->shouldReceive($method);
-        Assert::assertInstanceOf(Expectation::class, $expectation);
+        Assert::assertTrue($expectation instanceof Expectation || $expectation instanceof CompositeExpectation);
 
         return $expectation;
     }
