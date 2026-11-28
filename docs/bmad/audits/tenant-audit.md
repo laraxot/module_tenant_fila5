@@ -4,23 +4,17 @@ type: audit
 status: review
 updated: 2026-11-16
 module: Tenant
-<<<<<<< .merge_file_xkRAiz
-<<<<<<< .merge_file_RDwQrY
-qmd: "audit approfondito Tenant risoluzione tenant Host header TrustHosts policy bypass tenant admin DatabaseConfig password sushi PHPStan Pest"
-=======
+tags: [tenant, bmad, audit, security]
+created: 2026-11-16
+issues:
+  - "https://github.com/laraxot/module_tenant_fila5/issues/1"
+discussions:
+  - "https://github.com/laraxot/platform/discussions/304"
 qmd: "audit approfondito Tenant inventario risoluzione tenant Host header TrustHosts policy bypass tenant admin DatabaseConfig password sushi Filament Actions PHPStan Pest"
->>>>>>> .merge_file_JaXCLH
-=======
-qmd: "audit approfondito Tenant inventario PHPStan Pest policy Filament Actions risoluzione Host header TrustHosts bypass admin DatabaseConfig password sushi"
->>>>>>> .merge_file_KDTYcS
 ---
 
 # Audit approfondito — Tenant
 
-<<<<<<< .merge_file_xkRAiz
-<<<<<<< .merge_file_RDwQrY
-=======
->>>>>>> .merge_file_KDTYcS
 ## Metodo
 
 Source-first (2026-11-16): inventario filesystem, `rg` su policy/marker/label,
@@ -44,7 +38,6 @@ inventata. Pest dichiarato solo se eseguito.
 | Occorrenze `return true` in Policy | 2 |
 | Ratio test/app | 1.16 |
 
-<<<<<<< .merge_file_xkRAiz
 ## Scopo (da docs esistenti / codice)
 
 ## Lo scopo in una frase **Tenant permette a una sola installazione di servire piu' enti senza che nessuno veda i dati dell'altro, e di farlo cambiando configurazione invece che codice.**
@@ -79,10 +72,6 @@ Vedi [piano-miglioramento.md](../piano-miglioramento.md).
 - [audit.md](../audit.md)
 - [ECC](../../ecc/tenant-ecc-audit.md)
 - [Story](../stories/module-bmad-audit.story.md)
-=======
->>>>>>> .merge_file_JaXCLH
-=======
->>>>>>> .merge_file_KDTYcS
 SSoT dei finding del modulo. Sintesi: [audit.md](../audit.md) · ECC: [tenant-ecc-audit.md](../../ecc/tenant-ecc-audit.md) · Story: [module-bmad-audit.story.md](../stories/module-bmad-audit.story.md) · Piano: [piano-miglioramento.md](../piano-miglioramento.md).
 
 ## Perché esiste (business)

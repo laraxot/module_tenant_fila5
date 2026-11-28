@@ -4,15 +4,13 @@ type: audit
 status: review
 updated: 2026-11-16
 module: Tenant
-<<<<<<< .merge_file_uOvSOk
-<<<<<<< .merge_file_5K2YOA
-qmd: "audit BMAD Tenant sintesi Host header TrustHosts tenant admin bypass DatabaseConfig password PHPStan Pest skip"
-=======
-qmd: "audit BMAD Tenant sintesi source-first qualità Host header TrustHosts tenant admin bypass DatabaseConfig password PHPStan Pest skip"
->>>>>>> .merge_file_eH8bSk
-=======
-qmd: "audit BMAD Tenant source-first qualità sintesi Host header TrustHosts admin bypass DatabaseConfig password PHPStan Pest skip"
->>>>>>> .merge_file_uFY7lr
+tags: [tenant, bmad, audit]
+created: 2026-11-16
+issues:
+  - "https://github.com/laraxot/module_tenant_fila5/issues/1"
+discussions:
+  - "https://github.com/laraxot/platform/discussions/304"
+qmd: "audit BMAD Tenant source-first qualità sintesi Host header TrustHosts tenant admin bypass DatabaseConfig password PHPStan Pest skip"
 ---
 
 # Audit BMAD — Tenant
@@ -24,7 +22,6 @@ SSoT dettagliata: [audits/tenant-audit.md](./audits/tenant-audit.md). Questo fil
 | Metrica | Valore |
 |---|---:|
 | PHP `app/` | 56 |
-<<<<<<< .merge_file_5K2YOA
 | Test | 65 |
 | Resources | 1 |
 | Actions | 19 |
@@ -39,8 +36,6 @@ SSoT dettagliata: [audits/tenant-audit.md](./audits/tenant-audit.md). Questo fil
 - PHPStan modulo / `Modules`: 0 errori (verifica 2026-11-16).
 - Pest: da eseguire in ambiente testing non produttivo.
 - Security/runtime: story figlie su finding P0/P1 dell'audit dettagliato.
-=======
->>>>>>> .merge_file_eH8bSk
 | Test (file PHP / `*Test.php`) | 65 / 45 |
 | Resources | 1 |
 | Actions | 19 |

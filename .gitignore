@@ -156,25 +156,17 @@ rector.php
 phpinsights.php
 .php-cs-fixer.php
 .php-cs-fixer.dist.php
-<<<<<<< .merge_file_f97o1o
-<<<<<<< .merge_file_RJJumv
-=======
 tests/coverage-*.*
 docs/screenshots/
 
 # graphify lanciato su tests/ scrive tests/graphify-out/: output rigenerabile, mai committare
 tests/graphify-out/
->>>>>>> .merge_file_TSsUWM
 
 # screenshot di comparazione visiva (artefatti locali)
 docs/project/visual-comparison/
 docs/visual-comparison/
-<<<<<<< .merge_file_f97o1o
-=======
 tests/coverage-*.*
 docs/screenshots/
->>>>>>> .merge_file_8hGECH
-=======
 
 # fila5-guard: mai nel repo di un modulo/tema
 /laravel/
@@ -205,4 +197,3 @@ docs/**/backups/
 
 # Indice vettoriale locale (non versionare)
 ruvector.db
->>>>>>> .merge_file_TSsUWM
