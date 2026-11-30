@@ -2,6 +2,7 @@
 type: contract
 status: proposed
 action: <FQCN>
+qmd: "template operazione contratto comportamento tenant"
 ---
 
 # <operazione> — contratto comportamentale
@@ -21,9 +22,9 @@ Riferimento nel codice: `@contract docs/contracts/<file>.md`
 
 | ID | Regola | Verifica |
 |---|---|---|
-| `<MODULE>-INV-1` | <regola che deve restare vera> | <test o controllo ripetibile> |
+| `TENANT-<AREA>-INV-1` | <regola che deve restare vera> | <test o controllo ripetibile> |
 
-Gli ID sono stabili: un test Pest li usa come `group` (`--group=<MODULE>-INV-1`).
+Gli ID sono stabili: un test Pest li usa come `group` (`--group=TENANT-<AREA>-INV-1`).
 
 ## Effetti collaterali
 
@@ -36,4 +37,3 @@ Gli ID sono stabili: un test Pest li usa come `group` (`--group=<MODULE>-INV-1`)
 ## Non fa
 
 - <confine esplicito del contratto>
-
