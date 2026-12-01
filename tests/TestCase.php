@@ -83,10 +83,9 @@ abstract class TestCase extends BaseTestCase
     public Closure $createTestData;
 
     /**
-     * @param  Application  $app
      * @return array<int, class-string>
      */
-    protected function getPackageProviders($app): array
+    protected function getPackageProviders(Application $app): array
     {
         return [
             XotServiceProvider::class,

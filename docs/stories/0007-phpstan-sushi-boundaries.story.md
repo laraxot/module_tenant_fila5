@@ -151,3 +151,30 @@ i tre test coverage Tenant, senza allargare questa ownership.
 - PHP Insights: binario non disponibile in `vendor/bin`.
 - `graphify update .`: tentato con timeout controllato; non ha acquisito entro 20s
   il lock condiviso già presente, quindi nessun lock è stato rimosso o rubato.
+
+## Esito della lane PHPStan, param senza tipo nativo (4 segnalazioni)
+
+Il run su `Modules` intero ha segnalato `typeCoverage.paramTypeCoverage` su quattro parametri:
+
+| Punto | Scopo | Tipo scelto | Perche' |
+|---|---|---|---|
+| `app/Models/Traits/SushiToJson.php`, closure `creating`, `updating`, `deleting` in `bootSushiToJson()` | sincronizzano il file JSON del tenant con il record Eloquent in scrittura | `function (self $model)` | In un trait `self` e' la classe che lo usa, cioe' l'oggetto su cui Eloquent spara l'evento (`eloquent.creating: <static::class>` passa `$this`). Le closure chiamano su `$model` metodi del trait (`getJsonFile()`, `loadExistingData()`, `saveToJson()`, `authId()`), che `Model` non ha. |
+| `tests/TestCase.php`, `getPackageProviders($app)` | elenca i provider del modulo per l'harness | `Application $app` (contratto `Illuminate\Contracts\Foundation\Application`, gia' importato) | La classe base e' `Illuminate\Foundation\Testing\TestCase` e non Orchestra: il metodo non ridefinisce nulla e nessuno lo chiama. Il contratto e' piu' largo di `Illuminate\Foundation\Application` usato da `XotBaseTestCase`, quindi resta compatibile (controvarianza) se il TestCase passasse a quella base. |
+
+Le tre closure erano gia' ancorate con un `@var static` inline su una variabile d'appoggio `$modelWithTrait`. Il tipo
+nativo sul parametro la rende superflua: alias e `@var` sono stati tolti e il corpo usa `$model`. Comportamento invariato.
+I trait gemelli `SushiToCsv` e `SushiToJsons` tipizzano `Model $model` e poi `Assert::isInstanceOf($model, self::class)`:
+stesso effetto, due forme diverse nello stesso modulo (vedi osservazioni di ridondanza nel resoconto della lane).
+
+Verifica:
+
+- `php -l`, Pint: ok sui due file.
+- `phpstan analyse` su trait, `TestCase.php`, `BaseModelJson`, `TestSushiModel` e i due fixture Sushi, neon privato: exit 0, `[OK] No errors`.
+- Pest sui 7 file di test che toccano il trait: 27 passati e 52 falliti **prima e dopo**, elenco dei test identico. Tutti i
+  rossi sono `LogicException: Model::bootIfNotBooted may not be called on model [...TestSushiModel] while it is being booted`:
+  `Sushi::bootSushi()` (calebporzio/sushi 2.5.4) fa `new static` durante il boot e Laravel 13 lo vieta. E' un guasto di
+  ambiente preesistente, non legato a questa lane, ma significa che nessun test esistente esercita le tre closure.
+- Verifica di sostituzione: script fuori repo che registra `bootSushiToJson()` su `TestSushiModel`, crea l'istanza con
+  `newInstanceWithoutConstructor()` (senza boot) e spara `eloquent.creating|updating|deleting`: le tre closure accettano
+  l'oggetto senza `TypeError`.
+- `typeCoverage.paramTypeCoverage` si vede solo nel run `Modules` intero: lo esegue il coordinatore.
