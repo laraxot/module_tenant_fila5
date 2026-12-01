@@ -7,11 +7,11 @@
       "fullPage": false,
       "settleMs": 1500,
       "captured": {
-        "at": "2026-11-25T22:29:38.644Z",
+        "at": "2026-12-01T11:27:10.423Z",
         "status": 200,
-        "url": "http://laravelpizza.local/tenant/admin/login",
-        "bytes": 9882,
-        "sha256": "6ed4cc1c1dcfed010d2a7b34da72d6e55045bf1671d37a044704ba39ca5080c5"
+        "url": "http://trade.local/tenant/admin/login",
+        "bytes": 9306,
+        "sha256": "32c02e107e32648f1d6af58df2f0ce2cc06fa519fde90a7b36be206f8b2f9cd5"
       }
     },
     {
@@ -21,11 +21,11 @@
       "fullPage": false,
       "settleMs": 1500,
       "captured": {
-        "at": "2026-11-25T22:29:45.316Z",
+        "at": "2026-12-01T11:27:18.068Z",
         "status": 200,
-        "url": "http://laravelpizza.local/tenant/admin",
-        "bytes": 11730,
-        "sha256": "783a657709ea44ebff2fffcae6382aa349907671bfe5edb82b8537d92c403676"
+        "url": "http://trade.local/tenant/admin",
+        "bytes": 11526,
+        "sha256": "4fd4dd8258191bbe6a7162c99d9c300b589a912d21d154a6a5ab2cf32eab734e"
       }
     },
     {
@@ -35,11 +35,11 @@
       "fullPage": false,
       "settleMs": 1500,
       "captured": {
-        "at": "2026-11-25T22:29:49.202Z",
+        "at": "2026-12-01T11:27:22.117Z",
         "status": 200,
-        "url": "http://laravelpizza.local/tenant/admin/domains/create",
-        "bytes": 17560,
-        "sha256": "eb01908807e7b2c97e5392f0b32ec61c300a9b6fb697200a4fb80223315e43f4"
+        "url": "http://trade.local/tenant/admin/domains/create",
+        "bytes": 17202,
+        "sha256": "f75271079a48d13f8027c4472ef61a528cde9773a70e93486918b09d972784af"
       }
     },
     {
@@ -63,11 +63,11 @@
       "fullPage": false,
       "settleMs": 1500,
       "captured": {
-        "at": "2026-11-25T22:29:57.206Z",
+        "at": "2026-12-01T11:27:29.381Z",
         "status": 200,
-        "url": "http://laravelpizza.local/tenant/admin/setting",
-        "bytes": 23614,
-        "sha256": "f2573de5e5a7a7b56c78c42867256d8fe910aa451d510ee53751a3779006a4a8"
+        "url": "http://trade.local/tenant/admin/setting",
+        "bytes": 22204,
+        "sha256": "9316161e58496dddb0656e82ee8194d8dd233b90b85301bb4dced8cef5104f1a"
       }
     }
   ]

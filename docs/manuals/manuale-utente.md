@@ -149,3 +149,17 @@ Il pulsante **Salva** scrive nel file `config/{tenant}/metatag.php` tramite
 - `laravel/Modules/Tenant/app/Datas/TenantConfigData.php`
 - `laravel/Modules/Tenant/lang/it/` (`domain.php`, `domain_form.php`, `setting.php`, `tenant.php`)
 - `route:list --path=tenant/admin` (9 route)
+
+## Riferimenti semantici per gli agenti AI (@see)
+
+@see laravel/Modules/Tenant/app/Providers/Filament/AdminPanelProvider.php
+@see laravel/Modules/Tenant/app/Filament/Pages/Dashboard.php
+@see laravel/Modules/Tenant/app/Filament/Pages/SettingPage.php
+@see laravel/Modules/Tenant/app/Filament/Resources/DomainResource.php
+@see laravel/Modules/Tenant/app/Models/Domain.php
+@see laravel/Modules/Tenant/app/Actions/Domains/GetDomainsArrayAction.php
+@see laravel/Modules/Tenant/app/Datas/TenantConfigData.php
+@see laravel/Modules/Tenant/lang/it/domain.php
+@see laravel/Modules/Tenant/lang/it/domain_form.php
+@see laravel/Modules/Tenant/lang/it/setting.php
+@see laravel/Modules/Tenant/docs/manuals/screenshots.json
