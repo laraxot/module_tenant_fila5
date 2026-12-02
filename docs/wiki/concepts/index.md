@@ -1,8 +1,8 @@
 ---
-qmd: "Index"
+qmd: "index"
 issues: []
 discussions: []
-title: "Index"
+title: "concepts index — Tenant"
 type: index
 tags: [concepts, Tenant]
 created: 2026-05-11

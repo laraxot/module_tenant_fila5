@@ -21,15 +21,7 @@ it('computes the next id when stored ids are strings', function (): void {
     $file = tempnam(sys_get_temp_dir(), 'sushi').'.json';
     file_put_contents($file, '[]');
 
-<<<<<<< .merge_file_re0SzZ
-<<<<<<< .merge_file_zLAGH4
-    $record = new class() extends Model implements HasSushiToJson
-=======
     $record = new class extends Model implements HasSushiToJson
->>>>>>> .merge_file_mhPgSP
-=======
-    $record = new class extends Model implements HasSushiToJson
->>>>>>> .merge_file_MTJKjp
     {
         public static string $file = '';
 

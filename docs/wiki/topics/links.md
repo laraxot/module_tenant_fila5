@@ -34,16 +34,10 @@ _Fonte: `it/links.md`_
 
 ## Collegamenti tra versioni di links.md
 * [links.md](../../../Gdpr/docs/links.md)
-<<<<<<< .merge_file_Unk17r
 * [links.md](../../../Notify/docs/links.md)
 * [links.md](../../../xot/docs/ci/links.md)
 * [links.md](../../../xot/docs/open_sources/links.md)
 * [links.md](../../../User/docs/links.md)
-=======
-* [links.md](../../../Notify/docs/raw/root-import/links-1.md)
-* [links.md](../../../xot/docs/ci/links.md)
-* [links.md](../../../xot/docs/open_sources/links.md)
->>>>>>> .merge_file_BYCJQp
 * [links.md](../../../Lang/docs/links.md)
 * [links.md](../../../Job/docs/links.md)
 * [links.md](links/links.md)

@@ -1,0 +1,74 @@
+{
+  "shots": [
+    {
+      "name": "login",
+      "path": "/tenant/admin/login",
+      "auth": false,
+      "fullPage": false,
+      "settleMs": 1500,
+      "captured": {
+        "at": "2026-12-01T11:27:10.423Z",
+        "status": 200,
+        "url": "http://trade.local/tenant/admin/login",
+        "bytes": 9306,
+        "sha256": "32c02e107e32648f1d6af58df2f0ce2cc06fa519fde90a7b36be206f8b2f9cd5"
+      }
+    },
+    {
+      "name": "dashboard",
+      "path": "/tenant/admin",
+      "auth": true,
+      "fullPage": false,
+      "settleMs": 1500,
+      "captured": {
+        "at": "2026-12-01T11:27:18.068Z",
+        "status": 200,
+        "url": "http://trade.local/tenant/admin",
+        "bytes": 11526,
+        "sha256": "4fd4dd8258191bbe6a7162c99d9c300b589a912d21d154a6a5ab2cf32eab734e"
+      }
+    },
+    {
+      "name": "domini-crea",
+      "path": "/tenant/admin/domains/create",
+      "auth": true,
+      "fullPage": false,
+      "settleMs": 1500,
+      "captured": {
+        "at": "2026-12-01T11:27:22.117Z",
+        "status": 200,
+        "url": "http://trade.local/tenant/admin/domains/create",
+        "bytes": 17202,
+        "sha256": "f75271079a48d13f8027c4472ef61a528cde9773a70e93486918b09d972784af"
+      }
+    },
+    {
+      "name": "domini-modifica",
+      "path": "/tenant/admin/domains/localhost/edit",
+      "auth": true,
+      "fullPage": false,
+      "settleMs": 1500,
+      "captured": {
+        "at": "2026-11-25T22:29:53.260Z",
+        "status": 200,
+        "url": "http://laravelpizza.local/tenant/admin/domains/localhost/edit",
+        "bytes": 18902,
+        "sha256": "5edcf7d553eb69bd6c7cc4e32d59974d07312ac6d4b60af9ad746b3543136420"
+      }
+    },
+    {
+      "name": "impostazioni",
+      "path": "/tenant/admin/setting",
+      "auth": true,
+      "fullPage": false,
+      "settleMs": 1500,
+      "captured": {
+        "at": "2026-12-01T11:27:29.381Z",
+        "status": 200,
+        "url": "http://trade.local/tenant/admin/setting",
+        "bytes": 22204,
+        "sha256": "9316161e58496dddb0656e82ee8194d8dd233b90b85301bb4dced8cef5104f1a"
+      }
+    }
+  ]
+}
