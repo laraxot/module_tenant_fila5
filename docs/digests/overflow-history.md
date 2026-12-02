@@ -7,7 +7,14 @@ qmd: "digest ceiling 100 overflow-history"
 
 # Overflow history (ceiling 100)
 
-Overflow force-cap: 251 file oltre target 100.
+Overflow force-cap: 256 file oltre target 100.
+
+### `_integration/archive/to-integrate.md` — to integrate
+
+
+# to integrate
+
+Placeholder vuoto: nessun contenuto disponibile. File preservato per compatibilita' dei link storici; se il documento serve, ripopolare o consolidare nel canonico di competenza.
 
 ### `_integration/tenant.md` — tenant
 
@@ -45,12 +52,12 @@ Stub **DRY**: policy nella wiki di progetto; discussione e ragionamenti in GitHu
 ## Link operativi (relativi al repo)
 
 - Regola canonica: [../../../../docs/wiki/rules/validation-post-edit-rule.md](../../../../docs/wiki/rules/validation-post-edit-rule.md)
-- How-to issue ↔ wiki: [../../../../bashscripts/ai/wiki/how-to/git-github.md#github-issue-agent-discipline](../../../../bashscripts/ai/wiki/how-to/git-github.md#github-issue-agent-discipline)
+- How-to issue ↔ wiki: [../../../../docs/wiki/how-to/github-issue-agent-discipline.md](../../../../docs/wiki/how-to/github-issue-agent-discipline.md)
 - Prompt LLM: [../../../../bashscripts/tools/prompts/llm-wiki.txt](../../../../bashscripts/tools/prompts/llm-wiki.txt) §3 (FLVP)
 
 ## Perché questo file
 
-Chi lavora solo nel subtree del modulo/tema trova subito la policy globale senza copiare 
+Chi lavora solo nel subtree del modulo/tema trova subito la policy globale senza copiare contenuti lunghi.
 
 ### `ai-methodologies.md` — AI Methodologies Handbook
 
@@ -61,7 +68,7 @@ This file is a DRY local index for AI workflows in this module or theme.
 ## Canonical Sources
 
 - [OpenViking Integration Guide](../../../../docs/openviking-integration.md)
-- [AI Methodologies Integration](../../../../bashscripts/ai/wiki/memories/agent-conduct-tooling.md#ai-methodologies-integration)
+- [AI Methodologies Integration](../../../../docs/project/ai-methodologies-integration.md)
 - [Root Docs Index](../../../../docs/index.md)
 
 ## Local Workflow
@@ -80,7 +87,6 @@ This file is a DRY local index for AI workflows in this module or theme.
 https://github.com/InterNACHI/modular
 
 ### `api-integration.md` — api-integration
-
 
 
 ### `api.md` — API Reference: Tenant Module
@@ -130,7 +136,7 @@ For strict coding standards, Filament extension rules, and PHPStan guidelines, p
 
 **Data**: 2025-01-22
 **Metodologia**: Super Mucca - La Litigata Interna
-**File**: `app/Actions/Config/GetTenantConfigValueAction.php`
+**File**: `app/Actions/Config/ResolveTenantConfigValueAction.php`
 
 ---
 
@@ -152,7 +158,7 @@ L'utente chiede: "Al posto di `$group = collect(explode('.', $key))->first();` n
 # Decisione: Arr::first() vs collect()->first()
 
 **Metodologia**: Super Mucca - La Litigata Interna
-**File**: `app/Actions/Config/GetTenantConfigValueAction.php`
+**File**: `app/Actions/Config/ResolveTenantConfigValueAction.php`
 
 ---
 
@@ -196,7 +202,6 @@ L'utente chiede: "Al posto di `$group = collect(explode('.', $key))->first();` n
 ### `best-practices.md` — best-practices
 
 
-
 ### `binary-assets.md` — Asset binari
 
 
@@ -221,42 +226,18 @@ Stub **DRY**: policy nella wiki di progetto; discussione e ragionamenti in GitHu
 ## Link operativi (relativi al repo)
 
 - Regola canonica: [../../../../docs/wiki/rules/validation-post-edit-rule.md](../../../../docs/wiki/rules/validation-post-edit-rule.md)
-- How-to issue ↔ wiki: [../../../../../bashscripts/ai/wiki/how-to/git-github.md#github-issue-agent-discipline](../../../../../bashscripts/ai/wiki/how-to/git-github.md#github-issue-agent-discipline)
+- How-to issue ↔ wiki: [../../../../docs/wiki/how-to/github-issue-agent-discipline.md](../../../../docs/wiki/how-to/github-issue-agent-discipline.md)
 - Prompt LLM: [../../../../bashscripts/tools/prompts/llm-wiki.txt](../../../../bashscripts/tools/prompts/llm-wiki.txt) §3 (FLVP)
 
 ## Perché questo file
 
-Chi lavora solo nel subtree del modulo/tema trova subito
-
-### `bmad/ai-methodologies.md` — AI Methodologies Handbook
-
-# AI Methodologies Handbook
-
-This file is a DRY local index for AI workflows in this module or theme.
-
-## Canonical Sources
-
-- [OpenViking Integration Guide](../../../../docs/openviking-integration.md)
-- [AI Methodologies Integration](../../../../../bashscripts/ai/wiki/memories/agent-conduct-tooling.md#ai-methodologies-integration)
-- [Root Docs Index](../../../../docs/index.md)
-
-## Local Workflow
-
-1. Read the local docs index before changing anything in this module or theme.
-2. Update the relevant local docs file.
-3. Update the local docs index (`README.md`, `index.md`, or `00-index.md`).
-4. Only then index the docs folder with OpenViking.
-5. Use BMAD for requirements, GSD for execution, and Ralph Loop for longer autonomous iterations.
-
-## OpenViking Rule
-
+Chi lavora solo nel subtree del modulo/tema trova subito la policy globale senza copiare contenuti lungh
 
 ### `bmad/alternatives.md` — alternatives
 
 https://github.com/InterNACHI/modular
 
 ### `bmad/api-integration.md` — api-integration
-
 
 
 ### `bmad/architecture/module-boundary.md` — Tenant — architettura
@@ -351,7 +332,6 @@ inventata. Pest dichiarato solo se eseguito.
 ### `bmad/best-practices.md` — best-practices
 
 
-
 ### `bmad/bmad-dossier.md` — Tenant — BMAD dossier
 
 # Tenant — BMAD dossier
@@ -397,10 +377,6 @@ Multi-tenancy e contesto organizzativo. L'inventario corrente misura 53 file app
 > ancorate a file e simboli reali (riverificate il 2026-11-16: le voci su
 > `ConfigResolverRegistry`, `StandardConfigResolver` e `TenantService` erano obsolete e
 > sono state rimosse — `app/Services` non esiste, la logica è in Action).
-=======
-> ancorate a file e simboli reali (riverificate il 2026-11-16: le voci su
-> `ConfigResolverRegistry`, `StandardConfigResolver` e `TenantService` erano obsolete e
-> sono state rimosse — `app/Services` non esiste, la logica è in Action).
 > Il brainstorming di dettaglio per area è negli shard.
 
 ## Shard
@@ -418,18 +394,6 @@ All notable changes to `:package_name` will be documented in this file.
 ## 1.0.0 - 202X-XX-XX
 
 - initial release
-
-### `bmad/confidence-guidelines.md` — Massimizzare il livello di confidenza
-
-# Massimizzare il livello di confidenza
-
-1. **Test automatizzati**: copertura >90%, includi test unitari, integrazione, e fine‑to‑end.
-2. **CI/CD**: esegui tutti i test su ogni commit, blocca merge se falliscono.
-3. **Analisi statica**: PHPStan, Psalm e Laravel Pint al livello massimo.
-4. **Revisione del codice**: code‑review obbligatoria con checklist di qualità.
-5. **Monitoraggio in produzione**: New Relic / Sentry per errori e performance.
-6. **Documentazione**: mantieni aggiornati doc e changelog.
-7. **Rollback rapido**: feature flags e versioni per tornare indietro.
 
 ### `bmad/coverage.md` — Tenant Module Test Coverage
 
@@ -495,7 +459,7 @@ Collegare ogni decisione a story BMAD, mantenere il second brain e chiudere i du
 
 # Epics — Tenant
 
-Origine: [audits/tenant-audit.md](./audits/tenant-audit.md). Epic storici: [epics/tenant-config-resolution.md](./epics/tenant-config-resolution.md), [epics/module-roadmap.md](./epics/module-roadmap.md). Story di coordinamento: [0005-module-bmad-audit.story.md](stories/0005-module-bmad-audit.story.md).
+Origine: [audits/tenant-audit.md](./audits/tenant-audit.md). Epic storici: [epics/tenant-config-resolution.md](./epics/tenant-config-resolution.md), [epics/module-roadmap.md](./epics/module-roadmap.md). Story di coordinamento: [module-bmad-audit.story.md](./stories/module-bmad-audit.story.md).
 
 Ordine di valore: prima l'isolamento fra enti (A), poi chi amministra (B), poi i segreti (C).
 
@@ -504,7 +468,7 @@ Ordine di valore: prima l'isolamento fra enti (A), poi chi amministra (B), poi i
 **Perché:** il tenant deriva dall'host; un `Host:` forgiato su un vhost catch-all seleziona la config di un altro ente.
 
 - Task: attivare `TrustHosts` (pattern dai domini in `config/<tenant>/`) oppure documentare e verificare il vhost/`server_name` esplicito.
-- AC: un host non elencato non seleziona un tenant diverso dal default; test su `GetT
+- AC: un host non elencato non seleziona un tenant diverso dal default; test su `GetTenantNam
 
 ### `bmad/livewire-inventory.md` — Inventario: Livewire HTTP → Filament — modulo Tenant
 
@@ -626,143 +590,59 @@ automaticamente, va verificato chi lo registra.
 - Inventario docs/: bmad/ molto esteso; wiki/ duplicati maiuscole
 - Wiki: docs/wiki/module-purpose.md creato
 
-### `bmad/stories/0002-continuazione-domani.story.md` — Continuazione domani
-
-# Continuazione domani
-
-## Context and Problem Statement
-
-Problema e obiettivo sono descritti nel Decision Outcome (migrazione automatica a MADR).
-
-## Decision Drivers
-
-- Richiesta utente / acceptance criteria della story
-- Vincoli BMAD, second brain, Pest gate e dati sacri
-
-## Considered Options
-
-- Status quo (non fare)
-- Implementare come descritto nel Decision Outcome
-
-## Decision Outcome
-
-Scelta: **implementare**, perché i driver sopra.
+### `bmad/stories/8.2-phpstan-l10-tenant-sushi-fixes.story.md` — BMAD Story 8.2: PHPStan L10 Tenant Module (81 errors → 0)
 
 
-### `bmad/stories/0003-docs-reorg-core.story.md` — Story — riorganizzazione docs core: Tenant
+# BMAD Story 8.2: PHPStan L10 Tenant Module (81 errors → 0)
 
-# Story — riorganizzazione docs core: Tenant
+**Fase**: Risoluzione sistematica errori PHPStan L10 nel modulo Tenant.
 
-## Context and Problem Statement
+## Summary
 
-Problema e obiettivo sono descritti nel Decision Outcome (migrazione automatica a MADR).
+Risolti 81 errori PHPStan L10 nel modulo Tenant, principalmente nel trait `SushiToJson` e nelle sue implementazioni.
 
-## Decision Drivers
+## Root Causes & Solutions
 
-- Richiesta utente / acceptance criteria della story
-- Vincoli BMAD, second brain, Pest gate e dati sacri
-
-## Considered Options
-
-- Status quo (non fare)
-- Implementare come descritto nel Decision Outcome
-
-## Decision Outcome
-
-Scelta: **implementare**, perché i driver sopra.
-
-
-### `bmad/stories/0004-docs-zen-conventions.story.md` — Tenant — bonifica docs `.md`
-
-# Tenant — bonifica docs `.md`
-
-## Context and Problem Statement
-
-Lane C dello swarm `laravel/Modules/Xot/docs/bmad/stories/docs-zen-conventions-swarm.story.md`: nomi e
-frontmatter erano gia' a norma, restava rumore da template generici e 4 file senza `qmd`.
-
-## Decision Drivers
-
-- Richiesta utente / acceptance criteria della story
-- Vincoli BMAD, second brain, Pest gate e dati sacri
-
-## Considered Options
-
-- Status quo (non fare)
-- Implementare come descritto nel Decision Outcome
-
-## Decision Outcome
-
-Scelta: **implementare**, perché i driver sopra.
-
-### `bmad/stories/0006-module-bmad-baseline-audit.story.md` — Story — Tenant: baseline BMAD
-
-# Story — Tenant: baseline BMAD
-
-## Context and Problem Statement
-
-Problema e obiettivo sono descritti nel Decision Outcome (migrazione automatica a MADR).
-
-## Decision Drivers
-
-- Richiesta utente / acceptance criteria della story
-- Vincoli BMAD, second brain, Pest gate e dati sacri
-
-## Considered Options
-
-- Status quo (non fare)
-- Implementare come descritto nel Decision Outcome
-
-## Decision Outcome
-
-Scelta: **implementare**, perché i driver sopra.
-
-
-### `bmad/stories/0007-phpstan-modules-zero.story.md` — Story: PHPStan zero — Tenant
-
-# Story: PHPStan zero — Tenant
-
-## Context and Problem Statement
-
-Problema e obiettivo sono descritti nel Decision Outcome (migrazione automatica a MADR).
-
-## Decision Drivers
-
-- Richiesta utente / acceptance criteria della story
-- Vincoli BMAD, second brain, Pest gate e dati sacri
-
-## Considered Options
-
-- Status quo (non fare)
-- Implementare come descritto nel Decision Outcome
-
-## Decision Outcome
-
-Scelta: **implementare**, perché i driver sopra.
-
+### 1. SushiToJson.php (trait) — 35+ errors
+- **Missing return types**: `getSchema()`, `getSushiRows()`, `sushiShouldCache()`
+- **Array without generics**: `loadExistingData()` returned `array` not `array<string, mixed>`
+- **json_decode/encode safety**: Using `Safe\json_decode` / `Safe\json_encode`
+- **Type narrowing**: Added `Assert::isArray()` + `/** @var */` for json_decode results
+- **getRows() return type**: Added `array_values()` to ensure `array<int, ...>` not `array<int|string, ...>`
+- **Inters
 
 ### `bmad/stories/continuazione-domani.md` — Tenant — Continuazione Domani
 
+
 # Tenant — Continuazione Domani
 
-## Context and Problem Statement
+## Stato verificato ora (sessione 2026-09-22)
 
-Problema e obiettivo sono descritti nel Decision Outcome (migrazione automatica a MADR).
+- Marker di conflitto: `35353af` (fix, dopo la story dedicata `828c1da`) ha ripulito la regressione del daemon; verificato ora con `grep -rIl "<<<<<<<" .` su tutto il modulo (esclusi vendor/.git): **0 hit reali** — i soli 2 file trovati (`docs/merge-conflicts-list.md`, `docs/wiki/troubleshooting/git-merge-conflict-inventory.md`) sono documentazione *sul* problema, non marker live.
+- **Il daemon auto-commit e' attivo ora, in questa stessa sessione**: e' arrivato un nuovo commit `b91acc6` (`.`, autore Marco Xot) che ha committato `docs/bmad/architecture.md` e questo stesso file (boilerplate generico, prima untracked) — stessa firma gia' documentata in `git-state-conflict-marker-daemon-cleanup.story.md`. `dev` ri
 
-## Decision Drivers
+### `bmad/stories/module-bmad-baseline-audit.story.md` — Story — Tenant: baseline BMAD
 
-- Richiesta utente / acceptance criteria della story
-- Vincoli BMAD, second brain, Pest gate e dati sacri
+# Story — Tenant: baseline BMAD
 
-## Considered Options
+Come manutentore del modulo Tenant, voglio una baseline BMAD verificabile, così da poter pianificare lavoro senza confondere ipotesi, WIP e comportamento osservato.
 
-- Status quo (non fare)
-- Implementare come descritto nel Decision Outcome
+## Acceptance criteria
 
-## Decision Outcome
+- [ ] Confermare API pubblica e confini con riferimenti a codice reale.
+- [ ] Inventariare i flussi critici e collegarli a test Pest.
+- [ ] Misurare PHPStan/Pest nel contesto stabile del modulo.
+- [ ] Registrare dipendenze, rischi e decisioni nel modulo.
+- [ ] Aggiornare lo stato reale in `docs/sprint-status.yaml`.
 
-Scelta: **implementare**, perché i driver sopra.
+## Task
 
+- [ ] Revisione architettura.
+- [ ] Brainstorming con stakeholder.
+- [ ] Decomposizione epic in story più piccole.
+- [ ] Quality gate e second-brain write-back.
+
+## Audit 2026-11-16
 
 ### `bmad/sushi-model-pitfalls.md` — Sushi nei modelli Tenant: trappole verificate
 
@@ -1004,9 +884,9 @@ description: Rule: always do X.
 | `TenantService::saveConfig($name, $data)` | `app(SaveTenantConfigAction::class)->execute($name, $data)` |
 | `TenantService::trans($key)` | `app(TranslateTenantKeyAction::class)->execute($key)` |
 | `TenantService::allModules()` | `app(GetTenantModulesAction::class)->execute()` |
-| `TenantService::config($key)` | `app(GetTenantConfigValueAction::class)->execute($key)` |
+| `TenantService::config($key)` | `app(ResolveTenantConfigValueAction::class)->execute($key)` |
 | `TenantService::getName()` | `app(GetTenantNameAction::class)->execute()` |
-| `Te
+|
 
 ### `concepts/xotbase-never-extend-filament.md` — Mai `Filament\*` — sempre `Modules\Xot\Filament\...\XotBase*`
 
@@ -1024,6 +904,18 @@ percorso relativo (es. `Filament\Tables\Columns\ViewColumn` ->
 mirror, va creato in Xot prima di usarlo qui, mai come scorciatoia nel modulo.
 
 Non pre-caricare questo file: leggi la fonte canonica solo quando il task lo richiede.
+
+### `confidence-guidelines.md` — Massimizzare il livello di confidenza
+
+# Massimizzare il livello di confidenza
+
+1. **Test automatizzati**: copertura >90%, includi test unitari, integrazione, e fine‑to‑end.
+2. **CI/CD**: esegui tutti i test su ogni commit, blocca merge se falliscono.
+3. **Analisi statica**: PHPStan, Psalm e Laravel Pint al livello massimo.
+4. **Revisione del codice**: code‑review obbligatoria con checklist di qualità.
+5. **Monitoraggio in produzione**: New Relic / Sentry per errori e performance.
+6. **Documentazione**: mantieni aggiornati doc e changelog.
+7. **Rollback rapido**: feature flags e versioni per tornare indietro.
 
 ### `configuration-logic-analysis.md` — Configuration System Architecture - Tenant Module
 
@@ -1115,29 +1007,27 @@ Documentazione della risoluzione dei conflitti Git nel modulo Tenant che bloccav
 ### `conflicts.md` — conflicts
 
 
-
 ### `contracts/create-json-file-by-record-action.md` — CreateJsonFileByRecordAction
 
 
 # CreateJsonFileByRecordAction
 
-Sorgente: `app/Actions/Json/CreateJsonFileByRecordAction.php`. Gemelle: `UpdateJsonFileByRecordAction`,
-`DeleteJsonFileByRecordAction` (stessa chiave `($keyName, $key)`).
+Aggiunge al file JSON del tenant la riga del record nuovo. Codice: `app/Actions/Json/CreateJsonFileByRecordAction.php:22-48`.
 
 ## Input
 
-- `Model&HasSushiToJson $record`: il record da aggiungere, non ancora salvato.
+- `Model&HasSushiToJson $record`: record nuovo, senza chiave assegnata.
 
 ## Output
 
-- `void`; il record riceve `id`, `created_at`, `updated_at`.
+- `void`.
 
 ## Invarianti
 
-| ID | Regola | Group Pest |
-|---|---|---|
-| TENANT-JSON-CREATE-INV-1 | Nuovo id = max(id numerici esistenti) + 1; gli id stringa numerici (`"11"`) valgono come interi, quelli non numerici come 0. | `TENANT-JSON-CREATE-INV-1` |
-| TENANT-JSON-CREATE-INV-2 | File senza righe = id 1, nessuna `ValueError` da `max()`. | `TENANT-JSON-CREATE-INV-2` |
+| ID | Regola | Prova nel codice | Test esistente |
+|---|---|---|---|
+| `CREATE-JSON-INV-1` | L'id nuovo è `max(0, id esistenti) + 1`; con il massimo cancellato, l'id viene riusato. | righe 35-40 | `tests/Unit/Actions/CreateJsonFileByRecordActionStringIdTest.php` |
+| `CREATE-JSON-INV-2` | `created_at` e `updated_at` valgono `now()`. | righe 30-31 | `tests/Unit/Actions/Json/JsonFileByRecordActionsTest.php` |
 
 ### `contracts/delete-json-file-by-record-action.md` — DeleteJsonFileByRecordAction
 
@@ -1367,7 +1257,6 @@ Sostituisce nel file JSON del tenant la riga del record modificato. Codice: `app
 ### `core-functionality.md` — core-functionality
 
 
-
 ### `cosa-migliorare.md` — Cosa migliorare — modulo Tenant
 
 
@@ -1417,7 +1306,6 @@ This module has comprehensive test coverage with various test types implemented.
 ### `customizing-your-site.md` — customizing-your-site
 
 
-
 ### `cyclomatic-complexity-report.md` — Cyclomatic Complexity Report - Module: Tenant
 
 # Cyclomatic Complexity Report - Module: Tenant
@@ -1442,7 +1330,6 @@ This module has comprehensive test coverage with various test types implemented.
 
 
 ### `data-models.md` — data-models
-
 
 
 ### `database-config-standard.md` — Database config standard (Laravel 13.x)
@@ -1511,7 +1398,6 @@ Il file `config/database.php` deve essere **identico** allo standard Laravel 13.
 ### `database.md` — database
 
 
-
 ### `decision-log.md` — Decision Log — Tenant
 
 # Decision Log — Tenant
@@ -1524,7 +1410,6 @@ Il file `config/database.php` deve essere **identico** allo standard Laravel 13.
 - **Because**: Con Xot riallineato le rotte dei moduli sono tornate e la dashboard ha cominciato a caricare modelli `BaseModelJson`: `Declaration of BaseModelJson::getSchema() must be compatible with HasSushiToJson::getSchema(): array`. Il trait d
 
 ### `dependencies.md` — dependencies
-
 
 
 Installed packages index:
@@ -1623,52 +1508,6 @@ Modules/Tenant/tests/Unit/DomainTest.php
 **File PHP con classi DEVONO usare UpperCamelCase (PascalCase) identico al nome della classe (PSR-4).**
 
 
-### `duplicate-methods-analysis.md` — Analisi Metodi Duplicati - Modulo Tenant
-
-# Analisi Metodi Duplicati - Modulo Tenant
-
-**Totale Gruppi di Duplicati**:
-
-## Sommario Esecutivo
-
-Questo documento identifica i metodi duplicati nel modulo **Tenant** che potrebbero beneficiare di refactoring.
-
-### Statistiche
-
-| Tipo Refactoring | Conteggio |
-|------------------|----------:|
-| **Trait** | 0 |
-| **Base Class** | 0 |
-| **Interface** | 7 |
-| **Altro** | 1 |
-
-## Dettaglio Metodi Duplicati
-
-### 1. Metodo: `trans`
-
-### `duplicate-methods.md` — Metodi duplicati — Tenant
-
-# Metodi duplicati — Tenant
-
-Analisi sintetica dei metodi PHP con lo stesso nome all’interno di questo ambito.
-
-- File PHP analizzati: **76**
-- Metodi duplicati trovati: **26**
-
-## Metodi duplicati
-
-| Metodo | Occorrenze | Note |
-|--------|----------|------|
-| `execute` | 13 | candidato a trait/helper |
-| `definition` | 11 | candidato a trait/helper |
-| `active` | 6 | candidato a trait/helper |
-| `casts` | 5 | candidato a trait/helper |
-| `getJsonFile` | 5 | candidato a trait/helper |
-| `run` | 5 | candidato a trait/helper |
-| `canResolve` | 4 | candidato a trait/helper |
-| `getRows` | 4 | candidato a trait/helper |
-| `getSushiRows` | 4 | candidato a trait/helper |
-
 ### `en/tutorial-video.md` — tutorial-video
 
 https://www.youtube.com/watch?v=_eyz7rvwLTQ
@@ -1696,17 +1535,13 @@ Il sync dei m
 ### `event-sourcing.md` — event-sourcing
 
 
-
 ### `events.md` — events
-
 
 
 ### `exchanges.md` — exchanges
 
 
-
 ### `filament-resources.md` — filament-resources
-
 
 
 ### `filament-table-architecture.md` — La tabella si configura nella Table class, non nella pagina
@@ -1778,7 +1613,6 @@ Su filesystem case-insensitive (Windows, macOS default), file con nomi che diffe
 ### `filesystems.md` — filesystems
 
 
-
 ### `folio-volt-best-practices.md` — Laravel Folio + Volt - Best Practices and Patterns Analysis
 
 # Laravel Folio + Volt - Best Practices and Patterns Analysis
@@ -1823,7 +1657,6 @@ Dependency analysis:
 - Cross-theme usage: [TBD]
 
 ### `getting-started.md` — getting-started
-
 
 
 ### `git-multi-org-sync-handoff.md` — Handoff — multi-org sync (STORY-003)
@@ -1884,8 +1717,8 @@ Se glossario e codice divergono vale il codice. Percorsi relativi a `laravel/Mod
 | Tenant | Entità che identifica il contesto tenant (modello Eloquent). | `app/Models/Tenant.php` |
 | Nome tenant | Percorso sotto `config/` ricavato dall'host con dominio invertito e slugato (es. `local/ptvx`) o `localhost`. | `app/Actions/GetTenantNameAction.php` |
 | Config del tenant | File PHP in `config/<nome tenant>/` che sovrascrivono i default Laravel. | `app/Actions/Config/GetTenantFilePathAction.php` |
-| Overlay | Config base Laravel con sopra `array_replace_recursive` l'override del tenant. | `app/Actions/Config/GetTenantConfigValueAction.php` |
-| Percorso file tenant | Percorso assoluto di un file de
+| Overlay | Config base Laravel con sopra `array_replace_recursive` l'override del tenant. | `app/Actions/Config/ResolveTenantConfigValueAction.php` |
+| Percorso file tenant | Percorso assoluto di un fil
 
 ### `helper-functions-dependency.md` — Dipendenze Helper Functions - Modulo Tenant
 
@@ -2362,6 +2195,35 @@ class Attachment extends BaseModel
 
 class Menu extends BaseModel
 
+### `launch-plan.md` — Product Launch Plan: Tenant Module v1.0
+
+# Product Launch Plan: Tenant Module v1.0
+
+## 🚀 Launch Overview
+- **Launch Date:** March 2026
+- **Launch Lead:** @CoreTeam
+
+## 🎯 Launch Goals
+- Successfully deploy 10 core tenants in the production environment.
+- Verify zero-leak data isolation via external audit.
+
+## 📣 Messaging & Positioning
+- **Value Proposition:** Secure, scalable multi-tenancy for government organizations.
+- **Key Pillars:** Automatic Scoping, Domain-Based Resolution, GDPR Compliant.
+
+## 📈 Post-Launch Tracking
+Monitor tenant-specific resource usage (DB, Storage, CPU).
+
+### `launch.md` — Product Launch Plan - Tenant Module
+
+# Product Launch Plan - Tenant Module
+
+## Checklist
+- [ ] PHPStan Level 10 passed.
+- [ ] Pest Coverage ≥90%.
+- [ ] IT/EN Translations complete.
+- [ ] XotBase integration verified.
+
 ### `license-full.md` — license-full
 
 The MIT License (MIT)
@@ -2484,7 +2346,7 @@ Elenco dei file trovati contenenti marker di merge (<<<<<<<, >>>>>>>, .merge_fil
 - memory/MEMORY.md
 - _bmad/bmm/4-implementation/bmad-create-story/stories/1-1-segnalazione-ui-ux-improvement.md
 - laravel/Themes/Sixteen/public/manifest.json
-- bashscripts/ai/wiki/concepts/modules-structure-rules.md#no-docs-archive-rule
+- docs/wiki/concepts/no-docs-archive-rule.md
 - docs/wiki/index.md
 - docs/wiki/log.md
 - laravel/Themes/Sixteen/docs/wiki/index.md
@@ -2493,10 +2355,10 @@ Elenco dei file trovati contenenti marker di merge (<<<<<<<, >>>>>>>, .merge_fil
 - laravel/Modules/Lang/docs/translatable/json-content-translation.md
 - laravel/Modules/Lang/docs/module.md
 - laravel/Modules/Notify/docs/wiki/index.md
-- laravel/Modules/Geo/resources/js/compon
+- laravel/Modules/Geo/resources/js/components/coordinate-picker-styles.js
+-
 
 ### `metatag.md` — metatag
-
 
 
 ### `metodi-duplicati-analisi.md` — 🐄⚡ ANALISI METODI DUPLICATI - SUPER MUCCA EDITION
@@ -2548,9 +2410,7 @@ Analisi **REALE e APPROFONDITA** di **18 moduli** + **2 temi** del framework Lar
 ### `migration-patterns.md` — migration-patterns
 
 
-
 ### `models-factory-seeder-analysis.md` — models-factory-seeder-analysis
-
 
 
 ### `modular-monolith-architecture.md` — Modular Monolith Architecture for Tenant Module
@@ -2639,9 +2499,7 @@ Tenant gestisce l'isolamento multi-tenant del monorepo. Ogni tenant ha il propri
 ### `moduleses.md` — moduleses
 
 
-
 ### `morph-map.md` — morph-map
-
 
 
 ### `multi-org-sync-laraxot-provtv.md` — Sincronizzazione multi-organizzazione (laraxot + provtv)
@@ -2791,7 +2649,6 @@ Questo module segue il **pattern on-demand** per rules, skills, commands e memor
 ### `optimization-analysis.md` — optimization-analysis
 
 
-
 ### `package-dependency-chaos-map.md` — Package Dependency Chaos Map (Tenant)
 
 # Package Dependency Chaos Map (Tenant)
@@ -2818,9 +2675,7 @@ php artisan test --filter=Tenant --compact
 ### `packages.md` — packages
 
 
-
 ### `passport.md` — passport
-
 
 
 ### `patterns.md` — Tenant Module Design Patterns
@@ -2870,7 +2725,6 @@ Ensure complete data separation between tenants with no cross-tenant data leakag
 + ~/.cache/qmd-cache/ (fuori da git)
 
 ### `permission.md` — permission
-
 
 
 ### `philosophy.md` — Tenant Module: Philosophy, Religion, and The Art of Safe Isolation
@@ -2968,7 +2822,6 @@ La quasi totalità degli errori (99%) si trova nella directory `Tests`.
 ### `phpunit.md` — phpunit
 
 
-
 ### `ponytail-audit-over-engineering.md` — Ponytail audit — Tenant (over-engineering)
 
 # Ponytail audit — Tenant (over-engineering)
@@ -2986,7 +2839,7 @@ Eventuali voci storiche (ActivityLogger, contratti Geo) sono in [docs/audit/pony
 
 ## Collegamenti
 
-- [wiki/concepts/quality-testing-verification.md#ponytail-audit](./wiki/concepts/ponytail-audit.md)
+- [wiki/concepts/ponytail-audit.md](./wiki/concepts/ponytail-audit.md)
 
 ### `prd.md` — Product Requirements Document (PRD) - Tenant Module
 
@@ -3011,6 +2864,29 @@ Eventuali voci storiche (ActivityLogger, contratti Geo) sono in [docs/audit/pony
 
 ### 1.1 Problem Statement
 
+### `product-launch-plan.md` — Tenant Module - Product Launch Plan
+
+# Tenant Module - Product Launch Plan
+
+**Module:** Tenant  
+**Version:** 1.0.0  
+**Owner:** Product Team
+
+---
+
+## Launch Objectives
+
+1. **Product:** Deploy multi-tenancy infrastructure
+2. **Isolation:** 100% data separation verified
+3. **Capacity:** Support 10 initial tenants
+4. **Security:** Pass security audit
+
+---
+
+## Pre-Launch Checklist
+
+### T-8 Weeks
+
 ### `product-requirements.md` — Product Requirements Document (PRD)
 
 # Product Requirements Document (PRD)
@@ -3034,8 +2910,53 @@ Eventuali voci storiche (ActivityLogger, contratti Geo) sono in [docs/audit/pony
 Il modulo Tenant implementa l'architettura **multi-tenant** per l'ecosistema Laraxot. Permette a una singola istanza dell'applicazione di servire organizzazioni multiple con **isolamento dati completo**.
 
 
-### `project-configurations.md` — project-configurations
+### `product-roadmap.md` — Tenant Module - Product Roadmap
 
+# Tenant Module - Product Roadmap
+
+**Module:** Tenant  
+**Version:** 1.0.0  
+**Owner:** Product Team  
+**Status:** In Development
+
+---
+
+## Vision Statement
+
+To provide a **robust multi-tenancy infrastructure** that enables secure, isolated, and scalable deployment of the platform for multiple organizations while maintaining operational efficiency and data privacy.
+
+### Vision Pillars
+
+1. **Isolation:** Complete data and configuration separation
+2. **Scalability:** Support thousands of tenants
+3. **Flexibility:** Configurable per-tenant features
+4. **Security:** Tenant data protection
+5. **Management:** Easy tenant administration
+
+### `product-strategy.md` — Tenant Module - Product Strategy
+
+# Tenant Module - Product Strategy
+
+**Module:** Tenant  
+**Version:** 1.0.0  
+**Owner:** Product Team
+
+---
+
+## Executive Summary
+
+The Tenant module provides essential multi-tenancy capabilities, enabling the platform to serve multiple organizations with complete isolation, customization, and scalability.
+
+---
+
+## Market Analysis
+
+### TAM / SAM / SOM
+
+| Segment | TAM | SAM | SOM (2028) |
+|---------|-----|-----|------------|
+
+### `project-configurations.md` — project-configurations
 
 
 ### `project-structure.md` — Project Structure — Module **Tenant**
@@ -3132,7 +3053,7 @@ qmd search "<topic>"
 - StaticAccess warnings (facades) - **Normale**, non critico
 - UnusedFormalParameter - Parametri non utilizzati in Policy
 - CyclomaticComplexity alto in:
-  - `GetTenantConfigValueAction::execute()` - Complexity 15 (threshold 10)
+  - `ResolveTenantConfigValueAction::execute()` - Complexity 15 (threshold 10)
   - `SushiToCsv::bootSushiToCsv()` - Complexity 27 (threshold 10)
 
 ### `quality-audit.md` — Audit di qualita — modulo Tenant
@@ -3267,7 +3188,6 @@ Questo repository è un monorepo modulare: il modulo è già presente in `larave
 ### `rector-conflict-resolution.md` — rector-conflict-resolution
 
 
-
 ### `redundancy-analysis.md` — redundancy-analysis
 
 Redundancy analysis available: ../../Notify/docs/bugs/summary-2.md
@@ -3313,32 +3233,16 @@ Ogni modulo/tema deve essere pubblicabile, comprensibile e desiderabile: workflo
 
 La configurazione usa semantic-release con Conventional Commits, changelog, GitHub release e commit automatico del changelog.
 
+### `research.md` — User Research - Tenant Module
+
+# User Research - Tenant Module
+
+## Insights
+- Gli sviluppatori preferiscono pattern consistenti basati su XotBase.
+- La mancanza di tipi forti aumenta il tempo di debug del 30%.
+
 ### `resolution-conflitti.md` — resolution-conflitti
 
-
-
-### `resolve-tenant-config-console-debate.md` — GetTenantConfigValueAction - Console Check Debate
-
-# GetTenantConfigValueAction - Console Check Debate
-
-**Status**: 🔥 FURIOUS INTERNAL DEBATE
-**Issue**: `runningInConsole()` check breaks tenant functionality
-**Filosofia**: DRY + KISS + SOLID + Multi-Tenant Zen
-
----
-
-## 🔴 Il Problema Critico
-
-Nel file `GetTenantConfigValueAction.php` esisteva questo blocco:
-
-```php
-if (app()->runningInConsole()) {
-    $default = $_default;
-    $res = config($key, $default);
-    if (is_numeric($res) || \is_string($res) || \is_array($res) || $res === null) {
-        /** @var float|int|string|array<mixed>|null $res */
-        return $res;
-    }
 
 ### `risoluzione-conflitti.md` — Risoluzione Conflitti nel Modulo Tenant
 
@@ -3837,9 +3741,9 @@ Stub **puntatore**: disciplina e link esterni curati stanno nella wiki di proget
 
 ## Link operativi (relativi al repo)
 
-- Modello: [../../../../bashscripts/ai/wiki/concepts/second-brain-llm-wiki.md#second-brain-operating-model](../../../../bashscripts/ai/wiki/concepts/second-brain-llm-wiki.md#second-brain-operating-model)
-- Guida wiki modulo: [../../../../bashscripts/ai/wiki/how-to/wiki-qmd-search.md#module-wiki-documentation](../../../../bashscripts/ai/wiki/how-to/wiki-qmd-search.md#module-wiki-documentation)
-- Benchmark lettura
+- Modello: [../../../../docs/wiki/concepts/second-brain-operating-model.md](../../../../docs/wiki/concepts/second-brain-operating-model.md)
+- Guida wiki modulo: [../../../../docs/wiki/how-to/module-wiki-documentation.md](../../../../docs/wiki/how-to/module-wiki-documentation.md)
+- Benchmark lettura esterna (Karpathy, Obsidian, PARA, …): [../../../../docs/wiki/sources/second-brain-external-benchmarks.md](../../..
 
 ### `services-config-dead-code-retired.md` — Services/Config retired — usare Actions
 
@@ -3855,7 +3759,6 @@ Stub **puntatore**: disciplina e link esterni curati stanno nella wiki di proget
 | `Tena
 
 ### `services.md` — services
-
 
 
 ### `session-learnings-modules-config.md` — Lezioni 2026-07-27 — moduli, tenant, config
@@ -3882,35 +3785,53 @@ Hub sintetico per agenti: cosa è successo, perché, dove documentare.
 ### `social.md` — social
 
 
+### `sprint-planning.md` — Tenant Module - Sprint Planning
 
-### `stories/0001-tenant-phpstan-fix.story.md` — BMAD Story - Tenant PHPStan Fix
+# Tenant Module - Sprint Planning
 
-# BMAD Story - Tenant PHPStan Fix
+**Module:** Tenant  
+**Sprint:** Sprint 1 (March 12-25, 2026)  
+**Version:** 1.0.0
 
-## Context and Problem Statement
+---
 
-Problema e obiettivo sono descritti nel Decision Outcome (migrazione automatica a MADR).
+## Sprint Goal
 
-## Decision Drivers
+Implement core multi-tenancy infrastructure with tenant identification and data isolation.
 
-- Richiesta utente / acceptance criteria della story
-- Vincoli BMAD, second brain, Pest gate e dati sacri
+**Success Criteria:**
+- ✅ Tenant model and database working
+- ✅ Tenant identification functional
+- ✅ Data isolation verified
+- ✅ Basic tenant CRUD
+- ✅ Security review passed
 
-## Considered Options
+---
 
-- Status quo (non fare)
-- Implementare come descritto nel Decision Outcome
+### `sprint.md` — Sprint Planning Meeting - Tenant Module
 
-## Decision Outcome
+# Sprint Planning Meeting - Tenant Module
 
-Scelta: **implementare**, perché i driver sopra.
+## DoD (Definition of Done)
+- [ ] PHPStan Level 10 OK.
+- [ ] Pest OK.
+- [ ] Pint OK.
+- [ ] Docs Updated.
 
+### `stories/2.14.tenant-skippedtestexception-non-esiste-piu.story.md` — Story 2.14 — Gli skip di Tenant lanciano una classe che non esiste
 
-### `stories/0002-tenant-skippedtestexception-non-esiste-piu.story.md` — Story 2.14 — Gli skip di Tenant lanciano una classe che non esiste
 
 # Story 2.14 — Gli skip di Tenant lanciano una classe che non esiste
 
-## Context and Problem Statement
+## Story
+
+Come **manutentore del modulo Tenant**,
+voglio che i dieci `throw new \PHPUnit\Framework\SkippedTestException(...)` diventino
+`Assert::markTestSkipped(...)`,
+così che un test che non può scrivere sul database venga saltato invece di morire con un
+`Error: Class not found`, e i 20 errori PHPStan che lo dicevano da settimane spariscano.
+
+## Context
 
 Nella corsa del 2026-08-24 il modulo Tenant ha 73 errori, e i primi 20 sono tutti la stessa
 riga ripetuta:
@@ -3920,245 +3841,238 @@ class.notFound   Instantiated class PHPUnit\Framework\SkippedTestException not f
 class.notFound   Throwing object of an unknown class PHPUnit\Framework\SkippedTestException.
 ```
 
-**Non è un falso positivo.** In `vendor/phpunit/phpunit/src/Framework/Exception/Skipped/`
-esistono tre classi — `SkippedTest` (interfaccia), `SkippedTestSuiteError`,
-`SkippedWithMessageException` — e `SkippedTestException` non è fra queste. Il progetto gira su
-**PHPUnit 13.3.0**; quel nome apparteneva a PHPUnit ≤ 9.
+### `stories/3.5.multi-tenant-scope-isolation.story.md` — 3.5: Multi-tenant scope isolation (tenant_id in queries)
 
-Quindi le dieci occorrenze non saltano niente: quando il ramo viene preso, PHP so
 
-### `stories/0003-multi-tenant-scope-isolation.story.md` — 3.5: Multi-tenant scope isolation (tenant_id in queries)
-
+---
 # 3.5: Multi-tenant scope isolation (tenant_id in queries)
 
-## Context and Problem Statement
+**Story ID:** 3.5
+**Epic:** 3 — Access Control & Security
+**Slug:** multi-tenant-scope-isolation
+**Status:** backlog
 
-Problema e obiettivo sono descritti nel Decision Outcome (migrazione automatica a MADR).
+## Story
 
-## Decision Drivers
+As a PA tenant administrator,
+I want every query against tenant-owned tables to be automatically scoped to my tenant,
+so that no user can ever read or write another PA's data through the application layer, even by accident.
 
-- Richiesta utente / acceptance criteria della story
-- Vincoli BMAD, second brain, Pest gate e dati sacri
+## Acceptance Criteria
 
-## Considered Options
+<!-- LOCKED. External dev tools must not edit Acceptance Criteria. -->
 
-- Status quo (non fare)
-- Implementare come descritto nel Decision Outcome
+1. A global Eloquent scope (or trait applied via model boot) automatically appends `tenant_id = auth()->user()->tenant_id` to every query on `User` and any other tenant-owned model available in `Modules/Tenant`. [Source: prd.md#FR-005 — "Multi-tenant: one database per PA; tenant_id fil
 
-## Decision Outcome
-
-Scelta: **implementare**, perché i driver sopra.
-
-
-### `stories/0004-verify-rls-policies.story.md` — 3.8: Row-Level Security: verify RLS policies active
-
-# 3.8: Row-Level Security: verify RLS policies active
-
-## Context and Problem Statement
-
-Problema e obiettivo sono descritti nel Decision Outcome (migrazione automatica a MADR).
-
-## Decision Drivers
-
-- Richiesta utente / acceptance criteria della story
-- Vincoli BMAD, second brain, Pest gate e dati sacri
-
-## Considered Options
-
-- Status quo (non fare)
-- Implementare come descritto nel Decision Outcome
-
-## Decision Outcome
-
-Scelta: **implementare**, perché i driver sopra.
+### `stories/5.8.monitoring-alerting-setup.story.md` — 5.8: Monitoring setup: Vercel logs + alerting on errors
 
 
-### `stories/0005-monitoring-alerting-setup.story.md` — 5.8: Monitoring setup: Vercel logs + alerting on errors
-
+---
 # 5.8: Monitoring setup: Vercel logs + alerting on errors
 
-## Context and Problem Statement
+**Story ID:** 5.8
+**Epic:** 5 — Code Quality & Infrastructure
+**Slug:** monitoring-alerting-setup
+**Status:** backlog
 
-Problema e obiettivo sono descritti nel Decision Outcome (migrazione automatica a MADR).
+## Story
 
-## Decision Drivers
+As the DevOps/tech-lead owner accountable for the 99.9% uptime SLA,
+I want a health-check endpoint polled by Vercel every 5 minutes with PagerDuty alerting on repeated failures, kept entirely inside EU-approved logging infrastructure,
+so that NFR-REL-001's uptime target is actually observed and actionable instead of an unmonitored aspiration, without violating the project's EU-only data-residency constraint.
 
-- Richiesta utente / acceptance criteria della story
-- Vincoli BMAD, second brain, Pest gate e dati sacri
+## Acceptance Criteria
 
-## Considered Options
+<!-- LOCKED. External dev tools must not edit Acceptance Criteria. -->
 
-- Status quo (non fare)
-- Implementare come descritto nel Decision Outcome
+1. A health-check endpoint exists and is polled every 5 minutes by Vercel's uptime monitor. [Sourc
 
-## Decision Outcome
-
-Scelta: **implementare**, perché i driver sopra.
+### `stories/6.1.setup-wizard-db-init-seed.story.md` — 6.1: Filament setup wizard: DB init + seed
 
 
-### `stories/0006-setup-wizard-db-init-seed.story.md` — 6.1: Filament setup wizard: DB init + seed
-
+---
 # 6.1: Filament setup wizard: DB init + seed
 
-## Context and Problem Statement
+**Story ID:** 6.1
+**Epic:** 6 — Setup & Operations
+**Slug:** setup-wizard-db-init-seed
+**Status:** backlog
 
-Problema e obiettivo sono descritti nel Decision Outcome (migrazione automatica a MADR).
+## Story
 
-## Decision Drivers
+As a PA (public administration) admin deploying a new tenant,
+I want a Filament wizard that captures the PA's core setup data and seeds the default roles,
+so that I can bring a new PA online in under an hour instead of 4-8 hours of manual configuration.
 
-- Richiesta utente / acceptance criteria della story
-- Vincoli BMAD, second brain, Pest gate e dati sacri
+## Acceptance Criteria
 
-## Considered Options
+<!-- LOCKED. External dev tools must not edit Acceptance Criteria. -->
 
-- Status quo (non fare)
-- Implementare come descritto nel Decision Outcome
+1. The wizard captures PA name, admin email, department list, and evaluation types on a single Filament wizard page. [Source: prd.md#FR-010]
 
-## Decision Outcome
-
-Scelta: **implementare**, perché i driver sopra.
-
-
-### `stories/0012-docs-index-audit.story.md` — Tenant: audit e riorganizzazione indice docs/
-
-# Tenant: audit e riorganizzazione indice docs/
-
-## Context and Problem Statement
-
-Problema e obiettivo sono descritti nel Decision Outcome (migrazione automatica a MADR).
-
-## Decision Drivers
-
-- Richiesta utente / acceptance criteria della story
-- Vincoli BMAD, second brain, Pest gate e dati sacri
-
-## Considered Options
-
-- Status quo (non fare)
-- Implementare come descritto nel Decision Outcome
-
-## Decision Outcome
-
-Scelta: **implementare**, perché i driver sopra.
+### `stories/7.5-create-json-max-oneliner.story.md` — Story 7.5 — CreateJsonFileByRecordAction: one-liner `$max`
 
 
-### `stories/0013-git-state-conflict-marker-daemon-cleanup.story.md` — Tenant — pulizia stato git (marker di conflitto residui)
+# Story 7.5 — CreateJsonFileByRecordAction: one-liner `$max`
+
+> Status: done — 2026-10-05. Solo verifica: la one-liner era già nel working tree.
+
+## Epic
+
+Tenant JSON-sync (SushiToJson): niente foreach prolissi dove basta un'espressione.
+
+## Contesto
+
+Su richiesta utente, il calcolo `max(id)+1` in
+`Modules/Tenant/app/Actions/Json/CreateJsonFileByRecordAction.php`
+torna alla forma compatta (niente `foreach` + `Assert::integer` riga per riga):
+
+```php
+$max = max(Arr::pluck($rows, $keyName) ?: [0]);
+```
+
+Rispetto alla forma storica `max(Arr::pluck(...))` il `?: [0]` evita
+
+### `stories/git-state-conflict-marker-daemon-cleanup.story.md` — Tenant — pulizia stato git (marker di conflitto residui)
+
 
 # Tenant — pulizia stato git (marker di conflitto residui)
 
-## Context and Problem Statement
+## Diagnosi
 
-Problema e obiettivo sono descritti nel Decision Outcome (migrazione automatica a MADR).
+`git status --short --branch` mostrava 11 file "dirty" nel working tree (non un
+rebase in corso: `.git/rebase-merge` e `.git/rebase-apply` assenti). Nessuna
+divergenza `dev`/`laraxot/dev` (0 ahead / 0 behind).
 
-## Decision Drivers
+Root cause: un commit precedente (`4d7ffe3` — "fix(Tenant): pulizia marker di
+conflitto residui in docs/") aveva gia' ripulito correttamente 8 file
+(`docs/00-index.md`, `docs/index.md`, `docs/patterns-2.md`, `docs/README.md`,
+`docs/TROUBLESHOOTING.md`, `docs/architecture.md` e le 4 story
+3.5/3.8/5.8/6.1). Due commit successivi (`7c6e6f1`, `c3deab5`, entrambi autore
+`marco76tv`, messaggio `.`) hanno **reintrodotto** gli stessi marker di
+conflitto in forma annidata sopra il contenuto gia' pulito — pattern
+ricond
 
-- Richiesta utente / acceptance criteria della story
-- Vincoli BMAD, second brain, Pest gate e dati sacri
+### `stories/phpstan-safe-preg-stringable.story.md` — PHPStan: Safe\preg_replace e stringhe
 
-## Considered Options
-
-- Status quo (non fare)
-- Implementare come descritto nel Decision Outcome
-
-## Decision Outcome
-
-Scelta: **implementare**, perché i driver sopra.
-
-
-### `stories/0014-phpstan-safe-preg-stringable.story.md` — PHPStan: Safe\preg_replace e stringhe
 
 # PHPStan: Safe\preg_replace e stringhe
 
-## Context and Problem Statement
+`Safe\preg_replace` dichiara `string|array` anche per un input stringa. I punti del modulo che subito dopo usavano il risultato come stringa
+ora passano da `Str::of(...)->replaceMatches(...)->toString()`. Motivazione e elenco completo sono nella story omonima di Xot.
 
-Problema e obiettivo sono descritti nel Decision Outcome (migrazione automatica a MADR).
+### `stories/phpstan-tenant-swarm-scope-fix.story.md` — PHPStan swarm — perimetro Tenant: scope, causa radice, fix
 
-## Decision Drivers
-
-- Richiesta utente / acceptance criteria della story
-- Vincoli BMAD, second brain, Pest gate e dati sacri
-
-## Considered Options
-
-- Status quo (non fare)
-- Implementare come descritto nel Decision Outcome
-
-## Decision Outcome
-
-Scelta: **implementare**, perché i driver sopra.
-
-
-### `stories/0015-phpstan-tenant-swarm-scope-fix.story.md` — PHPStan swarm — perimetro Tenant: scope, causa radice, fix
 
 # PHPStan swarm — perimetro Tenant: scope, causa radice, fix
 
-## Context and Problem Statement
+Agente swarm, scope disgiunto `laravel/Modules/Tenant/`.
+Prompt: `bashscripts/docs/prompts/11-phpstan.md`, `46-multi-agent-module-swarm.md`,
+`57-second-brain.md`, `15-bmad.md`.
+Vincoli: mai `phpstan.neon`/baseline/ignore, mai `checkout/restore/reset` (forward-only),
+test solo in `Modules/Tenant/tests/`. Nessun update QMD (lo fa il coordinatore).
 
-Problema e obiettivo sono descritti nel Decision Outcome (migrazione automatica a MADR).
+## Ground truth
 
-## Decision Drivers
+- `laravel/phpstan_tenant_errors.json`: 0 `errors`, 6 `file_errors` su 5 file.
+- `laravel/phpstan_modules_initial.json`: 1 `phpstan.parse` FATAL in scope
+  (`BaseModelJsonsFactory.php:146`, `Syntax error, unexpected EOF, expecting ')'`).
+  Gli altri parse/internal-error del file iniziale sono fuori scope (Lang, Media,
+  Notify, UI, config/database, TenantDomainFactory)
 
-- Richiesta utente / acceptance criteria della story
-- Vincoli BMAD, second brain, Pest gate e dati sacri
+### `stories/placeholder-translations-cleanup.story.md` — Via le traduzioni segnaposto dai file di lingua
 
-## Considered Options
-
-- Status quo (non fare)
-- Implementare come descritto nel Decision Outcome
-
-## Decision Outcome
-
-Scelta: **implementare**, perché i driver sopra.
-
-
-### `stories/0016-phpstan-test-wave-tenant.story.md` — Tenant: regressione PHPStan dei test dopo il pull del 2026-10-20
-
-# Tenant: regressione PHPStan dei test dopo il pull del 2026-10-20
-
-## Context and Problem Statement
-
-Problema e obiettivo sono descritti nel Decision Outcome (migrazione automatica a MADR).
-
-## Decision Drivers
-
-- Richiesta utente / acceptance criteria della story
-- Vincoli BMAD, second brain, Pest gate e dati sacri
-
-## Considered Options
-
-- Status quo (non fare)
-- Implementare come descritto nel Decision Outcome
-
-## Decision Outcome
-
-Scelta: **implementare**, perché i driver sopra.
-
-
-### `stories/0017-placeholder-translations-cleanup.story.md` — Via le traduzioni segnaposto dai file di lingua
 
 # Via le traduzioni segnaposto dai file di lingua
 
-## Context and Problem Statement
+Rimosse le voci `helper_text`, `placeholder`, `description`, `tooltip`, `label`, `heading` e `hint` uguali al nome del
+campo. Le aveva scritte il salvataggio automatico delle chiavi mancanti (`AutoLabelAction`, solo in locale) e
+comparivano in produzione come testo sotto e dentro i campi. Eliminati anche i file `.php` senza nome.
 
-Problema e obiettivo sono descritti nel Decision Outcome (migrazione automatica a MADR).
+Strumento: `php artisan lang:clean-placeholders {Modulo} [--dry-run]` (modulo Lang). Tocca solo i file di soli
+dati: quelli che chiamano funzioni restano come sono.
 
-## Decision Drivers
+### `stories/symlinked-tenant-config-ignored-on-web.story.md` — Config del tenant ignorata via web e pulizia del log
 
-- Richiesta utente / acceptance criteria della story
-- Vincoli BMAD, second brain, Pest gate e dati sacri
 
-## Considered Options
+# Config del tenant ignorata via web e pulizia del log
 
-- Status quo (non fare)
-- Implementare come descritto nel Decision Outcome
+## Sintomo
 
-## Decision Outcome
+`GET /it/tickets/1` da utente loggato: 500 `Table 'fixcity_data.ticket_subscribers' doesn't exist (Connection: user, Database: fixcity_data)`.
+Da CLI la connessione `user` era corretta (`fixcity_user`): il guasto c'era solo nelle richieste web.
 
-Scelta: **implementare**, perché i driver sopra.
+## Causa radice
 
+1. Via web `SERVER_NAME=fixcity.eu` -> tenant `eu/fixcity`; da CLI `APP_URL=http://fixcity.local` -> `local/fixcity`.
+2. `config/eu/fixcity` e' un **symlink** a `config/local/fixcity`. `LoadConfiguration` usa Symfony Finder, che **non
+   segue i symlink**: `config('eu.fixcity.database')` e' `null`, quindi via web **nessuna** config del tenant
+   (database, mail, services, xra...) veniva applicata; `user` ricadeva sulla config base -> `fixcity_data`.
+3. Il fix esis
+
+### `stories/tenant-mixed-type-reduction.story.md` — Tenant: riduzione uso mixed dove il tipo reale e' noto
+
+
+# Tenant: riduzione uso mixed dove il tipo reale e' noto
+
+## Contesto
+
+Convenzione di progetto: "cerchiamo di non usare mixed, quando lo troviamo cerchiamo di
+sostituirlo con qualcosa di adeguato" — best-effort, non copertura al 100%.
+
+Al `git status --short` di apertura, `Modules/Tenant` risultava gia' con ~80 file
+modificati da una sessione concorrente (riordino docs/README, whitespace, non tipizzazione).
+Per la regola "non sovrascrivere il lavoro in corso di un'altra sessione" e "commit solo dei
+file che modifichi tu", l'intervento e' stato limitato ai file puliti in git status
+all'apertura del task.
+
+## Cosa e' stato fatto
+
+- Censiti 207 usi di `mixed` su 44 file (`app`, `tests`, `database`, `config`).
+- Di 32 file sotto `app/config/database` con `mixed`, 16 erano gia' sporchi (inclus
+
+### `stories/tenant-services-to-actions.story.md` — Tenant: eliminazione app/Services, conversione a QueueableAction
+
+
+# Tenant: eliminazione app/Services, conversione a QueueableAction
+
+## Contesto
+
+Regola di progetto: "RELIGION, NO EXCEPTIONS" —
+`bashscripts/ai/wiki/rules/no-services-rule.md`. Nessuna classe `app/Services/*Service`
+per business logic; tutto va in `app/Actions/**` come
+`Spatie\QueueableAction\QueueableAction` con un singolo `execute(...)`. Una classe senza
+un vero `execute()` non vive comunque in `Actions/`: va spostata altrove (Adapters,
+Contracts, Datas) — o rimossa se e' morta.
+
+`Modules/Tenant/app/Services/` conteneva 7 file. Questo documento registra la
+classificazione file-per-file (Kind A = god-service facade da smontare in Action
+dedicate; Kind B = collaboratore/Strategy che implementa un'interfaccia per un
+registry), cosi' che nessuno debba rifare l'indagine.
+
+## Stato di parten
+
+### `stories/xotbaseresourcetable-model-audit-batch-tenant-limesurvey-lang-ai.story.md` — XotBaseResourceTable model audit - Tenant/DomainsTable
+
+
+# XotBaseResourceTable model audit - Tenant/DomainsTable
+
+**Scope**: `app/Filament/Resources/DomainResource/Tables/DomainsTable.php` (batch cross-modulo Tenant/Limesurvey/Lang/AI, audit `protected static string $model` + colonne).
+
+**Trovato**: il file aveva gia' `protected static string $model = Domain::class;` (con `use Modules\Tenant\Models\Domain;` corretto), coerente con `protected static ?string $model = Domain::class;` dichiarato nella Resource sorella `app/Filament/Resources/DomainResource.php` — nessuna correzione necessaria (probabile esito di un batch parallelo precedente sullo stesso audit).
+
+`Domain` e' un model Sushi (`use Sushi\Sushi;`, righe generate a runtime da `GetDomainsArrayAction::execute()`, non una tabella reale) — verificato che l'action produce solo le chiavi `id
+
+### `strategy.md` — Product Strategy Doc - Tenant Module
+
+# Product Strategy Doc - Tenant Module
+
+## Strategic Pillars
+- **Agnosticismo**: Il modulo non deve dipendere da logiche di business specifiche di altri moduli.
+- **Qualità**: Conformità rigorosa a PHPStan Level 10.
+- **Riuso**: Ogni azione deve essere atomica e riutilizzabile.
 
 ### `structure.md` — structure
-
 
 
 ### `sushi-traits-phpstan-fixes.md` — Correzioni Trait Sushi - PHPStan Level 10
@@ -4301,7 +4215,6 @@ https://gist.github.com/nathandaly/44a83df5e3ea735eae91652c7a4894c9
 ### `test1.md` — test1
 
 
-
 ### `testing-rules.md` — Testing Rules Summary
 
 # Testing Rules Summary
@@ -4354,9 +4267,9 @@ InvalidArgumentException: Database connection [tenant] not configured.
 
 ## Stories PHPStan attive
 
-- [TENANT-7.1 — boundary Sushi](stories/0007-phpstan-sushi-boundaries.story.md) possiede
+- [TENANT-7.1 — boundary Sushi](./stories/7.1.phpstan-sushi-boundaries.story.md) possiede
   trait, Action e consumer domain.
-- [TENANT-7.2 — contratti dei test harness](stories/0008-phpstan-test-harness-contracts.story.md)
+- [TENANT-7.2 — contratti dei test harness](./stories/7.2.phpstan-test-harness-contracts.story.md)
   possiede i 40 findings residui nei test di configurazione, Sushi e coverage.
 
 ### Esito TENANT-7.2
@@ -4366,7 +4279,7 @@ prima degli offset, le fixture Sushi dichiarano value types reali, le funzioni f
 usano `Safe\` e gli attributi Eloquent passano da `setAttribute()`/`getAttribute()`.
 
 Disposition: **75 test mantenuti, 0 file test cancellati**. La tautologia sull'ID Sushi è
-diventata un'asserzione sull'ID realmente assegnato; input impossib
+diventata un'asserzione sull'ID realmente assegnato; input imposs
 
 ### `to-integrate.md` — to-integrate
 
@@ -4441,11 +4354,11 @@ Data from different tenants appearing in queries, or users accessing data from o
 - **Helper Functions**: Added `getAllModulesModels` and `array_merge_recursive_distinct` to `Modules/Xot/helpers/Helper.php` to resolve undefined function errors.
 - **TenantService Refactor**: Adhering to the "Fat Model, Skinny Controller" (and Service) philosophy, all business logic has been extracted into dedicated Action classes:
     - `GetTenantFilePathAction`
-    - `GetTenantConfigValueAction`
+    - `ResolveTenantConfigValueAction`
     - `GetTenantConfigPathAction`
     - `GetTenantConfigArrayAction`
     - `SaveTenantConfigAction`
-    - `Get
+    - 
 
 ### `updates.md` — Tenant Module Updates - December 2025
 
@@ -4456,10 +4369,34 @@ Data from different tenants appearing in queries, or users accessing data from o
 - **Helper Functions**: Added `getAllModulesModels` and `array_merge_recursive_distinct` to `Modules/Xot/helpers/Helper.php` to resolve undefined function errors.
 - **TenantService Refactor**: Adhering to the "Fat Model, Skinny Controller" (and Service) philosophy, all business logic has been extracted into dedicated Action classes:
     - `GetTenantFilePathAction`
-    - `GetTenantConfigValueAction`
+    - `ResolveTenantConfigValueAction`
     - `GetTenantConfigPathAction`
     - `GetTenantConfigArrayAction`
     - `SaveTenantConfigAction`
-    - `GetTen
+    - `Re
 
 ### `user-interface.md` — user-interface
+
+
+### `user-research.md` — Tenant Module - User Research
+
+# Tenant Module - User Research
+
+**Module:** Tenant  
+**Version:** 1.0.0  
+**Owner:** Product Team
+
+---
+
+## Research Goals
+
+1. Understand multi-tenancy requirements
+2. Identify isolation concerns
+3. Validate provisioning workflows
+4. Determine customization needs
+
+---
+
+## Research Questions
+
+| ID | Question | Priority |

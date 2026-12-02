@@ -1,10 +1,16 @@
 ---
-title: "Audit ECC — Tenant"
+title: "ECC audit operativo — Tenant"
 type: ecc-audit
 status: review
 updated: 2026-11-16
 module: Tenant
-qmd: "ECC audit Tenant verification security testing laravel"
+tags: [tenant, ecc, audit, security]
+created: 2026-11-16
+issues:
+  - "https://github.com/laraxot/module_tenant_fila5/issues/1"
+discussions:
+  - "https://github.com/laraxot/platform/discussions/304"
+qmd: "ECC audit Tenant verification security testing laravel php-reviewer security-reviewer database-reviewer architect tenant isolation Host TrustHosts policy password"
 ---
 
 # Audit ECC — Tenant
