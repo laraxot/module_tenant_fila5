@@ -102,3 +102,14 @@ Invarianti senza test con group (da scrivere o da annotare quando un test esiste
 - `TENANT-FILTER-INV-3` (filter-config-string-keys-action)
 - `TENANT-MERGE-INV-1` (merge-recursive-string-key-config-action)
 - `TENANT-MERGE-INV-2` (merge-recursive-string-key-config-action)
+
+<!-- harness:owner-map:v1 -->
+## Harness — behavioral contracts e prove
+
+Owner: **Modules/Tenant** (repository Git potenzialmente indipendente). [Decisione root](https://github.com/festionali/base_restaurant_fila5/blob/dev/docs/adr/harness-adoption.md) · [Xot ADR harness 0018](https://github.com/festionali/base_restaurant_fila5/blob/dev/laravel/Modules/Xot/docs/adr/0018-agent-harness.md) · [Xot governance 0012](https://github.com/festionali/base_restaurant_fila5/blob/dev/laravel/Modules/Xot/docs/adr/0012-behavioral-contract-governance.md) · [#95](https://github.com/festionali/base_restaurant_fila5/issues/95) · [Indice gemello](../adr/README.md).
+
+Per Action che persistono, chiamano servizi o producono side effect: `docs/contracts/<action>.md` con sei sezioni Input/Output/Invarianti/Effetti collaterali/Errori/Non fa, docblock `@see` + `@contract`, ID invarianti stabili e `->group('<ID>')` in Pest. Per un tema presentation-only usare solo contratti UI fondati sul codice; non creare Action fittizie.
+
+Conservare le decisioni e i contratti già presenti; ogni promessa nuova richiede riscontro nel codice owner e prova Pest o browser.
+
+**Task contract:** Story BMAD dell'owner, con `scope`, `must_not_change`, `evidence`, `approval_required` nei task rischiosi. **Verifica documentale:** `php .harness/bin/verify` dal repository base; **prova funzionale:** test Pest dell'owner e browser E2E, indipendenti. Assenza di gruppo Pest oppure suite non eseguita = **NON DIMOSTRATO**, mai PASS presunto.
