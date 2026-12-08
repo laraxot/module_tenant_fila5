@@ -5,24 +5,24 @@ declare(strict_types=1);
 return [
     'fields' => [
         'name' => [
-            'label' => 'name',
+            'label' => 'Dominio',
         ],
     ],
     'actions' => [
         'create' => [
-            'label' => 'create',
+            'label' => 'Crea',
         ],
         'layout' => [
-            'label' => 'layout',
+            'label' => 'Vista',
         ],
         'view' => [
-            'label' => 'view',
+            'label' => 'Vedi',
         ],
         'edit' => [
-            'label' => 'edit',
+            'label' => 'Modifica',
         ],
         'delete' => [
-            'label' => 'delete',
+            'label' => 'Elimina',
         ],
     ],
 ];
