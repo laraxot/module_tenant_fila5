@@ -4,8 +4,10 @@ tags: [documentation]
 created: 2026-09-26
 updated: 2026-11-19
 qmd: "README"
-issues: []
-discussions: []
+issues:
+  - "https://github.com/laraxot/module_tenant_fila5/issues/1"
+discussions:
+  - "https://github.com/laraxot/platform/discussions/304"
 title: "Tenant — Multi-Tenancy"
 description: "Modulo per il multi-tenancy, isolamento dati per tenant"
 module: "Tenant"
@@ -92,6 +94,12 @@ Le applicazioni SaaS moderne hanno bisogno di multi-tenancy per servire più cli
 Questo README e' l'**unico indice** della cartella `docs/` (rimossi `index.md`, `INDEX.md`, `00-index.md`,
 `index-generated.md`: duplicati o generati).
 
+- [Scopo del modulo](./purpose.md)
+- [BMAD](./bmad/00-index.md) · [Audit](./bmad/audit.md) · [Piano di miglioramento](./bmad/piano-miglioramento.md)
+- [ECC](./ecc/00-index.md)
+- [Regole](./rules-index.md)
+- [Story](./stories/) · [Audit qualita' corrente](stories/0011-audit-qualita.story.md)
+- [Wiki](./wiki/)
 - [Standard config database](./database-config-standard.md) · [Dati dell'ente](./ente-data.md) · [Test del modulo](./testing.md)
 - [BMAD](./bmad/README.md) · [BMAD index](./bmad/index.md) · [CHANGELOG BMAD](./bmad/CHANGELOG.md)
 - [ADR](./adr/README.md) · [Contratti](./contracts/README.md) · [ECC](./ecc/00-index.md)

@@ -167,6 +167,8 @@ docs/project/visual-comparison/
 docs/visual-comparison/
 
 # fila5-guard: mai nel repo di un modulo/tema
+tests/coverage-*.*
+docs/screenshots/
 /laravel/
 graphify-out/
 /tests/coverage/
@@ -184,14 +186,18 @@ docs/**/historical/
 
 # No docs archive folders — restore via Git only (Xot ADR 0041)
 docs/archivio/
+docs/**/archivio/
+docs/archive/
+docs/**/archive/
 docs/_archive/
+docs/**/_archive/
 docs/archived/
+docs/**/archived/
 docs/historical/
+docs/**/historical/
 docs/backup/
 docs/**/backup/
 docs/backups/
 docs/**/backups/
 .docs-archive/
-
-# Indice vettoriale locale (non versionare)
 ruvector.db

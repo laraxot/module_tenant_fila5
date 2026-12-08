@@ -4,6 +4,12 @@ type: index
 status: active
 updated: 2026-11-16
 module: Tenant
+tags: [tenant, bmad, index]
+created: 2026-11-16
+issues:
+  - "https://github.com/laraxot/module_tenant_fila5/issues/1"
+discussions:
+  - "https://github.com/laraxot/platform/discussions/304"
 qmd: "indice BMAD Tenant audit purpose architecture epics decision log brainstorming piano stories"
 ---
 
