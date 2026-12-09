@@ -42,6 +42,7 @@ class EnteData extends Data
         public string $dpo_email = '',
         public string $hours = '',
         public array $social = [],
+        public string $logo = '',
     ) {}
 
     /**
