@@ -72,7 +72,7 @@ describe('Tenant coverage boost — Domain sushi', function (): void {
             ]]);
         });
 
-        $rows = (new Domain)->getRows();
+        $rows = (new Domain())->getRows();
 
         Assert::assertCount(1, $rows);
         Assert::assertSame('tenant.example.com', $rows[0]['name']);
@@ -110,10 +110,10 @@ describe('Tenant coverage boost — Filament and policy surface', function (): v
         $resourcePages = DomainResource::getPages();
         $formSchema = app(DomainForm::class)->getFormSchema();
         $infolistSchema = app(DomainInfolist::class)->getInfolistSchema();
-        $tableColumns = (new DomainsTable)->getTableColumns();
+        $tableColumns = (new DomainsTable())->getTableColumns();
 
         Assert::assertArrayHasKey('index', $resourcePages);
-        Assert::assertArrayHasKey('title', $formSchema);
+        Assert::assertSame(['name'], array_keys($formSchema));
         Assert::assertArrayHasKey('id', $infolistSchema);
         Assert::assertArrayHasKey('updated_at', $tableColumns);
         Assert::assertSame([], DomainResource::getRelations());
@@ -132,18 +132,18 @@ describe('Tenant coverage boost — Filament and policy surface', function (): v
             static fn (string $permission): bool => in_array($permission, ['domain.view', 'domain.update'], true),
         );
 
-        $policy = new DomainPolicy;
-        $domain = new Domain;
+        $policy = new DomainPolicy();
+        $domain = new Domain();
         $domain->exists = true;
 
-        Assert::assertTrue((new class extends TenantBasePolicy {})->before($superAdmin, 'viewAny'));
+        Assert::assertTrue((new class() extends TenantBasePolicy {})->before($superAdmin, 'viewAny'));
         Assert::assertTrue($policy->view($editor, $domain));
         Assert::assertTrue($policy->update($editor, $domain));
         Assert::assertFalse($policy->delete($editor, $domain));
     });
 
     test('DatabaseConfig model casts port and options', function (): void {
-        $model = new DatabaseConfig;
+        $model = new DatabaseConfig();
 
         Assert::assertSame('integer', $model->getCasts()['port']);
         Assert::assertSame('array', $model->getCasts()['options']);
@@ -162,7 +162,7 @@ describe('Tenant coverage boost — Sushi file traits', function (): void {
             );
         });
 
-        $model = new CatalogSushiJsonsModel;
+        $model = new CatalogSushiJsonsModel();
 
         $rows = $model->getSushiRows();
 
@@ -183,7 +183,7 @@ describe('Tenant coverage boost — Sushi file traits', function (): void {
             );
         });
 
-        $model = new CatalogSushiCsvModel;
+        $model = new CatalogSushiCsvModel();
 
         Assert::assertSame(['id', 'name'], $model->getCsvHeader());
         Assert::assertCount(2, $model->getSushiRows());
@@ -197,7 +197,7 @@ describe('Tenant coverage boost — Sushi file traits', function (): void {
                 ['name' => 'Beta', 'meta' => '{"x":1}'],
             ]]);
         });
-        $model = new SushiToPhpArrayCoverageModel;
+        $model = new SushiToPhpArrayCoverageModel();
 
         $rows = $model->getSushiRows();
 

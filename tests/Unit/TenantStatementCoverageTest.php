@@ -188,7 +188,7 @@ describe('Tenant statement coverage — models and policies', function (): void 
         Assert::assertTrue($tenant->isActive());
         Assert::assertSame('acme.test', $tenant->url);
 
-        $noSlug = new Tenant;
+        $noSlug = new Tenant();
         $noSlug->name = 'Beta';
         Assert::assertSame('beta', $noSlug->slug);
     });
@@ -198,8 +198,8 @@ describe('Tenant statement coverage — models and policies', function (): void 
             $mock->allows(['execute' => [['id' => '1', 'name' => 'a.test']]]);
         });
 
-        Assert::assertSame([['id' => '1', 'name' => 'a.test']], (new TenantDomain)->getRows());
-        Assert::assertArrayHasKey('expires_at', (new TenantSubscription)->getCasts());
+        Assert::assertSame([['id' => '1', 'name' => 'a.test']], (new TenantDomain())->getRows());
+        Assert::assertArrayHasKey('expires_at', (new TenantSubscription())->getCasts());
     });
 
     test('DomainPolicy covers all abilities and TenantBasePolicy null branch', function (): void {
@@ -208,8 +208,8 @@ describe('Tenant statement coverage — models and policies', function (): void 
         $user->shouldReceive('hasRole')->with('super-admin')->andReturn(false);
         $user->shouldReceive('hasPermissionTo')->andReturn(true);
 
-        $policy = new DomainPolicy;
-        $domain = new Domain;
+        $policy = new DomainPolicy();
+        $domain = new Domain();
         $domain->exists = true;
 
         Assert::assertTrue($policy->viewAny($user));
@@ -217,13 +217,13 @@ describe('Tenant statement coverage — models and policies', function (): void 
         Assert::assertTrue($policy->restore($user, $domain));
         Assert::assertTrue($policy->forceDelete($user, $domain));
 
-        Assert::assertNull((new TenantBasePolicyCoverage)->before($user, 'view'));
+        Assert::assertNull((new TenantBasePolicyCoverage())->before($user, 'view'));
     });
 
     test('DomainForm getFormSchema is executable', function (): void {
         $schema = app(DomainForm::class)->getFormSchema();
-        Assert::assertArrayHasKey('title', $schema);
-        Assert::assertArrayHasKey('price', $schema);
+        Assert::assertArrayHasKey('name', $schema);
+        Assert::assertArrayNotHasKey('price', $schema);
     });
 
     test('TestSushiModel non-testing path builds tenant json file', function (): void {
@@ -235,7 +235,7 @@ describe('Tenant statement coverage — models and policies', function (): void 
             $this->mockAppService(GetTenantFilePathAction::class, static function (MockInterface $mock): void {
                 $mock->allows(['execute' => '/tmp/tenant_test_sushi.json']);
             });
-            Assert::assertSame('/tmp/tenant_test_sushi.json', (new TestSushiModel)->getJsonFile());
+            Assert::assertSame('/tmp/tenant_test_sushi.json', (new TestSushiModel())->getJsonFile());
         } finally {
             $app['env'] = $previous;
         }
@@ -325,7 +325,7 @@ describe('Tenant statement coverage — SushiToJson named model', function (): v
             );
         });
 
-        $model = new SushiToJsonCoverageModel;
+        $model = new SushiToJsonCoverageModel();
         Assert::assertSame($jsonPath, $model->getJsonFile());
         // Stato iniziale: file JSON vuoto → nessuna riga Sushi (comportamento, non tautologia tipizzata).
         Assert::assertCount(0, $model->getRows());
@@ -400,7 +400,7 @@ describe('Tenant statement coverage — SushiToJson named model', function (): v
         $ensure->invoke($model, $nested);
         Assert::assertTrue(File::isDirectory(dirname($nested)));
 
-        $broken = new SushiToJsonCoverageModel;
+        $broken = new SushiToJsonCoverageModel();
         $this->mockAppService(GetTenantFilePathAction::class, static function (MockInterface $mock): void {
             $mock->shouldReceive('execute')->andThrow(new Exception('boom'));
         });
@@ -421,7 +421,7 @@ describe('Tenant statement coverage — SushiToCsv named model', function (): vo
             $mock->allows(['execute' => $csvPath]);
         });
 
-        $model = new SushiToCsvCoverageModel;
+        $model = new SushiToCsvCoverageModel();
         Assert::assertSame(['id', 'name', 'updated_at', 'updated_by', 'created_at', 'created_by'], $model->getCsvHeader());
         Assert::assertCount(1, $model->getSushiRows());
 
@@ -455,7 +455,7 @@ describe('Tenant statement coverage — SushiToCsv named model', function (): vo
         Assert::assertSame('0', $csvValue->invoke(null, false));
         Assert::assertSame(3, $csvValue->invoke(null, 3));
         Assert::assertSame('x', $csvValue->invoke(null, 'x'));
-        Assert::assertSame('s', $csvValue->invoke(null, new class implements \Stringable
+        Assert::assertSame('s', $csvValue->invoke(null, new class() implements \Stringable
         {
             public function __toString(): string
             {
@@ -491,12 +491,12 @@ describe('Tenant statement coverage — SushiToJsons named model', function (): 
             );
         });
 
-        $model = new SushiToJsonsCoverageModel;
+        $model = new SushiToJsonsCoverageModel();
         Assert::assertCount(1, $model->getRows());
         $model->setAttribute('id', 1);
         Assert::assertStringContainsString('sushi_jsons_coverage/1.json', $model->getJsonFile());
 
-        $emptySchemaModel = new SushiToJsonsNoSchemaModel;
+        $emptySchemaModel = new SushiToJsonsNoSchemaModel();
         $resolveEmpty = new ReflectionMethod($emptySchemaModel, 'resolveSchema');
         $resolveEmpty->setAccessible(true);
         Assert::assertSame([], $resolveEmpty->invoke($emptySchemaModel));
@@ -532,7 +532,7 @@ describe('Tenant statement coverage — SushiToJsons named model', function (): 
 
         $assign = new ReflectionMethod(SushiToJsonsCoverageModel::class, 'assignCreatingMetadata');
         $assign->setAccessible(true);
-        $m = new SushiToJsonsCoverageModel;
+        $m = new SushiToJsonsCoverageModel();
         try {
             $assign->invoke(null, $m);
         } catch (\Throwable) {
@@ -563,7 +563,7 @@ describe('Tenant statement coverage — SushiToPhpArray named model', function (
             ]]);
         });
 
-        $model = new SushiToPhpArrayCoverageModel;
+        $model = new SushiToPhpArrayCoverageModel();
         $rows = $model->getSushiRows();
         Assert::assertCount(2, $rows);
         Assert::assertSame('A', $rows[0]['name']);
