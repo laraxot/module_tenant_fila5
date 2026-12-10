@@ -28,6 +28,7 @@ use function Safe\json_encode;
 trait SushiToJson
 {
     use Sushi;
+    use SushiConnectionByName;
 
     /**
      * Ottiene il percorso del file JSON per il modello corrente.
@@ -53,7 +54,7 @@ trait SushiToJson
      */
     public function getSchema()
     {
-        $schema = $this->schema ?? [];
+        $schema = $this->schema ?? $this->form ?? [];
         if (! \is_array($schema)) {
             return [];
         }
@@ -98,7 +99,12 @@ trait SushiToJson
             return [];
         }
 
-        $data = json_decode(file_get_contents($path), true);
+        $content = file_get_contents($path);
+        if (trim($content) === '') {
+            return [];
+        }
+
+        $data = json_decode($content, true);
         if (! \is_array($data)) {
             throw new Exception('Data is not array ['.$path.']');
         }
@@ -163,6 +169,10 @@ trait SushiToJson
         }
 
         $content = file_get_contents($path);
+        if (trim($content) === '') {
+            return [];
+        }
+
         $data = json_decode($content, true);
 
         if (! is_array($data)) {
