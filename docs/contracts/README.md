@@ -68,7 +68,7 @@ Contratti: 19. Invarianti: 63, dimostrate da un test `->group('<ID>')`: 32 (cont
 
 ## Backlog contract
 
-Al 2026-11-26 nessuno: tutte le 19 Action con `@contract` in `app/Actions` avevano un contratto (per i file presenti oggi vedi la nota in «Contratti»). `Config/ResolveTenantConfigValueAction.php` è un alias che delega a `GetTenantConfigValueAction` (contratto già coperto) e non ha `@contract`.
+Al 2026-11-26 nessuno: tutte le 19 Action con `@contract` in `app/Actions` avevano un contratto (per i file presenti oggi vedi la nota in «Contratti»). L'alias `Config/ResolveTenantConfigValueAction.php`, che delegava a `GetTenantConfigValueAction`, è stato rimosso il 2026-12-11 (issue #320).
 
 ## Backlog test
 

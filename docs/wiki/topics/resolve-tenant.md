@@ -9,13 +9,13 @@ qmd: "digest ceiling 100 resolve-tenant"
 
 Sintesi automatica di 4 documenti (chiave `resolve-tenant`).
 
-## ResolveTenantConfigValueAction
+## GetTenantConfigValueAction
 
-_Fonte: `contracts/resolve-tenant-config-value-action.md`_
+_Fonte: `contracts/get-tenant-config-value-action.md`_
 
-# ResolveTenantConfigValueAction
+# GetTenantConfigValueAction
 
-Risolve un valore di configurazione sovrapponendo la config del tenant a quella di base. Codice: `app/Actions/Config/ResolveTenantConfigValueAction.php:13-63`.
+Risolve un valore di configurazione sovrapponendo la config del tenant a quella di base. Codice: `app/Actions/Config/GetTenantConfigValueAction.php:13-63`.
 
 ## Input
 
@@ -71,7 +71,7 @@ Risolve il FQCN del model da un nome, usando la `morph_map` del tenant e, se man
 
 ## Effetti collaterali
 
-Ordine: lettura config (`ResolveTenantConfigValueAction`), scansio
+Ordine: lettura config (`GetTenantConfigValueAction`), scansio
 
 ## ResolveTenantModelInstanceAction
 
@@ -107,11 +107,11 @@ Quelli di `ResolveTenantModelClassAction` (possibile scrittura di `morph_map`). 
 
 ## Non fa
 
-## ResolveTenantConfigValueAction - Console Check Debate
+## GetTenantConfigValueAction - Console Check Debate
 
 _Fonte: `resolve-tenant-config-console-debate.md`_
 
-# ResolveTenantConfigValueAction - Console Check Debate
+# GetTenantConfigValueAction - Console Check Debate
 
 **Status**: 🔥 FURIOUS INTERNAL DEBATE
 **Issue**: `runningInConsole()` check breaks tenant functionality
@@ -121,7 +121,7 @@ _Fonte: `resolve-tenant-config-console-debate.md`_
 
 ## 🔴 Il Problema Critico
 
-Nel file `ResolveTenantConfigValueAction.php` esisteva questo blocco:
+Nel file `GetTenantConfigValueAction.php` esisteva questo blocco:
 
 ```php
 if (app()->runningInConsole()) {

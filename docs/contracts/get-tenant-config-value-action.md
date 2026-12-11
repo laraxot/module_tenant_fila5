@@ -11,8 +11,7 @@ updated: 2026-11-26
 # GetTenantConfigValueAction
 
 Risolve una chiave di config fondendo il gruppo base (`config('<gruppo>')`) con quello del tenant (`config('<tenant con . >.<gruppo>')`); i valori
-del tenant prevalgono. Funziona uguale in web, console, coda e scheduler. `ResolveTenantConfigValueAction` è un alias stabile che delega qui
-(`app/Actions/Config/ResolveTenantConfigValueAction.php`) e non ha un contratto proprio. Sorgente: `app/Actions/Config/GetTenantConfigValueAction.php`.
+del tenant prevalgono. Funziona uguale in web, console, coda e scheduler. Fino al 2026-12-11 esisteva l'alias `ResolveTenantConfigValueAction`, che delegava qui; rimosso (issue #320). Sorgente: `app/Actions/Config/GetTenantConfigValueAction.php`.
 
 ## Input
 
