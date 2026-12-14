@@ -7,7 +7,7 @@ created: 2026-11-12
 owner: module:Tenant
 module: Tenant
 related:
-  - ../../../Notify/docs/stories/mail-server-send-receive.story.md
+  - ../../../Notify/docs/stories/0049-mail-server-send-receive.story.md
 tags: [tenant, config, symlink, regression, database, log, livewire]
 qmd: "symlinked tenant config ignored on web"
 ---

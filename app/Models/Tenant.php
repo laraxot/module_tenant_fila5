@@ -9,7 +9,7 @@ namespace Modules\Tenant\Models;
 use Closure;
 use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
@@ -30,7 +30,7 @@ use Modules\Xot\Contracts\ProfileContract;
  * @property string|null $logo
  * @property \Carbon\Carbon|null $last_activity_at
  * @property-read string $url
- * @property-read Collection<int, User> $users
+ * @property-read EloquentCollection<int, User> $users
  * @property-read int|null $users_count
  *
  * @method static TenantFactory factory($count = null, $state = [])
@@ -38,7 +38,7 @@ use Modules\Xot\Contracts\ProfileContract;
  * @method static Builder<static>|Tenant newQuery()
  * @method static Builder<static>|Tenant query()
  * @method static Tenant|null first()
- * @method static Collection<int, Tenant> get()
+ * @method static EloquentCollection<int, Tenant> get()
  * @method static Tenant create(array<string, mixed> $attributes = [])
  * @method static Tenant firstOrCreate(array<string, mixed> $attributes = [], array<string, mixed> $values = [])
  * @method static Builder<static>|Tenant where((string|Closure) $column, mixed $operator = null, mixed $value = null, string $boolean = 'and')
