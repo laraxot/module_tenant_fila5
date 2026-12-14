@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Tenant\Filament\Resources;
 
-use Modules\Tenant\Filament\Resources\DomainResource\Pages\CreateDomain;
-use Modules\Tenant\Filament\Resources\DomainResource\Pages\EditDomain;
 use Modules\Tenant\Filament\Resources\DomainResource\Pages\ListDomains;
 use Modules\Tenant\Models\Domain;
 use Modules\Xot\Filament\Resources\XotBaseResource;
@@ -28,9 +26,10 @@ class DomainResource extends XotBaseResource
     public static function getPages(): array
     {
         return [
+            // Solo elenco: i domini sono le cartelle di configurazione dei tenant (`config/<tld>/<nome>`),
+            // letti da GetDomainsArrayAction. Si aggiungono creando la cartella, non da un form: il vecchio
+            // «Crea Domain» chiedeva titolo, marca, prezzo di un prodotto e non salvava nulla (#114).
             'index' => ListDomains::route('/'),
-            'create' => CreateDomain::route('/create'),
-            'edit' => EditDomain::route('/{record}/edit'),
         ];
     }
 }

@@ -257,13 +257,11 @@ trait SushiToJson
      */
     protected static function bootSushiToJson(): void
     {
-        static::creating(function ($model): void {
-            /** @var static $modelWithTrait */
-            $modelWithTrait = $model;
-            $file = $modelWithTrait->getJsonFile();
+        static::creating(function (self $model): void {
+            $file = $model->getJsonFile();
 
             // Load existing data and compute next ID
-            $existingData = $modelWithTrait->loadExistingData();
+            $existingData = $model->loadExistingData();
             $rows = $existingData;
             $maxIdFromFile = 0;
             foreach ($rows as $r) {
@@ -287,67 +285,63 @@ trait SushiToJson
             }
 
             $nextId = max($maxIdFromFile, $maxIdFromDb) + 1;
-            $modelWithTrait->setAttribute('id', $nextId);
-            $modelWithTrait->setAttribute('updated_at', now());
-            $modelWithTrait->setAttribute('created_at', now());
+            $model->setAttribute('id', $nextId);
+            $model->setAttribute('updated_at', now());
+            $model->setAttribute('created_at', now());
 
             // Set audit fields if available via helper
-            $authId = $modelWithTrait->authId();
+            $authId = $model->authId();
             if ($authId !== null) {
-                $modelWithTrait->setAttribute('updated_by', $authId);
-                $modelWithTrait->setAttribute('created_by', $authId);
+                $model->setAttribute('updated_by', $authId);
+                $model->setAttribute('created_by', $authId);
             }
 
             // Add new record to existing data
-            $existingData[] = $modelWithTrait->getAttributes();
+            $existingData[] = $model->getAttributes();
 
             // Ensure directory exists and save
-            $modelWithTrait->ensureDirectoryExists($file);
-            $modelWithTrait->saveToJson($existingData);
+            $model->ensureDirectoryExists($file);
+            $model->saveToJson($existingData);
         });
 
-        static::updating(function ($model): void {
-            /** @var static $modelWithTrait */
-            $modelWithTrait = $model;
-            $modelWithTrait->setAttribute('updated_at', now());
+        static::updating(function (self $model): void {
+            $model->setAttribute('updated_at', now());
 
             // Set audit fields if available via helper
-            $authId = $modelWithTrait->authId();
+            $authId = $model->authId();
             if ($authId !== null) {
-                $modelWithTrait->setAttribute('updated_by', $authId);
+                $model->setAttribute('updated_by', $authId);
             }
 
             // Update existing record
-            $existingData = $modelWithTrait->loadExistingData();
-            $rawId = $modelWithTrait->getAttribute('id');
+            $existingData = $model->loadExistingData();
+            $rawId = $model->getAttribute('id');
             $id = is_numeric($rawId) ? ((int) $rawId) : 0;
 
             if ($id > 0) {
-                $index = $modelWithTrait->findRowIndexById($existingData, $id);
+                $index = $model->findRowIndexById($existingData, $id);
                 if ($index !== null) {
                     /** @var array<string, mixed> $modelArray */
-                    $modelArray = $modelWithTrait->toArray();
+                    $modelArray = $model->toArray();
                     $existingData[$index] = $modelArray;
 
-                    $modelWithTrait->saveToJson($existingData);
+                    $model->saveToJson($existingData);
                 }
             }
         });
 
-        static::deleting(function ($model): void {
-            /** @var static $modelWithTrait */
-            $modelWithTrait = $model;
-            $rawId = $modelWithTrait->getAttribute('id');
+        static::deleting(function (self $model): void {
+            $rawId = $model->getAttribute('id');
             $id = is_numeric($rawId) ? ((int) $rawId) : 0;
 
             if ($id > 0) {
-                $existingData = $modelWithTrait->loadExistingData();
-                $index = $modelWithTrait->findRowIndexById($existingData, $id);
+                $existingData = $model->loadExistingData();
+                $index = $model->findRowIndexById($existingData, $id);
 
                 if ($index !== null) {
                     unset($existingData[$index]);
                     $existingData = array_values($existingData);
-                    $modelWithTrait->saveToJson($existingData);
+                    $model->saveToJson($existingData);
                 }
             }
         });
