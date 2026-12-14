@@ -9,15 +9,15 @@ qmd: "digest ceiling 100 runninginconsole-check"
 
 Sintesi automatica di 4 documenti (chiave `runninginconsole-check`).
 
-## Decisione: Rimozione runningInConsole Check in ResolveTenantConfigValueAction
+## Decisione: Rimozione runningInConsole Check in GetTenantConfigValueAction
 
 _Fonte: `runninginconsole-check-decision.md`_
 
-# Decisione: Rimozione runningInConsole Check in ResolveTenantConfigValueAction
+# Decisione: Rimozione runningInConsole Check in GetTenantConfigValueAction
 
 **Data**: 2025-01-22
 **Metodologia**: Super Mucca - La Litigata Interna
-**File**: `app/Actions/Config/ResolveTenantConfigValueAction.php`
+**File**: `app/Actions/Config/GetTenantConfigValueAction.php`
 
 ---
 
@@ -44,14 +44,14 @@ L'utente ha dovuto commentare il blocco `runningInConsole()` perché rompeva tut
 
 ---
 
-## Decisione: Rimozione runningInConsole Check in ResolveTenantConfigValueAction
+## Decisione: Rimozione runningInConsole Check in GetTenantConfigValueAction
 
 _Fonte: `runninginconsole-check-ision.md`_
 
-# Decisione: Rimozione runningInConsole Check in ResolveTenantConfigValueAction
+# Decisione: Rimozione runningInConsole Check in GetTenantConfigValueAction
 
 **Metodologia**: Super Mucca - La Litigata Interna
-**File**: `app/Actions/Config/ResolveTenantConfigValueAction.php`
+**File**: `app/Actions/Config/GetTenantConfigValueAction.php`
 
 ---
 
@@ -85,7 +85,7 @@ _Fonte: `runninginconsole-check-removal-summary.md`_
 # Rimozione runningInConsole Check - Riepilogo
 
 **Data**: 2025-01-22
-**File**: `app/Actions/Config/ResolveTenantConfigValueAction.php`
+**File**: `app/Actions/Config/GetTenantConfigValueAction.php`
 **Status**: ✅ Completato
 
 ---
@@ -118,7 +118,7 @@ _Fonte: `runninginconsole-check-removal-sumy.md`_
 
 # Rimozione runningInConsole Check - Riepilogo
 
-**File**: `app/Actions/Config/ResolveTenantConfigValueAction.php`
+**File**: `app/Actions/Config/GetTenantConfigValueAction.php`
 **Status**: ✅ Completato
 
 ---

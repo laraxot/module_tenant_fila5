@@ -23,12 +23,12 @@ _Fonte: `bmad/architecture/tenant-config-resolution.md`_
 
 1. `TenantServiceProvider::registerDB()` (riga 61) risolve la connessione di default.
 2. `loadTenantDatabaseConfig()` (riga 117) legge la chiave `database` con
-   `ResolveTenantConfigValueAction` e la filtra con `FilterConfigStringKeysAction`.
+   `GetTenantConfigValueAction` e la filtra con `FilterConfigStringKeysAction`.
 3. `mergeModuleConnections()` (riga 138) produce la configurazione di connessione finale.
 4. `registerMorphMap()` (riga 51) legge la chiave `morph_map`, la filtra e chiama
    `Relation::morphMap(self::buildMorphMap(...))`.
 5. `mergeConfigs()` (riga 83) itera `GetTenantConfigNamesAction` e carica ogni config con
-   `ResolveTenantConfigValueAction`.
+   `GetTenantConfigValueAction`.
 
 ## Registry dei resolver
 

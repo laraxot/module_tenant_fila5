@@ -25,6 +25,10 @@ qmd: "indice BMAD Tenant audit purpose architecture epics decision log brainstor
 - [Brainstorming](./brainstorming.md)
 - [Audit](./audit.md) → [Audit dettagliato](./audits/tenant-audit.md)
 - [Piano di miglioramento](./piano-miglioramento.md) (parzialmente superato dall'audit 2026-11-16)
+<<<<<<< .merge_file_T2vMOD
 - [Story audit modulo](./stories/module-bmad-audit.story.md)
+=======
+- [Story audit modulo](./stories/0009-module-bmad-audit.story.md)
+>>>>>>> .merge_file_94yecE
 - [ECC](../ecc/00-index.md)
 - [Purpose root](../purpose.md)
