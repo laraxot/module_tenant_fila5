@@ -12,6 +12,11 @@ use Throwable;
 
 use function Safe\json_decode;
 
+/**
+ * @see docs/contracts/get-tenant-modules-action.md
+ *
+ * @contract docs/contracts/get-tenant-modules-action.md
+ */
 class GetTenantModulesAction
 {
     use QueueableAction;
@@ -25,17 +30,12 @@ class GetTenantModulesAction
         $contents = File::get($filePath);
 
         try {
-            /** @var mixed $json */
             $json = json_decode($contents, true);
         } catch (Throwable $e) {
             throw new Exception($e->getMessage().'['.$filePath.']['.__LINE__.']['.basename(__FILE__).']');
         }
 
-<<<<<<< HEAD
-       if (! \is_array($json)) {
-=======
         if (! \is_array($json)) {
->>>>>>> laraxot/dev
             return [];
         }
 

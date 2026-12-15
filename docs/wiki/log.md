@@ -1,4 +1,11 @@
 ---
+type: note
+tags: [documentation]
+created: 2026-09-26
+updated: 2026-09-26
+qmd: "log"
+issues: []
+discussions: []
 title: "Activity Log"
 module: "Tenant"
 ---
@@ -14,14 +21,14 @@ module: "Tenant"
 - `code-quality-improvement-report.md`: HEAD=`base_project` vs other=`base_workorder` — **entrambi sbagliati**
 - Correzione: `cd laravel/Modules/Tenant && git remote -v` → `laraxot/module_tenant_fila5`
 - Memory: [github-remote-collision-wrong-base.md](./memories/github-remote-collision-wrong-base.md)
-- Canon: [module-github-remote-discipline](../../../../../docs/wiki/memories/module-github-remote-discipline.md) · skill [module-theme-git-remote-resolve](../../../../../docs/wiki/skills/module-theme-git-remote-resolve.md)
+- Canon: [module-github-remote-discipline](../../../../../bashscripts/ai/wiki/memories/git-sync-fleet-remotes.md#module-github-remote-discipline) · skill [module-theme-git-remote-resolve](../../../../../docs/wiki/skills/module.md#module-theme-git-remote-resolve)
 
 ## [2026-07-01] [INGEST] Database factories — rimossa `Factories_/`
 
-- Regola generica: [database-folder-lowercase-rule.md](../../../../../docs/wiki/concepts/database-folder-lowercase-rule.md)
+- Regola generica: [modules-structure-rules.md#database-folder-lowercase-rule](../../../../../bashscripts/ai/wiki/concepts/modules-structure-rules.md#database-folder-lowercase-rule)
 - Wiki modulo: [lowercase-database-factories-directory.md](./concepts/lowercase-database-factories-directory.md)
 - `database/Factories_/` era copia stale (gitignore); canonico = `database/factories/`
-- Aggiornati: `method-name-homonyms.md` (path solo minuscolo), `concepts/INDEX.md`, `index.md`
+- Aggiornati: `method-name-homonyms.md` (path solo minuscolo), `concepts/index.md`, `index.md`
 - Audit: `bash bashscripts/tools/audit-database-folder-lowercase.sh Tenant`
 
 ## [2026-06-30] [LINT] Removed duplicate uppercase Tests directory

@@ -47,10 +47,11 @@ it('rejects path traversal in tenant filename', function (): void {
     }
 
     Assert::fail('Expected path traversal to be rejected.');
-});
+})->group('TENANT-FILE-PATH-INV-2');
 
 it('rejects malicious server name with path traversal', function (): void {
-    $_SERVER['SERVER_NAME'] = '../../evil.com';
+    config(['app.url' => 'http://localhost']);
+    $this->setServerNameForTenantTest('../../evil.com');
 
     $result = app(GetTenantNameAction::class)->execute();
 

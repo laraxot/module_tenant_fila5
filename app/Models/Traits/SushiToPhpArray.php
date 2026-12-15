@@ -1,10 +1,9 @@
 <?php
 
+declare(strict_types=1);
 /**
  * @see https://dev.to/hasanmn/automatically-update-createdby-and-updatedby-in-laravel-using-bootable-traits-28g9.
  */
-
-declare(strict_types=1);
 
 namespace Modules\Tenant\Models\Traits;
 
@@ -18,12 +17,9 @@ use Sushi\Sushi;
 trait SushiToPhpArray
 {
     use Sushi;
+    use SushiConnectionByName;
 
-<<<<<<< HEAD
-   /**
-=======
     /**
->>>>>>> laraxot/dev
      * @return array<int, array<string, mixed>>
      *
      * @phpstan-return array<int, array<string, mixed>>
@@ -32,11 +28,7 @@ trait SushiToPhpArray
     {
         $name = Str::of($this->getTable())->replace('_', '-')->toString();
 
-<<<<<<< HEAD
-       $rows = app(GetTenantConfigArrayAction::class)->execute($name);
-=======
         $rows = app(GetTenantConfigArrayAction::class)->execute($name);
->>>>>>> laraxot/dev
 
         /** @var array<int, array<string, mixed>> $normalized */
         $normalized = [];
@@ -54,38 +46,12 @@ trait SushiToPhpArray
 
     protected static function bootSushiToPhpArray(): void
     {
-        static::creating(static function ($model): void {
-            if (! $model instanceof Model) {
-                return;
-            }
-
-<<<<<<< HEAD
-           $model->toArray();
-=======
+        static::creating(static function (Model $model): void {
             $model->toArray();
->>>>>>> laraxot/dev
         });
 
-        static::updating(static function ($model): void {
-            if (! $model instanceof Model) {
-                return;
-            }
-
-<<<<<<< HEAD
-           $model->toArray();
-=======
+        static::updating(static function (Model $model): void {
             $model->toArray();
->>>>>>> laraxot/dev
         });
-
-        static::deleting(static function ($model): void {
-            if (! $model instanceof Model) {
-                return;
-            }
-        });
-<<<<<<< HEAD
-   }
-=======
     }
->>>>>>> laraxot/dev
 }

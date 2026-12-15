@@ -9,37 +9,25 @@ use Mockery;
 use Mockery\MockInterface;
 use Modules\Tenant\Actions\Config\FilterConfigStringKeysAction;
 use Modules\Tenant\Actions\Config\GetTenantConfigArrayAction;
-use Modules\Tenant\Actions\Config\GetTenantConfigNamesAction;
 use Modules\Tenant\Actions\Config\GetTenantConfigPathAction;
+use Modules\Tenant\Actions\Config\GetTenantConfigValueAction;
 use Modules\Tenant\Actions\Config\GetTenantFilePathAction;
 use Modules\Tenant\Actions\Config\MergeRecursiveStringKeyConfigAction;
-use Modules\Tenant\Actions\Config\ResolveTenantConfigValueAction;
-use Modules\Tenant\Actions\Config\SaveTenantConfigAction;
 use Modules\Tenant\Actions\Domains\GetDomainsArrayAction;
 use Modules\Tenant\Actions\GetTenantNameAction;
-use Modules\Tenant\Actions\Models\ResolveTenantModelClassAction;
-use Modules\Tenant\Actions\Modules\GetTenantModulesAction;
-use Modules\Tenant\Actions\Translations\TranslateTenantKeyAction;
 use Modules\Tenant\Filament\Resources\DomainResource;
 use Modules\Tenant\Filament\Resources\DomainResource\Schemas\DomainForm;
 use Modules\Tenant\Filament\Resources\DomainResource\Schemas\DomainInfolist;
 use Modules\Tenant\Filament\Resources\DomainResource\Tables\DomainsTable;
-use Modules\Tenant\Models\BaseModelJsons;
 use Modules\Tenant\Models\DatabaseConfig;
 use Modules\Tenant\Models\Domain;
 use Modules\Tenant\Models\Policies\DomainPolicy;
 use Modules\Tenant\Models\Policies\TenantBasePolicy;
 use Modules\Tenant\Models\Tenant;
-use Modules\Tenant\Services\Config\ConfigResolverRegistry;
-use Modules\Tenant\Services\Config\ConfigStringKeyFilter;
-use Modules\Tenant\Services\Config\Contracts\ConfigResolverInterface;
-use Modules\Tenant\Services\Config\Resolvers\DatabaseConfigResolver;
-use Modules\Tenant\Services\Config\Resolvers\MorphMapConfigResolver;
-use Modules\Tenant\Services\Config\Resolvers\StandardConfigResolver;
-use Modules\Tenant\Services\TenantService;
 use Modules\Tenant\Tests\TestCase;
-use Modules\Tenant\Tests\Unit\Fixtures\SushiToCsvCoverageModel;
-use Modules\User\Models\SocialProvider;
+use Modules\Tenant\Tests\Unit\Fixtures\CatalogSushiCsvModel;
+use Modules\Tenant\Tests\Unit\Fixtures\CatalogSushiJsonsModel;
+use Modules\Tenant\Tests\Unit\Fixtures\SushiToPhpArrayCoverageModel;
 use Modules\Xot\Contracts\UserContract;
 use PHPUnit\Framework\Assert;
 
@@ -78,14 +66,13 @@ describe('Tenant coverage boost — Config actions', function (): void {
 
 describe('Tenant coverage boost — Domain sushi', function (): void {
     test('Domain getRows loads from GetDomainsArrayAction', function (): void {
-        /** @var TestCase $this */
-        $this->mockService(GetDomainsArrayAction::class, static function (MockInterface $mock): void {
+        $this->mockAppService(GetDomainsArrayAction::class, static function (MockInterface $mock): void {
             $mock->allows(['execute' => [
                 ['id' => 1, 'name' => 'tenant.example.com'],
             ]]);
         });
 
-        $rows = (new Domain)->getRows();
+        $rows = (new Domain())->getRows();
 
         Assert::assertCount(1, $rows);
         Assert::assertSame('tenant.example.com', $rows[0]['name']);
@@ -100,82 +87,39 @@ describe('Tenant coverage boost — Models and resolvers', function (): void {
         Assert::assertTrue($active->isActive());
         Assert::assertFalse($inactive->isActive());
     });
-
-    test('StandardConfigResolver resolves existing config keys', function (): void {
-        config(['app' => ['name' => 'Base App', 'locale' => 'it']]);
-
-        $resolver = new StandardConfigResolver;
-
-        Assert::assertTrue($resolver->canResolve('app.name'));
-        Assert::assertSame('Base App', $resolver->resolve('app.name'));
-
-        expect(fn (): mixed => $resolver->resolve('app.missing', 'fallback'))
-            ->toThrow(\Exception::class, 'Configuration key not found: app.missing');
-    });
 });
 
-describe('Tenant coverage boost — TenantService facade', function (): void {
-    test('TenantService delegates to actions', function (): void {
-        /** @var TestCase $this */
-        $this->mockService(GetTenantNameAction::class, static function (MockInterface $mock): void {
-            $mock->allows(['execute' => 'tenant-a']);
+describe('Tenant coverage boost — tenant-aware Actions', function (): void {
+    test('file path, config path and config value derive from the current tenant name', function (): void {
+        $this->mockAppService(GetTenantNameAction::class, static function (MockInterface $mock): void {
+            $mock->allows(['execute' => 'tenant/a']);
         });
-        $this->mockService(GetTenantFilePathAction::class, static function (MockInterface $mock): void {
-            $mock->allows(['execute' => '/tmp/tenant/settings.json']);
-        });
-        $this->mockService(ResolveTenantConfigValueAction::class, static function (MockInterface $mock): void {
-            $mock->allows(['execute' => 'Tenant App']);
-        });
-        $this->mockService(GetTenantConfigPathAction::class, static function (MockInterface $mock): void {
-            $mock->allows(['execute' => '/tmp/tenant/config/app.php']);
-        });
-        $this->mockService(GetTenantConfigArrayAction::class, static function (MockInterface $mock): void {
-            $mock->allows(['execute' => ['name' => 'Tenant App']]);
-        });
-        $this->mockService(SaveTenantConfigAction::class, static function (MockInterface $mock): void {
-            $mock->allows(['execute' => null]);
-        });
-        $this->mockService(GetTenantConfigNamesAction::class, static function (MockInterface $mock): void {
-            $mock->allows(['execute' => [['id' => 1, 'name' => 'app']]]);
-        });
-        $this->mockService(GetTenantModulesAction::class, static function (MockInterface $mock): void {
-            $mock->allows(['execute' => ['Tenant', 'Lang']]);
-        });
-        $this->mockService(TranslateTenantKeyAction::class, static function (MockInterface $mock): void {
-            $mock->allows(['execute' => 'Benvenuto']);
-        });
-        $this->mockService(ResolveTenantModelClassAction::class, static function (MockInterface $mock): void {
-            $mock->allows(['execute' => Tenant::class]);
-        });
+        config(['app' => ['name' => 'Base App'], 'tenant.a.app' => ['name' => 'Tenant App']]);
 
-        Assert::assertSame('tenant-a', TenantService::getName());
-        Assert::assertSame('/tmp/tenant/settings.json', TenantService::filePath('settings.json'));
-        Assert::assertSame('Tenant App', TenantService::config('app.name'));
-        Assert::assertSame('/tmp/tenant/config/app.php', TenantService::getConfigPath('app'));
-        Assert::assertSame(['name' => 'Tenant App'], TenantService::getConfig('app'));
-        TenantService::saveConfig('app', ['name' => 'Saved']);
-        Assert::assertSame([['id' => 1, 'name' => 'app']], TenantService::getConfigNames());
-        Assert::assertSame(['Tenant', 'Lang'], TenantService::allModules());
-        Assert::assertSame('Benvenuto', TenantService::trans('welcome'));
-        Assert::assertSame(Tenant::class, TenantService::modelClass('tenant'));
+        Assert::assertSame(
+            str_replace('/', DIRECTORY_SEPARATOR, base_path('config/tenant/a/settings.json')),
+            app(GetTenantFilePathAction::class)->execute('settings.json'),
+        );
+        Assert::assertSame('tenant.a.app', app(GetTenantConfigPathAction::class)->execute('app'));
+        Assert::assertSame('Tenant App', app(GetTenantConfigValueAction::class)->execute('app.name'));
     });
 });
 
 describe('Tenant coverage boost — Filament and policy surface', function (): void {
     test('domain resource schemas and tables are executable', function (): void {
         $resourcePages = DomainResource::getPages();
-        $formSchema = DomainForm::getFormSchema();
-        $infolistSchema = DomainInfolist::getInfolistSchema();
-        $tableColumns = (new DomainsTable)->getTableColumns();
+        $formSchema = app(DomainForm::class)->getFormSchema();
+        $infolistSchema = app(DomainInfolist::class)->getInfolistSchema();
+        $tableColumns = (new DomainsTable())->getTableColumns();
 
         Assert::assertArrayHasKey('index', $resourcePages);
-        Assert::assertArrayHasKey('title', $formSchema);
+        Assert::assertSame(['name'], array_keys($formSchema));
         Assert::assertArrayHasKey('id', $infolistSchema);
         Assert::assertArrayHasKey('updated_at', $tableColumns);
         Assert::assertSame([], DomainResource::getRelations());
     });
 
-    test('tenant policies and config helpers enforce business rules', function (): void {
+    test('tenant policies enforce business rules', function (): void {
         /** @var MockInterface&UserContract $superAdmin */
         $superAdmin = Mockery::mock(UserContract::class);
         $superAdmin->shouldReceive('hasRole')->with('super-admin')->andReturn(true);
@@ -188,57 +132,21 @@ describe('Tenant coverage boost — Filament and policy surface', function (): v
             static fn (string $permission): bool => in_array($permission, ['domain.view', 'domain.update'], true),
         );
 
-        $policy = new DomainPolicy;
-        $domain = new Domain;
+        $policy = new DomainPolicy();
+        $domain = new Domain();
         $domain->exists = true;
 
-        Assert::assertTrue((new class extends TenantBasePolicy {})->before($superAdmin, 'viewAny'));
+        Assert::assertTrue((new class() extends TenantBasePolicy {})->before($superAdmin, 'viewAny'));
         Assert::assertTrue($policy->view($editor, $domain));
         Assert::assertTrue($policy->update($editor, $domain));
         Assert::assertFalse($policy->delete($editor, $domain));
-
-        Assert::assertSame(['alpha' => 1], ConfigStringKeyFilter::onlyStringKeys(['alpha' => 1]));
-        Assert::assertEquals(
-            ['mail' => ['host' => 'tenant', 'driver' => 'smtp']],
-            ConfigStringKeyFilter::mergeRecursive(['mail' => ['driver' => 'smtp']], ['mail' => ['host' => 'tenant']]),
-        );
     });
 
-    test('config resolver registry prefers matching resolvers and database config casts', function (): void {
-        $registry = new ConfigResolverRegistry;
+    test('DatabaseConfig model casts port and options', function (): void {
+        $model = new DatabaseConfig();
 
-        $databaseResolver = $registry->findResolver('database');
-        $fallbackResolver = $registry->findResolver('custom.key');
-
-        Assert::assertInstanceOf(DatabaseConfigResolver::class, $databaseResolver);
-        Assert::assertInstanceOf(StandardConfigResolver::class, $fallbackResolver);
-        Assert::assertFalse((new MorphMapConfigResolver)->canResolve('morph_map'));
-
-        $model = new DatabaseConfig;
         Assert::assertSame('integer', $model->getCasts()['port']);
         Assert::assertSame('array', $model->getCasts()['options']);
-
-        $resolver = new class implements ConfigResolverInterface
-        {
-            public function canResolve(string $key): bool
-            {
-                return $key === 'special.key';
-            }
-
-            public function resolve(string $key, string|int|array|null $default = null): float|int|string|array|null
-            {
-                return match ($key) {
-                    'float' => 1.5,
-                    'int' => 1,
-                    'array' => [],
-                    'null' => null,
-                    default => 'ok',
-                };
-            }
-        };
-
-        Assert::assertTrue($resolver->canResolve('special.key'));
-        Assert::assertSame('ok', $resolver->resolve('special.key'));
     });
 });
 
@@ -248,20 +156,13 @@ describe('Tenant coverage boost — Sushi file traits', function (): void {
         File::ensureDirectoryExists($baseDir.'/database/content/catalog');
         File::put($baseDir.'/database/content/catalog/1.json', json_encode(['name' => 'Alpha', 'meta' => ['x' => 1]]));
 
-        /** @var TestCase $this */
-        $this->mockService(GetTenantFilePathAction::class, static function (MockInterface $mock) use ($baseDir): void {
-            $mock->allows('execute')->andReturnUsing(
+        $this->mockAppService(GetTenantFilePathAction::class, static function (MockInterface $mock) use ($baseDir): void {
+            $mock->shouldReceive('execute')->andReturnUsing(
                 static fn (string $path): string => $baseDir.'/'.ltrim($path, '/'),
             );
         });
 
-        $model = new class extends BaseModelJsons
-        {
-            protected $table = 'catalog';
-
-            /** @var array<string, mixed> */
-            protected array $schema = ['name' => null, 'meta' => null];
-        };
+        $model = new CatalogSushiJsonsModel();
 
         $rows = $model->getSushiRows();
 
@@ -276,19 +177,13 @@ describe('Tenant coverage boost — Sushi file traits', function (): void {
         File::ensureDirectoryExists($baseDir);
         File::put($baseDir.'/catalog.csv', "id,name\n1,Alpha\n2,Beta\n");
 
-        /** @var TestCase $this */
-        $this->mockService(GetTenantFilePathAction::class, static function (MockInterface $mock) use ($baseDir): void {
-            $mock->allows('execute')->andReturnUsing(
+        $this->mockAppService(GetTenantFilePathAction::class, static function (MockInterface $mock) use ($baseDir): void {
+            $mock->shouldReceive('execute')->andReturnUsing(
                 static fn (string $path): string => $baseDir.'/'.basename($path),
             );
         });
 
-        // L'host storico del trait era `Modules\Sigma\Models\WebService`, che in questo
-        // repository non esiste. Il soggetto del test e' `SushiToCsv`, quindi si riusa
-        // la fixture che gia' lo compone: `getCsvPath()` deriva dal nome tabella, che
-        // qui punta al CSV appena scritto.
-        $model = new SushiToCsvCoverageModel;
-        $model->setTable('catalog');
+        $model = new CatalogSushiCsvModel();
 
         Assert::assertSame(['id', 'name'], $model->getCsvHeader());
         Assert::assertCount(2, $model->getSushiRows());
@@ -296,23 +191,13 @@ describe('Tenant coverage boost — Sushi file traits', function (): void {
     });
 
     test('sushi to php array normalizes tenant config rows', function (): void {
-        /** @var TestCase $this */
-        $this->mockService(GetTenantConfigArrayAction::class, static function (MockInterface $mock): void {
+        $this->mockAppService(GetTenantConfigArrayAction::class, static function (MockInterface $mock): void {
             $mock->allows(['execute' => [
                 ['name' => 'Alpha', 'meta' => null, 0 => 'skip'],
                 ['name' => 'Beta', 'meta' => '{"x":1}'],
             ]]);
         });
-        $model = new class extends SocialProvider
-        {
-            protected $table = 'tenant_configs';
-
-            /** @return array<int, array<string, mixed>> */
-            public function getRows(): array
-            {
-                return $this->getSushiRows();
-            }
-        };
+        $model = new SushiToPhpArrayCoverageModel();
 
         $rows = $model->getSushiRows();
 

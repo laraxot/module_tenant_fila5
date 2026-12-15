@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Tenant\Filament\Resources;
 
-use Filament\Forms\Components\RichEditor;
-use Filament\Forms\Components\TextInput;
-use Modules\Tenant\Filament\Resources\DomainResource\Pages\CreateDomain;
-use Modules\Tenant\Filament\Resources\DomainResource\Pages\EditDomain;
 use Modules\Tenant\Filament\Resources\DomainResource\Pages\ListDomains;
 use Modules\Tenant\Models\Domain;
 use Modules\Xot\Filament\Resources\XotBaseResource;
@@ -17,43 +13,9 @@ class DomainResource extends XotBaseResource
 {
     protected static ?string $model = Domain::class;
 
-<<<<<<< HEAD
-   /**
-=======
     /**
->>>>>>> laraxot/dev
-     * Schema legacy del form: la sorgente di verità è DomainForm::getFormSchema().
-     *
-     * @return array<string, \Filament\Schemas\Components\Component>
+     * @return array<string, mixed>
      */
-    public static function getFormSchemaOld(): array
-    {
-        return [
-            'title' => TextInput::make('title')
-                ->required()
-                ->string()
-                ->maxLength(255),
-            'brand' => TextInput::make('brand')
-                ->required()
-                ->string()
-                ->maxLength(255),
-            'category' => TextInput::make('category')
-                ->required()
-                ->string()
-                ->maxLength(255),
-            'description' => RichEditor::make('description')->required()->string(),
-            'price' => TextInput::make('price')
-                ->required()
-                ->numeric()
-                ->prefix('$'),
-            'rating' => TextInput::make('rating')
-                ->required()
-                ->numeric()
-                ->minValue(0)
-                ->maxValue(5),
-        ];
-    }
-
     #[Override]
     public static function getRelations(): array
     {
@@ -64,9 +26,10 @@ class DomainResource extends XotBaseResource
     public static function getPages(): array
     {
         return [
+            // Solo elenco: i domini sono le cartelle di configurazione dei tenant (`config/<tld>/<nome>`),
+            // letti da GetDomainsArrayAction. Si aggiungono creando la cartella, non da un form: il vecchio
+            // «Crea Domain» chiedeva titolo, marca, prezzo di un prodotto e non salvava nulla (#114).
             'index' => ListDomains::route('/'),
-            'create' => CreateDomain::route('/create'),
-            'edit' => EditDomain::route('/{record}/edit'),
         ];
     }
 }

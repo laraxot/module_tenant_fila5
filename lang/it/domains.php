@@ -4,17 +4,25 @@ declare(strict_types=1);
 
 return [
     'fields' => [
-        'id' => [
-            'label' => 'id',
-        ],
         'name' => [
-            'label' => 'name',
+            'label' => 'Dominio',
         ],
-        'created_at' => [
-            'label' => 'created_at',
+    ],
+    'actions' => [
+        'create' => [
+            'label' => 'Crea',
         ],
-        'updated_at' => [
-            'label' => 'updated_at',
+        'layout' => [
+            'label' => 'Vista',
+        ],
+        'view' => [
+            'label' => 'Vedi',
+        ],
+        'edit' => [
+            'label' => 'Modifica',
+        ],
+        'delete' => [
+            'label' => 'Elimina',
         ],
     ],
 ];

@@ -9,7 +9,8 @@ namespace Modules\Tenant\Models;
 use Closure;
 use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -24,16 +25,12 @@ use Modules\Xot\Contracts\ProfileContract;
  * @property string $domain
  * @property string $database
  * @property string $slug
-<<<<<<< HEAD
-* @property array<string, mixed>|null $settings
-=======
  * @property array<string, mixed>|null $settings
->>>>>>> laraxot/dev
  * @property bool $is_active
  * @property string|null $logo
  * @property \Carbon\Carbon|null $last_activity_at
  * @property-read string $url
- * @property-read Collection<int, User> $users
+ * @property-read EloquentCollection<int, User> $users
  * @property-read int|null $users_count
  *
  * @method static TenantFactory factory($count = null, $state = [])
@@ -41,12 +38,8 @@ use Modules\Xot\Contracts\ProfileContract;
  * @method static Builder<static>|Tenant newQuery()
  * @method static Builder<static>|Tenant query()
  * @method static Tenant|null first()
- * @method static Collection<int, Tenant> get()
-<<<<<<< HEAD
-* @method static Tenant create(array<string, mixed> $attributes = [])
-=======
+ * @method static EloquentCollection<int, Tenant> get()
  * @method static Tenant create(array<string, mixed> $attributes = [])
->>>>>>> laraxot/dev
  * @method static Tenant firstOrCreate(array<string, mixed> $attributes = [], array<string, mixed> $values = [])
  * @method static Builder<static>|Tenant where((string|Closure) $column, mixed $operator = null, mixed $value = null, string $boolean = 'and')
  * @method static Builder<static>|Tenant whereNotNull((string|Expression) $columns)
@@ -75,8 +68,20 @@ use Modules\Xot\Contracts\ProfileContract;
  */
 class Tenant extends BaseModel
 {
+    /*
+     * La tabella `tenants` e' del modulo User (Modules\User\Models\Tenant) e ha id UUID: senza HasUuids ogni
+     * insert da questo modello falliva con "NOT NULL constraint failed: tenants.id".
+     */
+    use HasUuids;
+
+    public $incrementing = false;
+
+    protected $keyType = 'string';
+
     /**
      * Gli attributi che sono mass assignable.
+     *
+     * @var list<string>
      */
     protected $fillable = [
         'name',
@@ -100,16 +105,15 @@ class Tenant extends BaseModel
 
     /**
      * Relazione con gli utenti associati al tenant.
-<<<<<<< HEAD
-    *
-=======
      *
->>>>>>> laraxot/dev
      * @return HasMany<User, $this>
      */
     public function users(): HasMany
     {
-        return $this->hasMany(User::class);
+        /** @var HasMany<User, $this> $relation */
+        $relation = $this->hasMany(User::class);
+
+        return $relation;
     }
 
     // Commented out - Patient and Dental modules not available
@@ -146,12 +150,7 @@ class Tenant extends BaseModel
     {
         $this->attributes['name'] = $value;
 
-<<<<<<< HEAD
-       $slug = $this->attributes['slug'] ?? null;
-=======
-        $slug = $this->attributes['slug'] ?? null;
->>>>>>> laraxot/dev
-        if (! is_string($slug) || $slug === '') {
+        if (empty($this->attributes['slug'])) {
             $this->attributes['slug'] = Str::slug($value);
         }
     }

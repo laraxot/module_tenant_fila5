@@ -4,60 +4,75 @@ declare(strict_types=1);
 
 namespace Modules\Tenant\Tests\Unit;
 
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Modules\Tenant\Database\Factories\TenantFactory;
 use Modules\Tenant\Models\Tenant;
 use Modules\Tenant\Tests\TestCase;
 use Modules\User\Database\Factories\UserFactory;
 use Modules\User\Models\User;
+use Modules\Xot\Contracts\UserContract;
 use PHPUnit\Framework\Assert;
 use Webmozart\Assert\Assert as WebmozartAssert;
 
 uses(TestCase::class);
 
+beforeEach(function (): void {
+    /** @var TestCase $this */
+    if ($this->tenantDbUnavailable()) {
+        $this->skipTest('DB `tenant` non raggiungibile: blocco di ambiente.');
+    }
+});
+
 it('can create a tenant', function (): void {
-    $tenant = createTenant([
+    $tenant = $this->createTenant([
         'name' => 'Test Company',
         'domain' => 'test.company.com',
         'database' => 'tenant_test_db',
     ]);
 
-<<<<<<< HEAD
-   Assert::assertInstanceOf(Tenant::class, $tenant);
-=======
-    Assert::assertInstanceOf(Tenant::class, $tenant);
->>>>>>> laraxot/dev
     Assert::assertSame('Test Company', $tenant->name);
     Assert::assertSame('test.company.com', $tenant->domain);
     Assert::assertSame('tenant_test_db', $tenant->database);
 });
 
 it('can create a tenant with settings', function (): void {
-    $tenant = createTenant([
+    /** @var TestCase $this */
+    try {
+        $schema = DB::connection('tenant')->getSchemaBuilder();
+        if (! $schema->hasColumn('tenants', 'settings')) {
+            $this->skipTest('Colonna tenants.settings assente sullo schema condiviso.');
+        }
+    } catch (\Throwable) {
+        $this->skipTest('Schema tenant non ispezionabile.');
+    }
+
+    /** @var TenantFactory $factory */
+    $factory = Tenant::factory();
+    $tenant = $factory->withSettings(['locale' => 'it', 'timezone' => 'Europe/Rome'])->create([
         'name' => 'Settings Tenant',
         'domain' => 'settings.example.com',
-        'settings' => ['locale' => 'it', 'timezone' => 'Europe/Rome'],
     ]);
+    WebmozartAssert::isInstanceOf($tenant, Tenant::class);
 
     Assert::assertIsArray($tenant->settings);
     Assert::assertSame('it', $tenant->settings['locale'] ?? null);
 });
 
 it('exposes users relationship', function (): void {
-    $tenant = createTenant([
+    $tenant = $this->createTenant([
         'name' => 'User Tenant',
         'domain' => 'user.example.com',
     ]);
 
-<<<<<<< HEAD
-   /** @var UserFactory $userFactory */
-=======
     /** @var UserFactory $userFactory */
->>>>>>> laraxot/dev
     $userFactory = User::factory();
     $user = $userFactory->create([
         'name' => 'Tenant User',
         'email' => 'user@tenant.example.com',
     ]);
-    WebmozartAssert::isInstanceOf($user, User::class);
+    WebmozartAssert::isInstanceOf($user, UserContract::class);
+    WebmozartAssert::isInstanceOf($user, Model::class);
 
     $tenant->users()->save($user);
 
@@ -65,16 +80,12 @@ it('exposes users relationship', function (): void {
 });
 
 it('can create multiple users for a tenant', function (): void {
-    $tenant = createTenant([
+    $tenant = $this->createTenant([
         'name' => 'Multi User Tenant',
         'domain' => 'multi.example.com',
     ]);
 
-<<<<<<< HEAD
-   /** @var UserFactory $userFactory */
-=======
     /** @var UserFactory $userFactory */
->>>>>>> laraxot/dev
     $userFactory = User::factory();
     $users = $userFactory->count(3)->create();
     foreach ($users->all() as $user) {
@@ -85,8 +96,8 @@ it('can create multiple users for a tenant', function (): void {
 });
 
 it('reports active state via isActive', function (): void {
-    $active = createTenant(['is_active' => true]);
-    $inactive = createTenant(['is_active' => false]);
+    $active = $this->createTenant(['is_active' => true]);
+    $inactive = $this->createTenant(['is_active' => false]);
 
     Assert::assertTrue($active->isActive());
     Assert::assertFalse($inactive->isActive());

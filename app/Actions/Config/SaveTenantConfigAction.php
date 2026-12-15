@@ -9,6 +9,11 @@ use Illuminate\Support\Facades\File;
 use Modules\Xot\Actions\Arr\SaveArrayAction;
 use Spatie\QueueableAction\QueueableAction;
 
+/**
+ * @see docs/contracts/save-tenant-config-action.md
+ *
+ * @contract docs/contracts/save-tenant-config-action.md
+ */
 class SaveTenantConfigAction
 {
     use QueueableAction;
@@ -22,7 +27,6 @@ class SaveTenantConfigAction
 
         $configData = [];
         if (File::exists($path)) {
-            /** @var mixed $existing */
             $existing = File::getRequire($path);
             if (\is_array($existing)) {
                 /** @var array<string, mixed> $existingArray */
@@ -46,11 +50,6 @@ class SaveTenantConfigAction
     /**
      * @param  array<string, mixed>  $array1
      * @param  array<string, mixed>  $array2
-<<<<<<< HEAD
-    *
-=======
-     *
->>>>>>> laraxot/dev
      * @return array<string, mixed>
      */
     private function arrayMergeRecursiveDistinct(array $array1, array $array2): array
@@ -58,7 +57,9 @@ class SaveTenantConfigAction
         $merged = $array1;
 
         foreach ($array2 as $key => $value) {
-            if (array_key_exists($key, $merged) && is_array($merged[$key]) && is_array($value)) {
+            // Una lista (TagsInput, CheckboxList, ...) e' sempre lo stato completo inviato dal form:
+            // fonderla per indice con la vecchia farebbe ricomparire gli elementi rimossi.
+            if (array_key_exists($key, $merged) && is_array($merged[$key]) && is_array($value) && ! array_is_list($value)) {
                 /** @var array<string, mixed> $left */
                 $left = $merged[$key];
                 /** @var array<string, mixed> $right */

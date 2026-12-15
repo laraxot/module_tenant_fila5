@@ -8,6 +8,11 @@ use Illuminate\Support\Facades\File;
 use Spatie\QueueableAction\QueueableAction;
 use Throwable;
 
+/**
+ * @see docs/contracts/get-tenant-config-array-action.md
+ *
+ * @contract docs/contracts/get-tenant-config-array-action.md
+ */
 class GetTenantConfigArrayAction
 {
     use QueueableAction;
@@ -20,7 +25,6 @@ class GetTenantConfigArrayAction
         $path = app(GetTenantFilePathAction::class)->execute($name.'.php');
 
         try {
-            /** @var mixed $data */
             $data = File::getRequire($path);
         } catch (Throwable $e) {
             $data = [];
@@ -30,11 +34,7 @@ class GetTenantConfigArrayAction
             $data = [];
         }
 
-<<<<<<< HEAD
-       /** @var array<string, mixed> $dataArray */
-=======
         /** @var array<string, mixed> $dataArray */
->>>>>>> laraxot/dev
         $dataArray = [];
         foreach ($data as $key => $value) {
             $dataArray[(string) $key] = $value;

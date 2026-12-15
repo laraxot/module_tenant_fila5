@@ -5,32 +5,27 @@ declare(strict_types=1);
 namespace Modules\Tenant\Tests\Unit;
 
 use Exception;
-use Illuminate\Http\Request as HttpRequest;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Request;
 use Mockery;
 use Mockery\MockInterface;
-use Modules\Tenant\Actions\Config\GetTenantFilePathAction;
 use Modules\Tenant\Actions\Config\FilterConfigStringKeysAction;
-use Modules\Tenant\Actions\Config\ResolveTenantConfigValueAction;
+use Modules\Tenant\Actions\Config\GetTenantConfigValueAction;
+use Modules\Tenant\Actions\Config\GetTenantFilePathAction;
 use Modules\Tenant\Actions\GetTenantNameAction;
-use Modules\Tenant\Actions\Models\ResolveTenantModelClassAction;
+use Modules\Tenant\Actions\Models\GetTenantModelClassAction;
 use Modules\Tenant\Actions\Modules\GetTenantModulesAction;
 use Modules\Tenant\Actions\Translations\TranslateTenantKeyAction;
 use Modules\Tenant\Models\Tenant;
 use Modules\Tenant\Providers\TenantServiceProvider;
-use Modules\Tenant\Services\Config\Resolvers\DatabaseConfigResolver;
-use Modules\Tenant\Services\Config\Resolvers\MorphMapConfigResolver;
-use Modules\Tenant\Services\Config\Resolvers\StandardConfigResolver;
 use Modules\Tenant\Tests\TestCase;
+use Modules\Tenant\Tests\Unit\Fixtures\SqliteTenantConfigValueResolverStub;
 use Modules\Tenant\Tests\Unit\Fixtures\SushiToCsvCoverageModel;
 use Modules\Tenant\Tests\Unit\Fixtures\SushiToJsonAuthCoverageModel;
 use Modules\Tenant\Tests\Unit\Fixtures\SushiToJsonCoverageModel;
-use Modules\Tenant\Tests\Unit\Fixtures\SushiToJsonThrowingQueryModel;
 use Modules\Tenant\Tests\Unit\Fixtures\SushiToJsonsCoverageModel;
-use Modules\Tenant\Tests\Unit\Fixtures\SushiToJsonsInvalidSchemaModel;
 use Modules\Tenant\Tests\Unit\Fixtures\SushiToJsonsNoSchemaModel;
-use Modules\Xot\Actions\Model\GetAllModelsByModuleNameAction;
+use Modules\Tenant\Tests\Unit\Fixtures\SushiToJsonThrowingQueryModel;
+use Modules\Tenant\Tests\Unit\Fixtures\TenantConfigValueResolverStub;
 use Nwidart\Modules\Facades\Module;
 use PHPUnit\Framework\Assert;
 use ReflectionMethod;
@@ -39,6 +34,9 @@ use function Safe\putenv;
 
 uses(TestCase::class);
 
+// expectMockery() is declared once in TenantCoverageBoostTest.php (same namespace)
+// and reused here across the Pest test run.
+
 afterEach(function (): void {
     Mockery::close();
 });
@@ -46,27 +44,28 @@ afterEach(function (): void {
 test('GetTenantNameAction hits shortened parts when nested host config exists', function (): void {
     $cfgRoot = base_path('config');
     File::ensureDirectoryExists($cfgRoot.'/com/example');
-    TestCase::setServerNameForTenantTest('www.foo.example.com');
+    $this->setServerNameForTenantTest('www.foo.example.com');
     Assert::assertSame('com/example', app(GetTenantNameAction::class)->execute());
-    File::deleteDirectory($cfgRoot.'/com');
-    TestCase::setServerNameForTenantTest(null);
-});
+    // solo la cartella creata dal test: config/com contiene configurazioni tenant reali
+    File::deleteDirectory($cfgRoot.'/com/example');
+    $this->setServerNameForTenantTest(null);
+})->group('TENANT-NAME-INV-2', 'TENANT-NAME-INV-3');
 
 test('TranslateTenantKeyAction returns key when lang file missing', function (): void {
-    $this->mockService(GetTenantFilePathAction::class, static function (MockInterface $mock): void {
+    $this->mockAppService(GetTenantFilePathAction::class, static function (MockInterface $mock): void {
         $mock->allows(['execute' => sys_get_temp_dir().'/tenant-lang-missing-'.uniqid().'.php']);
     });
 
     Assert::assertSame('messages.hello', app(TranslateTenantKeyAction::class)->execute('messages.hello'));
-});
+})->group('TENANT-TRANS-INV-1');
 
 test('TranslateTenantKeyAction returns resolved string translation', function (): void {
     $dir = sys_get_temp_dir().'/tenant_lang_hit_'.uniqid('', true);
     File::ensureDirectoryExists($dir.'/lang/it');
     File::put($dir.'/lang/it/messages.php', "<?php\nreturn ['ok' => 'Ciao'];\n");
 
-    $this->mockService(GetTenantFilePathAction::class, static function (MockInterface $mock) use ($dir): void {
-        $mock->allows('execute')->andReturnUsing(
+    $this->mockAppService(GetTenantFilePathAction::class, static function (MockInterface $mock) use ($dir): void {
+        $mock->shouldReceive('execute')->andReturnUsing(
             static fn (string $path): string => $dir.'/'.$path,
         );
     });
@@ -81,7 +80,7 @@ test('GetTenantModulesAction wraps invalid json decode errors', function (): voi
     File::ensureDirectoryExists($dir);
     File::put($dir.'/modules_statuses.json', '{not-json');
 
-    $this->mockService(GetTenantFilePathAction::class, static function (MockInterface $mock) use ($dir): void {
+    $this->mockAppService(GetTenantFilePathAction::class, static function (MockInterface $mock) use ($dir): void {
         $mock->allows(['execute' => $dir.'/modules_statuses.json']);
     });
 
@@ -91,79 +90,11 @@ test('GetTenantModulesAction wraps invalid json decode errors', function (): voi
     File::deleteDirectory($dir);
 });
 
-test('MorphMapConfigResolver throws on missing module segment and invalid result type', function (): void {
-    $resolver = new MorphMapConfigResolver();
-
-    $request = HttpRequest::create('/admin', 'GET');
-    app()->instance('request', $request);
-    Request::swap($request);
-
-    expect(fn (): mixed => $resolver->resolve('morph_map'))
-        ->toThrow(Exception::class, 'Invalid module name');
-
-    $request2 = HttpRequest::create('/admin/tenant/x', 'GET');
-    app()->instance('request', $request2);
-    Request::swap($request2);
-
-    $this->mockService(GetAllModelsByModuleNameAction::class, static function (MockInterface $mock): void {
-        $mock->allows(['execute' => []]);
-    });
-    $this->mockService(GetTenantFilePathAction::class, static function (MockInterface $mock): void {
-        $mock->allows(['execute' => sys_get_temp_dir().'/no-morph-'.uniqid().'.php']);
-    });
-    config(['morph_map' => ['flag' => true]]);
-
-    expect(fn (): mixed => $resolver->resolve('morph_map.flag'))
-        ->toThrow(Exception::class, 'Invalid morph_map configuration type');
-});
-
-test('DatabaseConfigResolver covers empty original config and skip branches', function (): void {
-    $resolver = new DatabaseConfigResolver();
-    $original = config('database');
-
-    try {
-        config(['database' => 'invalid']);
-        $result = $resolver->resolve('database', [
-            'default' => null,
-            'connections' => null,
-        ]);
-        Assert::assertIsArray($result);
-
-        config(['database' => ['default' => null]]);
-        $result2 = $resolver->resolve('database', [
-            'default' => null,
-            'connections' => ['mysql' => ['driver' => 'mysql']],
-        ]);
-        Assert::assertIsArray($result2);
-
-        // default null → early return without mutating connections
-        $result3 = $resolver->resolve('database', ['connections' => []]);
-        Assert::assertIsArray($result3);
-    } finally {
-        config(['database' => $original]);
-    }
-});
-
-test('StandardConfigResolver database path when resolver returns non-array', function (): void {
-    $resolver = new StandardConfigResolver();
-    $this->mockService(GetTenantNameAction::class, static function (MockInterface $mock): void {
-        $mock->allows(['execute' => 'localhost']);
-    });
-
-    // Force DatabaseConfigResolver::resolve to return null via non-array extraConf from tenant
-    config([
-        'database' => ['default' => config('database.default'), 'connections' => config('database.connections')],
-        'localhost.database' => 'not-an-array',
-    ]);
-
-    Assert::assertIsArray($resolver->resolve('database'));
-});
-
 test('SushiToJson private helpers cover early returns and audit nulls', function (): void {
     $base = sys_get_temp_dir().'/sushi_json_gap_'.uniqid('', true);
     File::ensureDirectoryExists($base.'/database/content');
-    $this->mockService(GetTenantFilePathAction::class, static function (MockInterface $mock) use ($base): void {
-        $mock->allows('execute')->andReturnUsing(
+    $this->mockAppService(GetTenantFilePathAction::class, static function (MockInterface $mock) use ($base): void {
+        $mock->shouldReceive('execute')->andReturnUsing(
             static fn (string $path): string => $base.'/'.ltrim($path, '/'),
         );
     });
@@ -178,7 +109,7 @@ test('SushiToJson private helpers cover early returns and audit nulls', function
 
     $apply = new ReflectionMethod(SushiToJsonCoverageModel::class, 'applyAuditFields');
     $apply->setAccessible(true);
-    $model = new SushiToJsonCoverageModel();
+    $model = new SushiToJsonCoverageModel;
     $apply->invoke(null, $model);
     Assert::assertNull($model->getAttribute('created_by'));
 
@@ -194,7 +125,7 @@ test('SushiToJson private helpers cover early returns and audit nulls', function
 
     $deleting = new ReflectionMethod(SushiToJsonCoverageModel::class, 'handleSingleJsonDeleting');
     $deleting->setAccessible(true);
-    $empty = new SushiToJsonCoverageModel();
+    $empty = new SushiToJsonCoverageModel;
     $deleting->invoke(null, $empty);
     $empty->setAttribute('id', 99);
     $deleting->invoke(null, $empty);
@@ -227,7 +158,7 @@ test('SushiToCsv private helpers cover scalar id and header skip', function (): 
     $csvPath = $base.'/sushi_csv_coverage.csv';
     File::put($csvPath, "id,name\n1,A\n");
 
-    $this->mockService(GetTenantFilePathAction::class, static function (MockInterface $mock) use ($csvPath): void {
+    $this->mockAppService(GetTenantFilePathAction::class, static function (MockInterface $mock) use ($csvPath): void {
         $mock->allows(['execute' => $csvPath]);
     });
 
@@ -264,7 +195,7 @@ test('SushiToJsons covers empty schema map and glob false path via reflection', 
     $boot->setAccessible(true);
     $boot->invoke(null);
 
-    $model = new SushiToJsonsCoverageModel();
+    $model = new SushiToJsonsCoverageModel;
     $map = new ReflectionMethod($model, 'mapJsonFileToRow');
     $map->setAccessible(true);
 
@@ -277,29 +208,30 @@ test('SushiToJsons covers empty schema map and glob false path via reflection', 
     File::delete($tmp);
 });
 
-
 test('GetTenantNameAction covers null parts and default-host miss/hit', function (): void {
     $cfgRoot = base_path('config');
 
-    TestCase::setServerNameForTenantTest('example.com');
+    $this->setServerNameForTenantTest('example.com');
     Assert::assertIsString(app(GetTenantNameAction::class)->execute());
 
-    TestCase::setServerNameForTenantTest('a.b.c.example.com');
+    $this->setServerNameForTenantTest('a.b.c.example.com');
     Assert::assertIsString(app(GetTenantNameAction::class)->execute());
 
     putenv('SERVER_NAME');
     $_SERVER['SERVER_NAME'] = 'www.zzz.example.com';
     File::ensureDirectoryExists($cfgRoot.'/com/example');
     Assert::assertSame('com/example', app(GetTenantNameAction::class)->execute());
-    File::deleteDirectory($cfgRoot.'/com');
+    // solo la cartella creata dal test: config/com contiene configurazioni tenant reali
+    File::deleteDirectory($cfgRoot.'/com/example');
 
-    TestCase::setServerNameForTenantTest(null);
+    $this->setServerNameForTenantTest(null);
     unset($_SERVER['SERVER_NAME']);
     File::ensureDirectoryExists($cfgRoot.'/test/defaulthost');
     config(['app.url' => 'https://defaulthost.test']);
     Assert::assertSame('test/defaulthost', app(GetTenantNameAction::class)->execute());
-    File::deleteDirectory($cfgRoot.'/test');
-});
+    // solo la cartella creata dal test: config/test contiene configurazioni tenant reali
+    File::deleteDirectory($cfgRoot.'/test/defaulthost');
+})->group('TENANT-NAME-INV-3');
 
 test('Sushi audit fields with named auth model and csv scalar id', function (): void {
     $base = sys_get_temp_dir().'/sushi_audit_'.uniqid('', true);
@@ -308,8 +240,8 @@ test('Sushi audit fields with named auth model and csv scalar id', function (): 
     File::put($csvPath, "id,name,updated_at,updated_by,created_at,created_by\n1,Alpha,,,,\n");
     File::ensureDirectoryExists($base.'/database/content');
 
-    $this->mockService(GetTenantFilePathAction::class, static function (MockInterface $mock) use ($base, $csvPath): void {
-        $mock->allows('execute')->andReturnUsing(static function (string $path) use ($base, $csvPath): string {
+    $this->mockAppService(GetTenantFilePathAction::class, static function (MockInterface $mock) use ($base, $csvPath): void {
+        $mock->shouldReceive('execute')->andReturnUsing(static function (string $path) use ($base, $csvPath): string {
             if (str_ends_with($path, '.csv')) {
                 return $csvPath;
             }
@@ -320,7 +252,7 @@ test('Sushi audit fields with named auth model and csv scalar id', function (): 
 
     $apply = new ReflectionMethod(SushiToJsonAuthCoverageModel::class, 'applyAuditFields');
     $apply->setAccessible(true);
-    $authModel = new SushiToJsonAuthCoverageModel();
+    $authModel = new SushiToJsonAuthCoverageModel;
     $apply->invoke(null, $authModel);
     Assert::assertSame(42, $authModel->getAttribute('created_by'));
 
@@ -333,7 +265,7 @@ test('Sushi audit fields with named auth model and csv scalar id', function (): 
     $resolveKey->setAccessible(true);
     Assert::assertSame('7', $resolveKey->invoke(null, 7.0));
 
-    $invalidSchemaModel = new SushiToJsonsCoverageModel();
+    $invalidSchemaModel = new SushiToJsonsCoverageModel;
     $schemaProp = new \ReflectionProperty($invalidSchemaModel, 'schema');
     $schemaProp->setAccessible(true);
     $schemaProp->setValue($invalidSchemaModel, 'invalid');
@@ -351,9 +283,9 @@ test('Sushi audit fields with named auth model and csv scalar id', function (): 
     $jsonsBoot->setAccessible(true);
     $jsonsBoot->invoke(null);
 
-    $csvModel = new SushiToCsvCoverageModel();
-    $jsonModel = new SushiToJsonCoverageModel();
-    $jsonsModel = new SushiToJsonsCoverageModel();
+    $csvModel = new SushiToCsvCoverageModel;
+    $jsonModel = new SushiToJsonCoverageModel;
+    $jsonsModel = new SushiToJsonsCoverageModel;
     foreach ([$csvModel, $jsonModel, $jsonsModel] as $model) {
         $fire = new ReflectionMethod($model, 'fireModelEvent');
         $fire->setAccessible(true);
@@ -378,27 +310,15 @@ test('TenantServiceProvider load user connection and filter model classes', func
     Assert::assertIsArray($connections);
     $connections = app(FilterConfigStringKeysAction::class)->execute($connections);
 
-    app()->instance(ResolveTenantConfigValueAction::class, new class($default, $connections) {
-        /** @param array<string, mixed> $connections */
-        public function __construct(private string $default, private array $connections) {}
-        public function execute(string $key, mixed $defaultValue = null): mixed
-        {
-            return [
-                'default' => $this->default,
-                'connections' => $this->connections + [
-                    'user_'.$this->default => ['driver' => 'sqlite', 'database' => ':memory:'],
-                ],
-            ];
-        }
-    });
+    app()->instance(GetTenantConfigValueAction::class, new TenantConfigValueResolverStub($default, $connections));
 
     /** @var array<string, mixed> $data */
     $data = $load->invoke($provider, $default);
     Assert::assertArrayHasKey('connections', $data);
 
-    $filter = new ReflectionMethod(ResolveTenantModelClassAction::class, 'filterValidModelClasses');
+    $filter = new ReflectionMethod(GetTenantModelClassAction::class, 'filterValidModelClasses');
     $filter->setAccessible(true);
-    $action = new ResolveTenantModelClassAction();
+    $action = new GetTenantModelClassAction;
     /** @var array<string, class-string> $filtered */
     $filtered = $filter->invoke($action, [
         1 => Tenant::class,
@@ -407,13 +327,6 @@ test('TenantServiceProvider load user connection and filter model classes', func
     ]);
     Assert::assertArrayHasKey('tenant', $filtered);
     Assert::assertArrayNotHasKey('bad', $filtered);
-
-    $db = new DatabaseConfigResolver();
-    $result = $db->resolve('database', [
-        'default' => 'missing_conn',
-        'connections' => ['sqlite' => ['driver' => 'sqlite']],
-    ]);
-    Assert::assertIsArray($result);
 });
 
 test('final remaining statement branches', function (): void {
@@ -427,37 +340,26 @@ test('final remaining statement branches', function (): void {
     Assert::assertNull($resolveDefaultHost->invoke($tenantNameAction, ''));
     Assert::assertNull($resolveDefaultHost->invoke($tenantNameAction, 'no.such.tenant.config.path.xyz'));
 
-    TestCase::setServerNameForTenantTest('nomatch.invalid');
+    $this->setServerNameForTenantTest('nomatch.invalid');
     config(['app.url' => 'https://also.invalid.test']);
     Assert::assertSame('localhost', app(GetTenantNameAction::class)->execute());
-    TestCase::setServerNameForTenantTest(null);
+    $this->setServerNameForTenantTest(null);
 
-    $this->mockService(ResolveTenantConfigValueAction::class, static function (MockInterface $mock): void {
-        $mock->allows('execute')->andReturn(99);
+    $this->mockAppService(GetTenantConfigValueAction::class, static function (MockInterface $mock): void {
+        $mock->shouldReceive('execute')->andReturn(99);
     });
-    expect(fn (): string => app(ResolveTenantModelClassAction::class)->execute('widget'))
+    expect(fn (): string => app(GetTenantModelClassAction::class)->execute('widget'))
         ->toThrow(Exception::class);
 
-    Module::shouldReceive('allEnabled')->andReturn([new \stdClass()]);
-    $getAll = new ReflectionMethod(ResolveTenantModelClassAction::class, 'getAllModulesModels');
+    Module::shouldReceive('allEnabled')->andReturn([new \stdClass]);
+    $getAll = new ReflectionMethod(GetTenantModelClassAction::class, 'getAllModulesModels');
     $getAll->setAccessible(true);
-    Assert::assertSame([], $getAll->invoke(new ResolveTenantModelClassAction()));
+    Assert::assertSame([], $getAll->invoke(new GetTenantModelClassAction));
 
     $provider = new TenantServiceProvider(app());
     $load = new ReflectionMethod($provider, 'loadTenantDatabaseConfig');
     $load->setAccessible(true);
-    app()->instance(ResolveTenantConfigValueAction::class, new class {
-        public function execute(string $key, mixed $defaultValue = null): mixed
-        {
-            return [
-                'default' => 'sqlite',
-                'connections' => [
-                    'sqlite' => ['driver' => 'sqlite'],
-                    'user_sqlite' => ['driver' => 'sqlite', 'database' => ':memory:'],
-                ],
-            ];
-        }
-    });
+    app()->instance(GetTenantConfigValueAction::class, new SqliteTenantConfigValueResolverStub);
     /** @var array<string, mixed> $data */
     $data = $load->invoke($provider, 'sqlite');
     Assert::assertIsArray($data);
@@ -468,7 +370,7 @@ test('final remaining statement branches', function (): void {
 
     $merge = new ReflectionMethod($provider, 'mergeModuleConnections');
     $merge->setAccessible(true);
-    Module::shouldReceive('getOrdered')->andReturn([new \stdClass()]);
+    Module::shouldReceive('getOrdered')->andReturn([new \stdClass]);
     $merged = $merge->invoke($provider, [
         'connections' => ['sqlite' => ['driver' => 'sqlite']],
     ], 'sqlite');
@@ -478,12 +380,12 @@ test('final remaining statement branches', function (): void {
     $base = sys_get_temp_dir().'/jsons_noschema_'.uniqid('', true);
     File::ensureDirectoryExists($base.'/database/content/sushi_jsons_noschema');
     File::put($base.'/database/content/sushi_jsons_noschema/1.json', json_encode(['name' => 'x'], JSON_THROW_ON_ERROR));
-    $this->mockService(GetTenantFilePathAction::class, static function (MockInterface $mock) use ($base): void {
-        $mock->allows('execute')->andReturnUsing(
+    $this->mockAppService(GetTenantFilePathAction::class, static function (MockInterface $mock) use ($base): void {
+        $mock->shouldReceive('execute')->andReturnUsing(
             static fn (string $path): string => $base.'/'.ltrim($path, '/'),
         );
     });
-    $noSchema = new SushiToJsonsNoSchemaModel();
+    $noSchema = new SushiToJsonsNoSchemaModel;
     Assert::assertSame([], $noSchema->getSushiRows());
     File::deleteDirectory($base);
 });

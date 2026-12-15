@@ -6,7 +6,7 @@ namespace Modules\Tenant\Tests\Integration;
 
 use Illuminate\Support\Facades\File;
 use Modules\Tenant\Models\TestSushiModel;
-use Modules\Tenant\Tests\Support\TestSushiModelWithJsonPath;
+use Modules\Tenant\Tests\Fixtures\TestSushiModelForPath;
 use Modules\Tenant\Tests\TestCase;
 use Modules\Xot\Actions\Cast\SafeStringCastAction;
 use PHPUnit\Framework\Assert;
@@ -25,18 +25,14 @@ function tenantJsonPath(string $tenantName): string
 
 function makeTestSushiModelForPath(string $jsonPath): TestSushiModel
 {
-<<<<<<< HEAD
-   $model = new TestSushiModelWithJsonPath;
-=======
-    $model = new TestSushiModelWithJsonPath;
->>>>>>> laraxot/dev
+    $model = new TestSushiModelForPath;
     $model->setJsonPath($jsonPath);
 
     return $model;
 }
 
 /**
- * @param  array<array-key, array<string, mixed>>  $rows
+ * @param  array<array-key, mixed>  $rows
  */
 function rowNameById(array $rows, int $id): string
 {
@@ -75,11 +71,7 @@ test('creates json file with tenant isolation', function (): void {
     $model2 = makeTestSushiModelForPath($tenant2Path);
 
     $model1->saveToJson([
-<<<<<<< HEAD
-       1 => ['id' => 1, 'name' => 'Tenant 1 Item', 'description' => 'Item specifico per tenant 1', 'status' => 'active'],
-=======
         1 => ['id' => 1, 'name' => 'Tenant 1 Item', 'description' => 'Item specifico per tenant 1', 'status' => 'active'],
->>>>>>> laraxot/dev
     ]);
 
     Assert::assertFileExists($tenant1Path);
@@ -91,8 +83,8 @@ test('creates json file with tenant isolation', function (): void {
 
     Assert::assertFileExists($tenant2Path);
 
-    $tenant1Data = decodeTenantJsonFile($tenant1Path);
-    $tenant2Data = decodeTenantJsonFile($tenant2Path);
+    $tenant1Data = $this->decodeTenantJsonFile($tenant1Path);
+    $tenant2Data = $this->decodeTenantJsonFile($tenant2Path);
 
     Assert::assertSame('Tenant 1 Item', rowNameById($tenant1Data, 1));
     Assert::assertSame('Tenant 2 Item', rowNameById($tenant2Data, 1));
@@ -113,10 +105,7 @@ test('loads data with tenant isolation', function (): void {
 
     $rows1 = $model1->getSushiRows();
     $rows2 = $model2->getSushiRows();
-<<<<<<< HEAD
-=======
 
->>>>>>> laraxot/dev
     Assert::assertCount(2, $rows1);
     Assert::assertCount(2, $rows2);
     Assert::assertSame('Tenant 1 Item 1', rowNameById($rows1, 1));
@@ -133,11 +122,7 @@ test('handles complex data structures', function (): void {
             'name' => 'Complex Item',
             'metadata' => [
                 'tags' => ['tag1', 'tag2', 'tag3'],
-<<<<<<< HEAD
-               'settings' => ['enabled' => true, 'max_retries' => 3, 'timeout' => 30.5],
-=======
                 'settings' => ['enabled' => true, 'max_retries' => 3, 'timeout' => 30.5],
->>>>>>> laraxot/dev
             ],
             'status' => 'active',
         ],
@@ -173,11 +158,7 @@ test('works with different tenant configurations', function (): void {
 
     $model = makeTestSushiModelForPath($customDir.'/test_sushi.json');
 
-<<<<<<< HEAD
-   Assert::assertTrue($model->saveToJson([
-=======
     Assert::assertTrue($model->saveToJson([
->>>>>>> laraxot/dev
         1 => ['id' => 1, 'name' => 'Custom Tenant Item', 'status' => 'active'],
     ]));
 

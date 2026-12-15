@@ -8,7 +8,7 @@ return [
         'group' => [
             'name' => 'Admin',
         ],
-        'label' => 'domain',
+        'label' => 'Dominio',
         'sort' => 6,
         'icon' => 'tenant-domain-animated',
     ],
@@ -56,61 +56,19 @@ return [
             'description' => '',
         ],
         'rating' => [
-            'label' => 'rating',
             'tooltip' => '',
             'helper_text' => '',
             'description' => '',
-<<<<<<< HEAD
-           'placeholder' => 'rating',
-=======
-            'placeholder' => 'rating',
->>>>>>> laraxot/dev
         ],
         'toggleColumns' => [
-            'label' => 'toggleColumns',
             'tooltip' => '',
             'helper_text' => '',
             'description' => '',
         ],
         'reorderRecords' => [
-            'label' => 'reorderRecords',
             'tooltip' => '',
             'helper_text' => '',
             'description' => '',
-        ],
-<<<<<<< HEAD
-       'title' => [
-=======
-        'title' => [
->>>>>>> laraxot/dev
-            'label' => 'title',
-            'placeholder' => 'title',
-            'helper_text' => 'title',
-            'description' => 'title',
-        ],
-        'brand' => [
-            'label' => 'brand',
-            'placeholder' => 'brand',
-            'helper_text' => 'brand',
-            'description' => 'brand',
-        ],
-        'category' => [
-            'label' => 'category',
-            'placeholder' => 'category',
-            'helper_text' => 'category',
-            'description' => 'category',
-        ],
-        'description' => [
-            'label' => 'description',
-            'placeholder' => 'description',
-            'helper_text' => 'description',
-            'description' => 'description',
-        ],
-        'price' => [
-            'label' => 'price',
-            'placeholder' => 'price',
-            'helper_text' => 'price',
-            'description' => 'price',
         ],
     ],
     'actions' => [
@@ -125,8 +83,35 @@ return [
         'set_primary' => 'Imposta come Principale',
         'domain_set_primary' => 'Dominio impostato come principale con successo',
         'logout' => [
-            'tooltip' => 'logout',
             'icon' => 'logout',
+            'label' => 'logout',
+        ],
+        'create' => [
+            'label' => 'create',
+        ],
+        'applyTableColumnManager' => [
+            'label' => 'applyTableColumnManager',
+        ],
+        'openColumnManager' => [
+            'label' => 'openColumnManager',
+        ],
+        'resetColumnManager' => [
+            'label' => 'resetColumnManager',
+        ],
+        'profile' => [
+            'label' => 'profile',
+        ],
+        'createAnother' => [
+            'label' => 'createAnother',
+        ],
+        'cancel' => [
+            'label' => 'cancel',
+        ],
+        'delete' => [
+            'label' => 'delete',
+        ],
+        'save' => [
+            'label' => 'save',
         ],
     ],
     'model' => [

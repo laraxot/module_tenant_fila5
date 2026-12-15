@@ -11,6 +11,11 @@ use Modules\Tenant\Actions\Config\GetTenantFilePathAction;
 use Spatie\QueueableAction\QueueableAction;
 use Webmozart\Assert\Assert;
 
+/**
+ * @see docs/contracts/translate-tenant-key-action.md
+ *
+ * @contract docs/contracts/translate-tenant-key-action.md
+ */
 class TranslateTenantKeyAction
 {
     use QueueableAction;
@@ -26,26 +31,15 @@ class TranslateTenantKeyAction
 
         $arrayKey = Str::of($key)->after('.')->toString();
 
-<<<<<<< HEAD
-       /** @var mixed $pathResult */
-=======
-        /** @var mixed $pathResult */
->>>>>>> laraxot/dev
-        $pathResult = app(GetTenantFilePathAction::class)->execute('lang/'.$lang.'/'.$transFile);
-        $path = is_string($pathResult) ? $pathResult : '';
+        $path = app(GetTenantFilePathAction::class)->execute('lang/'.$lang.'/'.$transFile);
         if (! File::exists($path)) {
             return $key;
         }
 
-        /** @var mixed $data */
         $data = File::getRequire($path);
         Assert::isArray($data);
 
-        /** @var array<string, mixed> $arrayData */
-        $arrayData = $data;
-
-        /** @var mixed $res */
-        $res = Arr::get($arrayData, $arrayKey);
+        $res = Arr::get($data, $arrayKey);
 
         if (! \is_string($res)) {
             return $key;

@@ -4,25 +4,24 @@ declare(strict_types=1);
 
 namespace Modules\Tenant\Models\Traits;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use League\Csv\Reader;
 use League\Csv\Writer;
 use Modules\Tenant\Actions\Config\GetTenantFilePathAction;
-use RuntimeException;
 use Stringable;
 use Sushi\Sushi;
 use Webmozart\Assert\Assert;
 
-/** @phpstan-ignore trait.unused */
-trait SushiToCsv
+/**
+ * @phpstan-ignore trait.unused
+ */
+trait SushiToCsv // @phpstan-ignore trait.unused
 {
     use Sushi;
+    use SushiConnectionByName;
 
-<<<<<<< HEAD
-   /**
-=======
     /**
->>>>>>> laraxot/dev
      * @return array<int, array<string, mixed>>
      */
     public function getSushiRows(): array
@@ -34,10 +33,6 @@ trait SushiToCsv
 
         $normalized = [];
         foreach (array_values($rows) as $row) {
-            if (! is_array($row)) {
-                continue;
-            }
-
             $typedRow = [];
             foreach ($row as $key => $value) {
                 $typedRow[(string) $key] = $value;
@@ -51,15 +46,7 @@ trait SushiToCsv
 
     public function getCsvPath(): string
     {
-        $tbl = $this->getTable();
-        if (! is_string($tbl)) {
-            throw new RuntimeException('Table name must be a string');
-        }
-<<<<<<< HEAD
-=======
-
->>>>>>> laraxot/dev
-        return app(GetTenantFilePathAction::class)->execute($tbl.'.csv');
+        return app(GetTenantFilePathAction::class)->execute($this->getTable().'.csv');
     }
 
     /**
@@ -75,17 +62,17 @@ trait SushiToCsv
 
     protected static function bootSushiToCsv(): void
     {
-        static::creating(static function ($model): void {
+        static::creating(static function (Model $model): void {
             Assert::isInstanceOf($model, self::class);
             self::handleCsvCreating($model);
         });
 
-        static::updating(static function ($model): void {
+        static::updating(static function (Model $model): void {
             Assert::isInstanceOf($model, self::class);
             self::handleCsvUpdating($model);
         });
 
-        static::deleting(static function ($model): void {
+        static::deleting(static function (Model $model): void {
             Assert::isInstanceOf($model, self::class);
             self::handleCsvDeleting($model);
         });
@@ -93,14 +80,17 @@ trait SushiToCsv
 
     private static function handleCsvCreating(self $model): void
     {
-        /** @var int $maxId */
-        $maxId = $model->max('id') ?? 0;
-        $model->id = $maxId + 1;
-        $model->updated_at = now();
+        $maxId = $model->max('id');
+        $maxIdInt = filter_var($maxId, FILTER_VALIDATE_INT);
+        if ($maxIdInt === false) {
+            $maxIdInt = 0;
+        }
+        $model->setAttribute('id', $maxIdInt + 1);
+        $model->setAttribute('updated_at', now());
         $authIdInt = self::resolveAuthIdInt();
-        $model->updated_by = $authIdInt;
-        $model->created_at = now();
-        $model->created_by = $authIdInt;
+        $model->setAttribute('updated_by', $authIdInt);
+        $model->setAttribute('created_at', now());
+        $model->setAttribute('created_by', $authIdInt);
 
         $writer = Writer::from($model->getCsvPath(), 'a+');
         /** @var array<string, mixed> $modelData */
@@ -112,12 +102,12 @@ trait SushiToCsv
     {
         $rowsByKey = self::keyRowsById($model->getSushiRows());
         $idKey = self::resolveRowIdKey($model->getKey());
-        $model->updated_at = now();
-        $model->updated_by = self::resolveAuthIdInt();
+        $model->setAttribute('updated_at', now());
+        $model->setAttribute('updated_by', self::resolveAuthIdInt());
 
         Assert::keyExists($rowsByKey, $idKey);
         /** @var array<string, mixed> $existingRow */
-        $existingRow = $rowsByKey[$idKey] ?? [];
+        $existingRow = $rowsByKey[$idKey];
         /** @var array<string, mixed> $mergedRow */
         $mergedRow = array_merge($existingRow, $model->toArray());
         $rowsByKey[$idKey] = $mergedRow;
@@ -167,6 +157,9 @@ trait SushiToCsv
         return $authId !== null ? (int) $authId : null;
     }
 
+    /**
+     * @param  mixed  $id  Raw model key from Model::getKey() (int|string expected)
+     */
     private static function resolveRowIdKey(mixed $id): int|string
     {
         Assert::notNull($id);
@@ -223,9 +216,6 @@ trait SushiToCsv
             /** @var array<string, float|int|string|null> $cleanRow */
             $cleanRow = [];
             foreach ($row as $key => $value) {
-                if (! is_string($key) && ! is_int($key)) {
-                    continue;
-                }
                 $cleanRow[(string) $key] = self::csvValue($value);
             }
             $dataArray[] = $cleanRow;
@@ -234,6 +224,9 @@ trait SushiToCsv
         return $dataArray;
     }
 
+    /**
+     * @param  mixed  $value  Arbitrary model attribute (scalar|Stringable|null expected)
+     */
     private static function csvValue(mixed $value): float|int|string|null
     {
         if ($value === null) {

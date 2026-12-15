@@ -10,14 +10,8 @@ use Modules\Tenant\Actions\GetTenantNameAction;
 use Modules\Tenant\Tests\TestCase;
 use PHPUnit\Framework\Assert;
 
-uses(TestCase::class);
-
 it('gets tenant config path', function (): void {
-<<<<<<< HEAD
-   /** @var TestCase $this */
-=======
     /** @var TestCase $this */
->>>>>>> laraxot/dev
     $this->mockService(GetTenantNameAction::class, static function (MockInterface $mock): void {
         $mock->allows(['execute' => 'test-tenant']);
     });
@@ -36,4 +30,4 @@ it('gets tenant config path with forward slashes replaced', function (): void {
     $result = app(GetTenantConfigPathAction::class)->execute('app');
 
     Assert::assertSame('tenants.test.app', $result);
-});
+})->group('TENANT-CFG-PATH-INV-1');
