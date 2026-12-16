@@ -1,4 +1,5 @@
 ---
+updated: 2026-12-16
 title: "STORY — <!-- problema + soluzione in una riga -->"
 type: story
 status: proposed            # proposed | in-progress | review | done | cancelled

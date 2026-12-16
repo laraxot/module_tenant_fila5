@@ -1,4 +1,5 @@
 ---
+status: active
 title: "Contratti — modulo Tenant"
 type: index
 tags: [contracts, actions, interfaces, tenant]

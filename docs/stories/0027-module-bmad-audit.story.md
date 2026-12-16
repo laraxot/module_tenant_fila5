@@ -1,4 +1,5 @@
 ---
+document_type: story
 title: "Module BMAD audit — Tenant"
 status: review
 updated: 2026-11-16

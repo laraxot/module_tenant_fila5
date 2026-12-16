@@ -1,4 +1,5 @@
 ---
+status: active
 qmd: "visual testing playwright puppeteer"
 issues: []
 discussions: []
