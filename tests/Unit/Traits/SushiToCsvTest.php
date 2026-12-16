@@ -9,18 +9,12 @@ use Illuminate\Support\Facades\File;
 use League\Csv\Exception;
 use Mockery;
 use Modules\Tenant\Actions\Config\GetTenantFilePathAction;
-<<<<<<< HEAD
-use Modules\Tenant\Tests\Unit\Fixtures\CatalogSushiCsvModel;
-use PHPUnit\Framework\Assert;
-
-=======
 use Modules\Tenant\Tests\TestCase;
 use Modules\Tenant\Tests\Unit\Fixtures\CatalogSushiCsvModel;
 use PHPUnit\Framework\Assert;
 
 uses(TestCase::class);
 
->>>>>>> laraxot/dev
 beforeEach(function (): void {
     $directory = storage_path('tests/sushi-csv');
     File::deleteDirectory($directory);

@@ -8,19 +8,13 @@ use Illuminate\Database\Eloquent\Model;
 use Mockery;
 use Modules\Tenant\Actions\Config\FilterConfigStringKeysAction;
 use Modules\Tenant\Actions\Config\GetTenantConfigArrayAction;
-<<<<<<< HEAD
-=======
 use Modules\Tenant\Tests\TestCase;
->>>>>>> laraxot/dev
 use Modules\Tenant\Tests\Unit\Fixtures\SushiPhpArrayCatalogProbe;
 use Modules\Tenant\Tests\Unit\Fixtures\SushiToPhpArrayConnectionProbe;
 use PHPUnit\Framework\Assert;
 
-<<<<<<< HEAD
-=======
 uses(TestCase::class);
 
->>>>>>> laraxot/dev
 beforeEach(function (): void {
     SushiToPhpArrayConnectionProbe::flushEventListeners();
     Model::clearBootedModels();

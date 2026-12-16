@@ -50,11 +50,7 @@ class GetDomainsArrayAction
      */
     public function recurse(string $path): array
     {
-<<<<<<< HEAD
-        $filesystem = new Filesystem();
-=======
         $filesystem = new Filesystem;
->>>>>>> laraxot/dev
         $res = [];
         foreach ($filesystem->directories($path) as $dir) {
             if (! is_string($dir)) {

@@ -10,10 +10,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Modules\Tenant\Models\TestSushiModel;
-<<<<<<< HEAD
-=======
 use Modules\Tenant\Tests\TestCase;
->>>>>>> laraxot/dev
 use Modules\Tenant\Tests\Unit\Fixtures\SushiToCsvConnectionProbe;
 use Modules\Tenant\Tests\Unit\Fixtures\SushiToJsonsCoverageModel;
 use Modules\Tenant\Tests\Unit\Fixtures\SushiToPhpArrayConnectionProbe;
@@ -22,11 +19,8 @@ use Webmozart\Assert\Assert;
 use function Safe\json_decode;
 use function Safe\json_encode;
 
-<<<<<<< HEAD
-=======
 uses(TestCase::class);
 
->>>>>>> laraxot/dev
 /**
  * Regressione: `Rule::unique(Model::class)` (quindi anche il `->unique()` di Filament) su un modello
  * Sushi senza cache su file falliva con "no such table". Sushi chiama la connessione come la classe
