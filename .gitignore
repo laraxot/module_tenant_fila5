@@ -1,0 +1,210 @@
+# ==============================================
+# LARAXOT MODULE TENANT - .GITIGNORE
+# Modulo Tenant Laraxot - Template standardizzato
+# Ultimo aggiornamento: 2025-01-06
+
+# DEPENDENCIES & PACKAGES
+vendor/
+/vendor/
+node_modules/
+/node_modules/
+/docs/vendor/
+package-lock.json
+/docs/package-lock.json
+yarn.lock
+yarn-error.log
+composer.lock
+
+# BUILD & COMPILED FILES
+/build
+/build/
+build/
+dist/
+docs/cache/
+cache/
+
+# CACHE & TEMPORARY FILES
+*.cache
+*.lock
+*.phar
+*.jar
+*.tmp
+*.swp
+*.swo
+*.stackdump
+*.exe
+*:Zone.Identifier
+v8-compile-cache-*
+.php-cs-fixer.cache
+.phpunit.result.cache
+
+# LOG FILES
+*.log
+error_log
+npm-debug.log*
+npm-debug.log
+yarn-error.log*
+lerna-debug.log*
+
+# LARAVEL SPECIFIC
+bootstrap/compiled.php
+app/storage/
+public/storage
+public/hot
+public_html/storage
+public_html/hot
+storage/*.key
+.env
+.env.*
+!.env.example
+
+# ENVIRONMENT & CONFIGURATION
+Homestead.yaml
+Homestead.json
+/.vagrant
+/.idea
+.phpintel
+
+# GIT SPECIFIC
+.git-rewrite/
+.git-rewrite
+.git-blame-ignore-revs
+
+# SYSTEM FILES
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# BACKUP FILES
+*.old
+*.old1
+*.old2
+*.backup
+*.backup.*
+*.bak
+*.bakcup
+*.new
+
+# DEVELOPMENT TOOLS
+.windsurf/
+.cursor/
+.phpstorm.meta.php
+
+# DOCUMENTATION CACHE
+docs/phpstan/
+
+# OLD DIRECTORIES (LEGACY CLEANUP)
+resources/views/Components_old/
+resources/views/Components_old
+database/Migrations_old/
+database/Migrations_old
+database/Seeders_old/
+database/Seeders_old
+database/Factories_old/
+database/Factories_old
+database/Factories_
+database_old/
+database_old
+
+# MODULE SPECIFIC - TENANT
+# File di configurazione locale
+config/local.php
+config/development.php
+
+# Cache tenant
+storage/tenant/
+storage/multi-tenant/
+
+# File di test tenant
+tenant_test_data.json
+test_tenants.sql
+
+# END OF TENANT .GITIGNORE
+
+# 🚫 File specifici del progetto
+*.fila2
+laravel
+public_html
+lang/lang/
+_docs/
+Tests/
+
+# -----------------------------------------------------------------------------
+# Copie residue da merge/rebase o editor (mai committare — es. `.agent~HEAD`, `*.md~head`)
+*~HEAD
+*~BASE
+*~LOCAL
+*~REMOTE
+*.orig
+*.rej
+*~head
+
+# Second brain: no-docs-archive (wiki) — non tracciare albero legacy docs/archive/
+docs/archive/
+
+# Laraxot — agenti e tool di qualita locali (module-theme-root-hygiene)
+.agents/
+.codex/
+.opencode/
+.qwen/
+audit-coverage/
+rector.php
+phpinsights.php
+.php-cs-fixer.php
+.php-cs-fixer.dist.php
+tests/coverage-*.*
+docs/screenshots/
+
+# graphify lanciato su tests/ scrive tests/graphify-out/: output rigenerabile, mai committare
+tests/graphify-out/
+
+# screenshot di comparazione visiva (artefatti locali)
+docs/project/visual-comparison/
+docs/visual-comparison/
+
+# fila5-guard: mai nel repo di un modulo/tema
+tests/coverage-*.*
+docs/screenshots/
+/laravel/
+graphify-out/
+/tests/coverage/
+/tests/coverage.xml/
+/tests/*coverage*.xml
+
+# Niente cartelle di backup/archivio in docs: lo storico e' git (ADR Xot 0041)
+docs/**/archivio/
+docs/**/archive/
+docs/**/_archive/
+docs/**/archived/
+docs/**/*backup*/
+docs/**/wiki-archive/
+docs/**/historical/
+
+# No docs archive folders — restore via Git only (Xot ADR 0041)
+docs/archivio/
+docs/**/archivio/
+docs/archive/
+docs/**/archive/
+docs/_archive/
+docs/**/_archive/
+docs/archived/
+docs/**/archived/
+docs/historical/
+docs/**/historical/
+docs/backup/
+docs/**/backup/
+docs/backups/
+docs/**/backups/
+.docs-archive/
+ruvector.db
+
+# Lock delle dipendenze e degli agenti: li tiene la app root, mai il pacchetto (ADR Xot 0057)
+pnpm-lock.yaml
+bun.lockb
+
+# Grafo di graphify: output generato e rigenerabile (graphify update .), mai versionato (ADR Xot 0058)
+docs/graphify/
