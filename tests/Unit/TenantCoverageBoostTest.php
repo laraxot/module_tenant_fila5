@@ -72,7 +72,11 @@ describe('Tenant coverage boost — Domain sushi', function (): void {
             ]]);
         });
 
+<<<<<<< HEAD
         $rows = (new Domain())->getRows();
+=======
+        $rows = (new Domain)->getRows();
+>>>>>>> laraxot/dev
 
         Assert::assertCount(1, $rows);
         Assert::assertSame('tenant.example.com', $rows[0]['name']);
@@ -110,7 +114,11 @@ describe('Tenant coverage boost — Filament and policy surface', function (): v
         $resourcePages = DomainResource::getPages();
         $formSchema = app(DomainForm::class)->getFormSchema();
         $infolistSchema = app(DomainInfolist::class)->getInfolistSchema();
+<<<<<<< HEAD
         $tableColumns = (new DomainsTable())->getTableColumns();
+=======
+        $tableColumns = (new DomainsTable)->getTableColumns();
+>>>>>>> laraxot/dev
 
         Assert::assertArrayHasKey('index', $resourcePages);
         Assert::assertSame(['name'], array_keys($formSchema));
@@ -132,18 +140,33 @@ describe('Tenant coverage boost — Filament and policy surface', function (): v
             static fn (string $permission): bool => in_array($permission, ['domain.view', 'domain.update'], true),
         );
 
+<<<<<<< HEAD
         $policy = new DomainPolicy();
         $domain = new Domain();
         $domain->exists = true;
 
         Assert::assertTrue((new class() extends TenantBasePolicy {})->before($superAdmin, 'viewAny'));
+=======
+        $policy = new DomainPolicy;
+        $domain = new Domain;
+        $domain->exists = true;
+
+        Assert::assertTrue((new class extends TenantBasePolicy
+        {
+            // ...
+        })->before($superAdmin, 'viewAny'));
+>>>>>>> laraxot/dev
         Assert::assertTrue($policy->view($editor, $domain));
         Assert::assertTrue($policy->update($editor, $domain));
         Assert::assertFalse($policy->delete($editor, $domain));
     });
 
     test('DatabaseConfig model casts port and options', function (): void {
+<<<<<<< HEAD
         $model = new DatabaseConfig();
+=======
+        $model = new DatabaseConfig;
+>>>>>>> laraxot/dev
 
         Assert::assertSame('integer', $model->getCasts()['port']);
         Assert::assertSame('array', $model->getCasts()['options']);
@@ -162,7 +185,11 @@ describe('Tenant coverage boost — Sushi file traits', function (): void {
             );
         });
 
+<<<<<<< HEAD
         $model = new CatalogSushiJsonsModel();
+=======
+        $model = new CatalogSushiJsonsModel;
+>>>>>>> laraxot/dev
 
         $rows = $model->getSushiRows();
 
@@ -183,7 +210,11 @@ describe('Tenant coverage boost — Sushi file traits', function (): void {
             );
         });
 
+<<<<<<< HEAD
         $model = new CatalogSushiCsvModel();
+=======
+        $model = new CatalogSushiCsvModel;
+>>>>>>> laraxot/dev
 
         Assert::assertSame(['id', 'name'], $model->getCsvHeader());
         Assert::assertCount(2, $model->getSushiRows());
@@ -197,7 +228,11 @@ describe('Tenant coverage boost — Sushi file traits', function (): void {
                 ['name' => 'Beta', 'meta' => '{"x":1}'],
             ]]);
         });
+<<<<<<< HEAD
         $model = new SushiToPhpArrayCoverageModel();
+=======
+        $model = new SushiToPhpArrayCoverageModel;
+>>>>>>> laraxot/dev
 
         $rows = $model->getSushiRows();
 

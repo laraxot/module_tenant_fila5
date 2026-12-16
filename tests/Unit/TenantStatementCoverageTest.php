@@ -188,7 +188,11 @@ describe('Tenant statement coverage — models and policies', function (): void 
         Assert::assertTrue($tenant->isActive());
         Assert::assertSame('acme.test', $tenant->url);
 
+<<<<<<< HEAD
         $noSlug = new Tenant();
+=======
+        $noSlug = new Tenant;
+>>>>>>> laraxot/dev
         $noSlug->name = 'Beta';
         Assert::assertSame('beta', $noSlug->slug);
     });
@@ -198,8 +202,13 @@ describe('Tenant statement coverage — models and policies', function (): void 
             $mock->allows(['execute' => [['id' => '1', 'name' => 'a.test']]]);
         });
 
+<<<<<<< HEAD
         Assert::assertSame([['id' => '1', 'name' => 'a.test']], (new TenantDomain())->getRows());
         Assert::assertArrayHasKey('expires_at', (new TenantSubscription())->getCasts());
+=======
+        Assert::assertSame([['id' => '1', 'name' => 'a.test']], (new TenantDomain)->getRows());
+        Assert::assertArrayHasKey('expires_at', (new TenantSubscription)->getCasts());
+>>>>>>> laraxot/dev
     });
 
     test('DomainPolicy covers all abilities and TenantBasePolicy null branch', function (): void {
@@ -208,8 +217,13 @@ describe('Tenant statement coverage — models and policies', function (): void 
         $user->shouldReceive('hasRole')->with('super-admin')->andReturn(false);
         $user->shouldReceive('hasPermissionTo')->andReturn(true);
 
+<<<<<<< HEAD
         $policy = new DomainPolicy();
         $domain = new Domain();
+=======
+        $policy = new DomainPolicy;
+        $domain = new Domain;
+>>>>>>> laraxot/dev
         $domain->exists = true;
 
         Assert::assertTrue($policy->viewAny($user));
@@ -217,7 +231,11 @@ describe('Tenant statement coverage — models and policies', function (): void 
         Assert::assertTrue($policy->restore($user, $domain));
         Assert::assertTrue($policy->forceDelete($user, $domain));
 
+<<<<<<< HEAD
         Assert::assertNull((new TenantBasePolicyCoverage())->before($user, 'view'));
+=======
+        Assert::assertNull((new TenantBasePolicyCoverage)->before($user, 'view'));
+>>>>>>> laraxot/dev
     });
 
     test('DomainForm getFormSchema is executable', function (): void {
@@ -235,7 +253,11 @@ describe('Tenant statement coverage — models and policies', function (): void 
             $this->mockAppService(GetTenantFilePathAction::class, static function (MockInterface $mock): void {
                 $mock->allows(['execute' => '/tmp/tenant_test_sushi.json']);
             });
+<<<<<<< HEAD
             Assert::assertSame('/tmp/tenant_test_sushi.json', (new TestSushiModel())->getJsonFile());
+=======
+            Assert::assertSame('/tmp/tenant_test_sushi.json', (new TestSushiModel)->getJsonFile());
+>>>>>>> laraxot/dev
         } finally {
             $app['env'] = $previous;
         }
@@ -325,7 +347,11 @@ describe('Tenant statement coverage — SushiToJson named model', function (): v
             );
         });
 
+<<<<<<< HEAD
         $model = new SushiToJsonCoverageModel();
+=======
+        $model = new SushiToJsonCoverageModel;
+>>>>>>> laraxot/dev
         Assert::assertSame($jsonPath, $model->getJsonFile());
         // Stato iniziale: file JSON vuoto → nessuna riga Sushi (comportamento, non tautologia tipizzata).
         Assert::assertCount(0, $model->getRows());
@@ -400,7 +426,11 @@ describe('Tenant statement coverage — SushiToJson named model', function (): v
         $ensure->invoke($model, $nested);
         Assert::assertTrue(File::isDirectory(dirname($nested)));
 
+<<<<<<< HEAD
         $broken = new SushiToJsonCoverageModel();
+=======
+        $broken = new SushiToJsonCoverageModel;
+>>>>>>> laraxot/dev
         $this->mockAppService(GetTenantFilePathAction::class, static function (MockInterface $mock): void {
             $mock->shouldReceive('execute')->andThrow(new Exception('boom'));
         });
@@ -421,7 +451,11 @@ describe('Tenant statement coverage — SushiToCsv named model', function (): vo
             $mock->allows(['execute' => $csvPath]);
         });
 
+<<<<<<< HEAD
         $model = new SushiToCsvCoverageModel();
+=======
+        $model = new SushiToCsvCoverageModel;
+>>>>>>> laraxot/dev
         Assert::assertSame(['id', 'name', 'updated_at', 'updated_by', 'created_at', 'created_by'], $model->getCsvHeader());
         Assert::assertCount(1, $model->getSushiRows());
 
@@ -455,7 +489,11 @@ describe('Tenant statement coverage — SushiToCsv named model', function (): vo
         Assert::assertSame('0', $csvValue->invoke(null, false));
         Assert::assertSame(3, $csvValue->invoke(null, 3));
         Assert::assertSame('x', $csvValue->invoke(null, 'x'));
+<<<<<<< HEAD
         Assert::assertSame('s', $csvValue->invoke(null, new class() implements \Stringable
+=======
+        Assert::assertSame('s', $csvValue->invoke(null, new class implements \Stringable
+>>>>>>> laraxot/dev
         {
             public function __toString(): string
             {
@@ -491,12 +529,20 @@ describe('Tenant statement coverage — SushiToJsons named model', function (): 
             );
         });
 
+<<<<<<< HEAD
         $model = new SushiToJsonsCoverageModel();
+=======
+        $model = new SushiToJsonsCoverageModel;
+>>>>>>> laraxot/dev
         Assert::assertCount(1, $model->getRows());
         $model->setAttribute('id', 1);
         Assert::assertStringContainsString('sushi_jsons_coverage/1.json', $model->getJsonFile());
 
+<<<<<<< HEAD
         $emptySchemaModel = new SushiToJsonsNoSchemaModel();
+=======
+        $emptySchemaModel = new SushiToJsonsNoSchemaModel;
+>>>>>>> laraxot/dev
         $resolveEmpty = new ReflectionMethod($emptySchemaModel, 'resolveSchema');
         $resolveEmpty->setAccessible(true);
         Assert::assertSame([], $resolveEmpty->invoke($emptySchemaModel));
@@ -532,7 +578,11 @@ describe('Tenant statement coverage — SushiToJsons named model', function (): 
 
         $assign = new ReflectionMethod(SushiToJsonsCoverageModel::class, 'assignCreatingMetadata');
         $assign->setAccessible(true);
+<<<<<<< HEAD
         $m = new SushiToJsonsCoverageModel();
+=======
+        $m = new SushiToJsonsCoverageModel;
+>>>>>>> laraxot/dev
         try {
             $assign->invoke(null, $m);
         } catch (\Throwable) {
@@ -563,7 +613,11 @@ describe('Tenant statement coverage — SushiToPhpArray named model', function (
             ]]);
         });
 
+<<<<<<< HEAD
         $model = new SushiToPhpArrayCoverageModel();
+=======
+        $model = new SushiToPhpArrayCoverageModel;
+>>>>>>> laraxot/dev
         $rows = $model->getSushiRows();
         Assert::assertCount(2, $rows);
         Assert::assertSame('A', $rows[0]['name']);

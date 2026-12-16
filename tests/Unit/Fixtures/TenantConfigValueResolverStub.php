@@ -13,7 +13,13 @@ final class TenantConfigValueResolverStub
     /**
      * @param  array<string, mixed>  $connections
      */
+<<<<<<< HEAD
     public function __construct(private readonly string $default, private readonly array $connections) {}
+=======
+    public function __construct(private readonly string $default, private readonly array $connections)
+    {
+    }
+>>>>>>> laraxot/dev
 
     /**
      * @param  array<array-key, mixed>|int|string|null  $defaultValue

@@ -43,7 +43,12 @@ class EnteData extends Data
         public string $hours = '',
         public array $social = [],
         public string $logo = '',
+<<<<<<< HEAD
     ) {}
+=======
+    ) {
+    }
+>>>>>>> laraxot/dev
 
     /**
      * Almeno un recapito o un identificativo fiscale da mostrare nella colonna "Contatti" del footer. L'email del DPO conta: chi esercita i

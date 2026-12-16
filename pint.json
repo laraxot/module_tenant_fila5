@@ -6,6 +6,13 @@
         "new_with_braces": {
             "anonymous_class": false,
             "named_class": false
+<<<<<<< HEAD
         }
     }
 }
+=======
+        },
+        "single_line_empty_body": false
+    }
+}
+>>>>>>> laraxot/dev
