@@ -1,0 +1,101 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Tenant\Actions\Domains;
+
+use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Str;
+use Spatie\QueueableAction\QueueableAction;
+
+/**
+ * @see docs/contracts/get-domains-array-action.md
+ *
+ * @contract docs/contracts/get-domains-array-action.md
+ */
+class GetDomainsArrayAction
+{
+    use QueueableAction;
+
+    /**
+     * @return array<int, array{id: string, name: string}>
+     */
+    public function execute(): array
+    {
+        $res = $this->recurse(config_path());
+        $res1 = $this->collapse($res);
+
+        $mapped = [];
+        foreach ($res1 as $value) {
+            $mapped[] = [
+                'id' => $value,
+                'name' => $value,
+            ];
+        }
+
+        return $mapped;
+    }
+
+    /**
+     * Albero delle cartelle sotto `$path`, fino alle cartelle dei tenant.
+     *
+     * Una cartella e' un tenant quando contiene direttamente dei file `.php` di configurazione
+     * (`config/local/restaurant/xra.php`): diventa una foglia (`[]`) e non si scende nelle sue
+     * sottocartelle (`database/content/pages`, `lang`, ...), che sono dati del tenant e non domini.
+     * Le cartelle senza configurazione e senza tenant dentro non compaiono. Le cartelle `lang` sono
+     * escluse a ogni livello (#114: prima ogni cartella senza sottocartelle era un dominio, e l'elenco
+     * mostrava voci come `pages.content.database.restaurant.local`).
+     *
+     * @return array<string, mixed>
+     */
+    public function recurse(string $path): array
+    {
+        $filesystem = new Filesystem();
+        $res = [];
+        foreach ($filesystem->directories($path) as $dir) {
+            if (! is_string($dir)) {
+                continue;
+            }
+            $name = Str::after($dir, $path.'/');
+            // `lang` e' la cartella delle traduzioni; un nome col punto (`media.php/`) non e' un pezzo di dominio.
+            if ($name === 'lang' || str_contains($name, '.')) {
+                continue;
+            }
+            if ($filesystem->glob($dir.'/*.php') !== []) {
+                $res[$name] = [];
+
+                continue;
+            }
+            $children = $this->recurse($dir);
+            if ($children !== []) {
+                $res[$name] = $children;
+            }
+        }
+
+        return $res;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<int, string>
+     */
+    public function collapse(array $data, string $keyPrefix = ''): array
+    {
+        $res = [];
+        foreach ($data as $k0 => $v0) {
+            $newkey = $keyPrefix === '' ? $k0 : ($k0.'.'.$keyPrefix);
+            if ($v0 === []) {
+                $res[] = $newkey;
+            }
+
+            // Type narrowing: $v0 is mixed from array
+            if (is_array($v0)) {
+                /** @var array<string, mixed> $nested */
+                $nested = $v0;
+                $res = array_merge($res, $this->collapse($nested, $newkey));
+            }
+        }
+
+        return $res;
+    }
+}
