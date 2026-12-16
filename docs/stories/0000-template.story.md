@@ -11,11 +11,7 @@ related: []
 
 <!-- File: docs/bmad/stories/<slug>.story.md (o docs/stories/).
      Formato obbligatorio: MADR breve (stesso scheletro del harness ADR).
-<<<<<<< HEAD
      SSoT template: Modules/Xot/docs/stories/0000-template.story.md
-=======
-     SSoT template: Modules/Xot/docs/bmad/stories/0000-template.story.md
->>>>>>> laraxot/dev
      Gate: Modules/Xot/tests/Unit/Docs/BmadStoriesAreMadrFormatTest.php -->
 
 # <!-- Titolo: il problema risolto e la soluzione scelta -->

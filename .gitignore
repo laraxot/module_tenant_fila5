@@ -201,7 +201,6 @@ docs/backups/
 docs/**/backups/
 .docs-archive/
 ruvector.db
-<<<<<<< HEAD
 
 # Lock delle dipendenze e degli agenti: li tiene la app root, mai il pacchetto (ADR Xot 0057)
 pnpm-lock.yaml
@@ -209,5 +208,3 @@ bun.lockb
 
 # Grafo di graphify: output generato e rigenerabile (graphify update .), mai versionato (ADR Xot 0058)
 docs/graphify/
-=======
->>>>>>> laraxot/dev
