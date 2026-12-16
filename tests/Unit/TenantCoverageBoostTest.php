@@ -136,7 +136,10 @@ describe('Tenant coverage boost — Filament and policy surface', function (): v
         $domain = new Domain;
         $domain->exists = true;
 
-        Assert::assertTrue((new class extends TenantBasePolicy {})->before($superAdmin, 'viewAny'));
+        Assert::assertTrue((new class extends TenantBasePolicy
+        {
+            // ...
+        })->before($superAdmin, 'viewAny'));
         Assert::assertTrue($policy->view($editor, $domain));
         Assert::assertTrue($policy->update($editor, $domain));
         Assert::assertFalse($policy->delete($editor, $domain));
