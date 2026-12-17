@@ -15,7 +15,7 @@ use Symfony\Component\Process\Process;
  * tracciati: su un altro checkout il pull l'avrebbe cancellata dal disco, e il tenant
  * sarebbe ripiegato su `localhost` (altro database, niente alias morph, niente logo).
  *
- * @see Modules/Tenant/docs/bmad/stories/tenant-config-untracked-by-gitignore.story.md
+ * @see Modules/Tenant/docs/stories/0025-tenant-config-untracked-by-gitignore.story.md
  */
 
 if (! function_exists('tenantConfigRepoRoot')) {

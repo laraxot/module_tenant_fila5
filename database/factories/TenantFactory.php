@@ -27,8 +27,8 @@ class TenantFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => $this->faker->company(),
-            'domain' => $this->faker->domainName(),
+            'name' => $this->faker->randomElement(['Gestore Test Uno', 'Gestore Test Due', 'Gestore Test Tre']),
+            'domain' => $this->faker->unique()->slug().'.example.test', // #172: dominio riservato, mai plausibile
             'database' => 'tenant_'.$this->faker->unique()->slug(),
             'is_active' => $this->faker->boolean(80),
             'settings' => [

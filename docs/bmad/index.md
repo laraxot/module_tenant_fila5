@@ -1,4 +1,6 @@
 ---
+created: 2026-12-01
+updated: 2026-12-16
 title: Tenant — indice BMAD
 type: index
 tags: [docs, bmad, tenant]
@@ -13,7 +15,7 @@ qmd: "Tenant indice BMAD documentazione"
 - [Architettura](./architecture/)
 - [Brainstorming](./brainstorming/)
 - [Epiche](./epics/)
-- [Stories](./stories/)
+- [Stories](../stories/)
 - [Wiki del modulo](../wiki/)
 
 ## Legacy da consultare, non da estendere
