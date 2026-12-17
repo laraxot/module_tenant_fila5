@@ -27,7 +27,7 @@ class DomainFactory extends Factory
     public function definition(): array
     {
         return [
-            'domain' => $this->faker->domainName(),
+            'domain' => $this->faker->unique()->slug().'.example.test', // #172: dominio riservato, mai plausibile
             'is_primary' => $this->faker->boolean(20),
             'is_ssl_enabled' => $this->faker->boolean(80),
             'is_active' => $this->faker->boolean(90),

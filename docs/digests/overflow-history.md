@@ -1,4 +1,6 @@
 ---
+created: 2026-11-30
+updated: 2026-12-16
 title: "Overflow history (ceiling 100)"
 type: digest
 status: active
@@ -22,7 +24,7 @@ https://filamentphp.com/plugins/andrew-wallo-companies
 
 See canonical documentation: ../../../../Themes/docs/shared-components/to-integrate-Modules.md
 
-### `bmad/stories/0001-phpstan-l10-tenant-sushi-fixes.story.md` — BMAD Story 8.2: PHPStan L10 Tenant Module (81 errors → 0)
+### `stories/0001-phpstan-l10-tenant-sushi-fixes.story.md` — BMAD Story 8.2: PHPStan L10 Tenant Module (81 errors → 0)
 
 # BMAD Story 8.2: PHPStan L10 Tenant Module (81 errors → 0)
 

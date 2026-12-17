@@ -27,7 +27,7 @@ class DatabaseConfigFactory extends Factory
             'port' => 3306,
             'database' => 'tenant_'.$this->faker->word(),
             'username' => 'tenant_user',
-            'password' => $this->faker->password(),
+            'password' => 'password-di-test',
             'charset' => 'utf8mb4',
             'collation' => 'utf8mb4_unicode_ci',
             'prefix' => '',
