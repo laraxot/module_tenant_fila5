@@ -70,8 +70,6 @@ class GetEnteDataAction
 
     /**
      * Stringa, o mappa lingua => stringa (lingua richiesta, poi `app.fallback_locale`, poi il primo valore testuale).
-     *
-     * @see Modules/Tenant/docs/ente-data.md
      */
     private function text(mixed $value, string $locale): string
     {
@@ -92,9 +90,6 @@ class GetEnteDataAction
         return Str::of($value)->replaceMatches('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '')->trim()->toString();
     }
 
-    /**
-     * @see Modules/Tenant/docs/ente-data.md
-     */
     private function phone(string $value): string
     {
         $digits = Str::of($value)->replaceMatches('/[\s.\-()\/]/', '')->toString();

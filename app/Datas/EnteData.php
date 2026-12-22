@@ -64,8 +64,6 @@ class EnteData extends Data
     /**
      * Testo e href di un campo-link (`phone`, `toll_free`, `email`, `pec`, `dpo_email`), o null se manca o non e' un campo-link.
      *
-     * @see Modules/Tenant/docs/ente-data.md
-     *
      * @return array{label: string, href: string}|null
      */
     public function link(string $field): ?array
