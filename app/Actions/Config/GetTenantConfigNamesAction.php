@@ -11,9 +11,7 @@ use Spatie\QueueableAction\QueueableAction;
 use Symfony\Component\Finder\SplFileInfo;
 
 /**
- * @see docs/contracts/get-tenant-config-names-action.md
- *
- * @contract docs/contracts/get-tenant-config-names-action.md
+ * Elenca i file di configurazione PHP della cartella del tenant corrente.
  */
 class GetTenantConfigNamesAction
 {

@@ -9,9 +9,7 @@ use Spatie\QueueableAction\QueueableAction;
 use Throwable;
 
 /**
- * @see docs/contracts/get-tenant-config-array-action.md
- *
- * @contract docs/contracts/get-tenant-config-array-action.md
+ * Legge il file `config/<tenant>/<name>.php` e restituisce il suo array.
  */
 class GetTenantConfigArrayAction
 {

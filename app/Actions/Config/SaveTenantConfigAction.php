@@ -10,9 +10,7 @@ use Modules\Xot\Actions\Arr\SaveArrayAction;
 use Spatie\QueueableAction\QueueableAction;
 
 /**
- * @see docs/contracts/save-tenant-config-action.md
- *
- * @contract docs/contracts/save-tenant-config-action.md
+ * Persiste un file di configurazione del tenant corrente fondendo i dati nuovi con quelli esistenti.
  */
 class SaveTenantConfigAction
 {

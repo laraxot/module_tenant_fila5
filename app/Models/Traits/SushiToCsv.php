@@ -14,9 +14,9 @@ use Sushi\Sushi;
 use Webmozart\Assert\Assert;
 
 /**
- * @phpstan-ignore trait.unused
+ * @phpstan-ignore trait.unused (API del modulo Tenant: driver Sushi da file CSV. Nessun consumer in questo repo, riusato in altri progetti Laraxot. Si rimuove solo se il trait viene ritirato.)
  */
-trait SushiToCsv // @phpstan-ignore trait.unused
+trait SushiToCsv
 {use Sushi;
     use SushiConnectionByName;
 

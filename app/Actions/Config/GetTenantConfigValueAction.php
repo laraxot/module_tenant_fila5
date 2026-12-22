@@ -31,7 +31,7 @@ class GetTenantConfigValueAction
      *
      * @throws Exception If config key is invalid or value type is unexpected
      *
-     * @see docs/resolve-tenant-config-console-debate.md
+     * @see docs/wiki/analysis/modules/tenant/resolve-tenant-config-console-debate.md
      */
     public function execute(string $key, string|int|array|null $_default = null): float|int|string|array|null
     {

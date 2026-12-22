@@ -13,7 +13,9 @@ use Modules\Tenant\Actions\Config\FilterConfigStringKeysAction;
 use Modules\Tenant\Actions\Config\GetTenantConfigArrayAction;
 use Sushi\Sushi;
 
-/** @phpstan-ignore trait.unused */
+/**
+ * @phpstan-ignore trait.unused (API del modulo Tenant: driver Sushi da array PHP di configurazione. Nessun consumer in questo repo, riusato in altri progetti Laraxot. Si rimuove solo se il trait viene ritirato.)
+ */
 trait SushiToPhpArray
 {
     use Sushi;

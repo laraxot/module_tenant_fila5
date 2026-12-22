@@ -7,9 +7,7 @@ namespace Modules\Tenant\Actions\Config;
 use Spatie\QueueableAction\QueueableAction;
 
 /**
- * @see docs/contracts/filter-config-string-keys-action.md
- *
- * @contract docs/contracts/filter-config-string-keys-action.md
+ * Tiene solo le voci con chiave stringa di un array di configurazione.
  */
 final class FilterConfigStringKeysAction
 {

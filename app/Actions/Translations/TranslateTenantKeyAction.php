@@ -12,9 +12,7 @@ use Spatie\QueueableAction\QueueableAction;
 use Webmozart\Assert\Assert;
 
 /**
- * @see docs/contracts/translate-tenant-key-action.md
- *
- * @contract docs/contracts/translate-tenant-key-action.md
+ * Traduce una chiave `file.chiave` usando il file di lingua del tenant.
  */
 class TranslateTenantKeyAction
 {

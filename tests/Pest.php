@@ -8,7 +8,7 @@ use Webmozart\Assert\Assert;
 /*
  * Nessun binding del TestCase qui: ogni file di test lega Modules\Tenant\Tests\TestCase con uses().
  *
- * @see Modules/Tenant/docs/testing.md#binding-del-testcase
+ * @see docs/wiki/concepts/testing.md#binding-del-testcase
  */
 
 /*

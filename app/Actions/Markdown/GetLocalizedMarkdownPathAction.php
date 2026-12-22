@@ -9,9 +9,7 @@ use Modules\Tenant\Actions\Config\GetTenantFilePathAction;
 use Spatie\QueueableAction\QueueableAction;
 
 /**
- * @see docs/contracts/get-localized-markdown-path-action.md
- *
- * @contract docs/contracts/get-localized-markdown-path-action.md
+ * Trova il file markdown del tenant nella lingua corrente, con ripiego sulla versione generica.
  */
 class GetLocalizedMarkdownPathAction
 {

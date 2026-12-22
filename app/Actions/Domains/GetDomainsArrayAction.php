@@ -9,9 +9,7 @@ use Illuminate\Support\Str;
 use Spatie\QueueableAction\QueueableAction;
 
 /**
- * @see docs/contracts/get-domains-array-action.md
- *
- * @contract docs/contracts/get-domains-array-action.md
+ * Ricostruisce i domini dei tenant dalla struttura delle cartelle sotto `config/`.
  */
 class GetDomainsArrayAction
 {
