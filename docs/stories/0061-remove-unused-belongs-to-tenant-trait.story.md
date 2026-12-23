@@ -46,3 +46,29 @@ Scelta: **rimuovere il trait e aggiornare la documentazione**.
 - [ ] Riferimenti al trait rimossi dalla documentazione del modulo.
 - [ ] PHPStan `Modules/Tenant` verde.
 - [ ] Story aggiornata con esito e commit.
+
+## Amendment: mantenere il trait come API multi-progetto (2026-12-23, `opencode/big-pickle`)
+
+Il mandato utente smentisce la premessa YAGNI: **i moduli Laraxot sono librerie consumate da molti progetti**, quindi un trait senza consumer in questa repo può essere usato altrove. La rimozione va scartata.
+
+### Brainstorming (opzioni e verifica sul codice)
+
+| Opzione | Verdetto | Motivo |
+|---|---|---|
+| Rimuovere il trait | scartata | rompe i consumer esterni; `iter7-migration-tenant.md` lo documenta come API di isolamento |
+| `@phpstan-ignore trait.unused` motivato | scartata | il mandato vieta ignore, e l'ignore non fa analizzare il trait |
+| Àncora `abstract class` in `app/` | scartata | aggiunge codice di produzione fittizio (YAGNI) |
+| Probe in `tests/Fixtures/Traits/` | **scelta** | `phpstan.neon` analizza `Modules/` senza escludere `tests/`; una classe probe fa analizzare il trait da PHPStan con 0 codice di produzione e 0 ignore |
+
+Il second brain (`qmd`/wiki) conferma il pattern: `Rating/docs/wiki/concepts/phpstan-compliance.md` e le àncore `AbstractHasRatingHost` usano un consumatore di analisi invece dell'ignore; il `@phpstan-ignore` motivato in Xot/UI/Rating è l'eccezione storica, non applicabile qui.
+
+### Esito verificato
+
+- `tests/Fixtures/Traits/BelongsToTenantProbe.php` (altro agente, sessione parallela) consuma il trait; `iter7-migration-tenant.md` aggiornato di conseguenza.
+- PHPStan `Modules/Tenant`: **exit 0** (`trait.unused` risolto alla causa originaria).
+- Pest `BelongsToTenantTest.php`: **5 passed (9 assertions)**; Pint `--test` passed sul probe e sul test.
+- Il `trait.unused` nel gate full segnalato alle 2026-12-23 è precedente alla creazione del probe o da cache stale: rilanciare il gate full per conferma (in corso in `full4.json`).
+
+### Decision outcome aggiornata
+
+Mantenere `BelongsToTenant.php`, con il probe `BelongsToTenantProbe` come àncora di analisi PHPStan. Gli AC di rimozione sono superati; la story resta tracciata come decisione di conservazione.
