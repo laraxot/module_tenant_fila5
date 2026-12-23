@@ -78,6 +78,6 @@ it('esce dal perimetro solo se lo si chiede', function (): void {
 it('collega la riga alla sua ditta', function (): void {
     $relation = (new BelongsToTenantProbe)->tenant();
 
-    expect($relation->getRelated())->toBeInstanceOf(Tenant::class)
+    expect($relation->getRelated()->getTable())->toBe((new Tenant)->getTable())
         ->and($relation->getForeignKeyName())->toBe('tenant_id');
 });

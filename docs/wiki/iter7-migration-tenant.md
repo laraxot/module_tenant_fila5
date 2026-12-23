@@ -10,9 +10,10 @@ Migrato da dade1987/gestionale_commesse (iTER7) con permesso dell'autore, adatta
   `TenantContext` (ditta corrente), trait
   `app/Models/Traits/BelongsToTenant.php` (filtra e riempie
   `tenant_id` con contesto impostato, `scopeAcrossTenants()` come
-  eccezione controllata). La sonda `TenantPhpstanProbeModel` usa il
-  trait così PHPStan lo analizza; i modelli di dominio lo applicano
-  modulo per modulo.
+  eccezione controllata). In questo progetto lo usa solo
+  `tests/Fixtures/Traits/BelongsToTenantProbe`, con il test
+  `BelongsToTenantTest`; i modelli di dominio lo applicano nei
+  progetti che ne hanno. Non si cancella perché «non usato» qui.
 - `Modules/Platform` (iTER7) → **Tenant**: feature visibility per
   account (`AccountFeatures`, `PlatformSetting`) diventa
   `TenantFeatureEnum` + `TenantFeatureSetting` + azioni
