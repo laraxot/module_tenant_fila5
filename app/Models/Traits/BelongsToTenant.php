@@ -44,7 +44,7 @@ trait BelongsToTenant
     }
 
     /**
-     * @param Builder<static> $query
+     * @param  Builder<static>  $query
      * @return Builder<static>
      */
     public function scopeAcrossTenants(Builder $query): Builder

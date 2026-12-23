@@ -32,7 +32,8 @@ final class TenantContext
      * ex scope acrossTenants iTER7) e ripristina il contesto.
      *
      * @template T
-     * @param callable(): T $callback
+     *
+     * @param  callable(): T  $callback
      * @return T
      */
     public static function acrossTenants(callable $callback): mixed
