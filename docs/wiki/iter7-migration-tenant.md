@@ -13,7 +13,7 @@ Migrato da dade1987/gestionale_commesse (iTER7) con permesso dell'autore, adatta
   eccezione controllata).
 - `Modules/Platform` (iTER7) → **Tenant**: feature visibility per
   account (`AccountFeatures`, `PlatformSetting`) diventa
-  `TenantFeature` + `TenantFeatureSetting` + azioni
+  `TenantFeatureEnum` + `TenantFeatureSetting` + azioni
   accendi/controlla, default in `config/tenant-features.php`.
   Configurazione per ditta, **niente pannelli per settore**: i
   mestieri sono pacchetti dati, non superfici separate.
@@ -32,3 +32,8 @@ Migrato da dade1987/gestionale_commesse (iTER7) con permesso dell'autore, adatta
   nella base ospite; applicazione del trait ai modelli di dominio
   negli altri moduli (uno per swarm).
 - Schermata Filament funzioni ditta nel pannello esistente.
+
+Enum Laraxot (correzione 2026-12-23): `TenantFeatureEnum` implementa
+`HasColor, HasIcon, HasLabel` con `Modules\Xot\Traits\EnumTrait`;
+label/color/icon/description da traduzioni `values.<valore>.*` nei file
+lang `*_enum.php` (it/en, de), niente hardcoded.

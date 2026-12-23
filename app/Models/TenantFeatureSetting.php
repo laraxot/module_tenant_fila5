@@ -6,7 +6,7 @@ namespace Modules\Tenant\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Modules\Tenant\Enums\TenantFeature;
+use Modules\Tenant\Enums\TenantFeatureEnum;
 
 /**
  * Funzione accesa/spenta per una ditta (ex Platform iTER7:
@@ -14,7 +14,7 @@ use Modules\Tenant\Enums\TenantFeature;
  *
  * @property int $id
  * @property int $tenant_id
- * @property TenantFeature $feature
+ * @property TenantFeatureEnum $feature
  * @property bool $is_enabled
  * @property array<string, mixed>|null $config
  */
@@ -29,7 +29,7 @@ final class TenantFeatureSetting extends Model
     protected function casts(): array
     {
         return [
-            'feature' => TenantFeature::class,
+            'feature' => TenantFeatureEnum::class,
             'is_enabled' => 'boolean',
             'config' => 'array',
         ];

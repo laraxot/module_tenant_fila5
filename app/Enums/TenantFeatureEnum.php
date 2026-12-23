@@ -11,9 +11,12 @@ use Modules\Xot\Traits\EnumTrait;
 
 /**
  * Funzioni accendibili per ditta (ex Platform/AccountFeatures iTER7):
- * configurazione del tenant, mai pannelli per settore. Migrato da dade1987/gestionale_commesse (iTER7) con permesso dell'autore, adattato ai confini Laraxot.
+ * configurazione del tenant, mai pannelli per settore. Etichette/colori/
+ * icone/descrizioni da traduzioni tenant::tenant_feature_enum.values.*
+ * (prototipo Laraxot EnumTrait).
+ * Migrato da dade1987/gestionale_commesse (iTER7) con permesso dell'autore, adattato ai confini Laraxot.
  */
-enum TenantFeature: string implements HasColor, HasIcon, HasLabel
+enum TenantFeatureEnum: string implements HasColor, HasIcon, HasLabel
 {
     use EnumTrait;
 
