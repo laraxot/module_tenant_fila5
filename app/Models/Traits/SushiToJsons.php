@@ -45,6 +45,15 @@ trait SushiToJsons
         return $this->collectRowsFromJsonFiles($this->getTable());
     }
 
+    /**
+     * La chiave e' l'id del file JSON, non un autoincrement: altrimenti dopo create() Eloquent la sostituiva con il
+     * rowid di SQLite (es. 21) e fresh()/delete() cercavano `21.json`, un file che non esiste.
+     */
+    public function getIncrementing(): bool
+    {
+        return false;
+    }
+
     public function getJsonFile(): string
     {
         $tbl = $this->getTable();
@@ -215,10 +224,17 @@ trait SushiToJsons
 
     private static function assignCreatingMetadata(self $model): void
     {
-        $maxId = $model->max('id');
-        $newId = is_numeric($maxId) ? (int) $maxId + 1 : 1;
+        // un id scelto da chi crea (es. lo slug, come per le pagine) si rispetta; altrimenti il numero successivo,
+        // calcolato solo sugli id numerici: con id testuali max('id') restituiva una stringa e ogni nuovo record
+        // prendeva id 1, sovrascrivendo `1.json`
+        $current = $model->getAttribute('id');
+        if ($current === null || $current === '') {
+            $numericIds = $model->newQuery()->pluck('id')
+                ->filter(static fn (mixed $id): bool => is_int($id) || (is_string($id) && ctype_digit($id)))
+                ->map(static fn (int|string $id): int => (int) $id);
+            $model->setAttribute('id', ($numericIds->max() ?? 0) + 1);
+        }
 
-        $model->setAttribute('id', $newId);
         $model->setAttribute('updated_at', now());
         $model->setAttribute('updated_by', authId());
         $model->setAttribute('created_at', now());

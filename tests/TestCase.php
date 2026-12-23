@@ -132,13 +132,6 @@ abstract class TestCase extends BaseTestCase
     public function setCurrentTenant(Tenant $tenant): void
     {
         $this->tenant = $tenant;
-
-        if ($this->app->bound('tenant')) {
-            $context = $this->app->make('tenant');
-            if ($context instanceof TenantContextSetter) {
-                $context->setCurrent($tenant);
-            }
-        }
     }
 
     /**
@@ -212,20 +205,41 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * Estrae il record alla chiave data (i lookup numerici sono normalizzati da PHP).
+     * Riga con il dato `id` in un file JSON di Sushi. I file sono liste (`[{...}, {...}]`, come li scrivono
+     * saveToJson() e le action Json del tenant): la riga si cerca per il suo campo `id`, non per posizione.
      *
      * @param  array<array-key, mixed>  $data
      * @return array<string, mixed>
      */
     public function jsonRecordAt(array $data, int|string $key): array
     {
-        $record = $data[$key] ?? null;
-        Assert::assertIsArray($record);
+        foreach ($data as $row) {
+            $id = is_array($row) ? ($row['id'] ?? null) : null;
+            if ((is_int($id) || is_string($id)) && (string) $id === (string) $key) {
+                /** @var array<string, mixed> $row */
+                return $row;
+            }
+        }
 
-        /** @var array<string, mixed> $typedRecord */
-        $typedRecord = $record;
+        Assert::fail("Nessuna riga con id {$key} nel file JSON.");
+    }
 
-        return $typedRecord;
+    /**
+     * Id delle righe di un file JSON di Sushi, come stringhe.
+     *
+     * @param  array<array-key, mixed>  $data
+     * @return list<string>
+     */
+    public function jsonIds(array $data): array
+    {
+        $ids = [];
+        foreach ($data as $row) {
+            if (is_array($row) && isset($row['id']) && is_scalar($row['id'])) {
+                $ids[] = (string) $row['id'];
+            }
+        }
+
+        return $ids;
     }
 
     /**

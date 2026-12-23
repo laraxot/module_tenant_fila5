@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Tenant\Tests\Integration\Traits;
 
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Modules\Tenant\Models\Tenant;
 use Modules\Tenant\Models\TestSushiModel;
 use Modules\Tenant\Tests\Fixtures\TestSushiModelForPath;
@@ -14,13 +15,23 @@ use PHPUnit\Framework\Assert;
 use function Safe\json_decode;
 use function Safe\json_encode;
 
+/**
+ * Tenant di prova in memoria: i test riguardano i file JSON di Sushi e del tenant usano solo l'id per marcare le
+ * righe. Prima lo salvavano su `tenants` della connessione `tenant`, tabella che in un progetto senza database per
+ * tenant non esiste (la tabella dei tenant e' quella del modulo User): 9 test fallivano per un dettaglio non testato.
+ *
+ * @param  array<string, mixed>  $attributes
+ */
+function sushiTestTenant(array $attributes): Tenant
+{
+    $tenant = Tenant::factory()->make($attributes);
+    $tenant->forceFill(['id' => (string) Str::uuid()]);
+
+    return $tenant;
+}
+
 uses(TestCase::class)->beforeEach(function () {
-    // Crea un tenant di test
-    $this->tenant = Tenant::factory()->create([
-        'name' => 'test-tenant',
-        'domain' => 'test.example.com',
-    ]);
-    Assert::assertInstanceOf(Tenant::class, $this->tenant);
+    $this->tenant = sushiTestTenant(['name' => 'test-tenant', 'domain' => 'test.example.com']);
 
     // Imposta il tenant corrente
     $this->setCurrentTenant($this->tenant);
@@ -64,7 +75,8 @@ it('creates json file with tenant isolation', function (): void {
     $savedData = json_decode($savedContent, true);
     Assert::assertIsArray($savedData);
 
-    expect($savedData)->toBe($testData);
+    // il file e' una lista di record, nell'ordine in cui sono stati passati
+    expect($savedData)->toBe(array_values($testData));
     $savedRow = $this->jsonRecordAt($savedData, '1');
     Assert::assertSame($this->tenant->id, $savedRow['tenant_id'] ?? null);
 });
@@ -90,7 +102,7 @@ it('loads data with tenant isolation', function (): void {
 
     $rows = $this->model->getSushiRows();
 
-    expect($rows)->toBe($testData);
+    expect($rows)->toBe(array_values($testData));
     expect($rows)->toHaveCount(2);
 
     // Verifica che tutti gli elementi appartengano al tenant corrente
@@ -164,31 +176,25 @@ it('manages file permissions correctly', function (): void {
     expect($content)->not->toBeEmpty();
 });
 
-it('handles concurrent access safely', function (): void {
-    // Simula accesso concorrente creando più istanze del modello
-    $model1 = new TestSushiModel;
-    $model2 = new TestSushiModel;
-    $model3 = new TestSushiModel;
+it('lets separate model instances build on the same file', function (): void {
+    // saveToJson() riscrive il file con l'elenco completo; il codice (eventi created/updated del trait) legge le righe
+    // esistenti, aggiunge o cambia la sua e risalva: qui tre istanze diverse fanno lo stesso in sequenza
+    $results = [];
+    foreach ([1, 2, 3] as $id) {
+        $instance = new TestSushiModel;
+        $rows = $instance->loadExistingData();
+        $rows[] = ['id' => $id, 'name' => "Concurrent Item {$id}"];
+        $results[] = $instance->saveToJson($rows);
+    }
 
-    $testData1 = ['1' => ['id' => 1, 'name' => 'Concurrent Item 1']];
-    $testData2 = ['2' => ['id' => 2, 'name' => 'Concurrent Item 2']];
-    $testData3 = ['3' => ['id' => 3, 'name' => 'Concurrent Item 3']];
-
-    // Salva i dati in sequenza
-    $result1 = $model1->saveToJson($testData1);
-    $result2 = $model2->saveToJson($testData2);
-    $result3 = $model3->saveToJson($testData3);
-
-    expect($result1)->toBeTrue();
-    expect($result2)->toBeTrue();
-    expect($result3)->toBeTrue();
+    expect($results)->toBe([true, true, true]);
 
     // Verifica che tutti i dati siano stati salvati correttamente
     $finalData = $this->readJsonFileAsArray($this->testJsonPath);
 
-    expect($finalData)->toHaveKey('1');
-    expect($finalData)->toHaveKey('2');
-    expect($finalData)->toHaveKey('3');
+    expect($this->jsonIds($finalData))->toContain('1');
+    expect($this->jsonIds($finalData))->toContain('2');
+    expect($this->jsonIds($finalData))->toContain('3');
     Assert::assertSame('Concurrent Item 1', $this->jsonRecordAt($finalData, '1')['name'] ?? null);
     Assert::assertSame('Concurrent Item 2', $this->jsonRecordAt($finalData, '2')['name'] ?? null);
     Assert::assertSame('Concurrent Item 3', $this->jsonRecordAt($finalData, '3')['name'] ?? null);
@@ -301,8 +307,8 @@ it('handles empty and null values', function (): void {
     // Carica i dati e verifica che i valori vuoti e null siano gestiti correttamente
     $rows = $this->model->getSushiRows();
 
-    expect($rows)->toHaveKey('1');
-    expect($rows)->toHaveKey('2');
+    expect($this->jsonIds($rows))->toContain('1');
+    expect($this->jsonIds($rows))->toContain('2');
 
     // Verifica il primo elemento
     $row1 = $this->jsonRecordAt($rows, '1');
@@ -320,11 +326,7 @@ it('handles empty and null values', function (): void {
 
 it('works with different tenant configurations', function (): void {
     // Crea un secondo tenant per testare l'isolamento
-    $this->secondTenant = Tenant::factory()->create([
-        'name' => 'second-tenant',
-        'domain' => 'second.example.com',
-    ]);
-    Assert::assertInstanceOf(Tenant::class, $this->secondTenant);
+    $this->secondTenant = sushiTestTenant(['name' => 'second-tenant', 'domain' => 'second.example.com']);
 
     // Imposta il secondo tenant come corrente
     $this->setCurrentTenant($this->secondTenantModel());

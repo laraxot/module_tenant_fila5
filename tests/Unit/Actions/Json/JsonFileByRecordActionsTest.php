@@ -11,12 +11,13 @@ use PHPUnit\Framework\Assert;
 
 use function Safe\json_decode;
 
-uses(TestCase::class);
-
 /*
  * Le action scrivono il file JSON del tenant quando un modello Sushi viene creato o aggiornato.
  * Qui si chiamano direttamente su un file temporaneo: nessun salvataggio del modello, nessun DB.
+ * Serve comunque l'applicazione: le action usano la facciata File.
  */
+
+uses(TestCase::class);
 
 function tenantJsonActionTempFile(string $json): string
 {

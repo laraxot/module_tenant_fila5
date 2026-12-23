@@ -56,13 +56,16 @@ return [
             'description' => '',
         ],
         'rating' => [
-            'label' => 'rating',
             'tooltip' => '',
             'helper_text' => '',
             'description' => '',
         ],
         'toggleColumns' => [
-            'label' => 'toggleColumns',
+            'tooltip' => '',
+            'helper_text' => '',
+            'description' => '',
+        ],
+        'reorderRecords' => [
             'tooltip' => '',
             'helper_text' => '',
             'description' => '',
@@ -79,6 +82,9 @@ return [
         'primary_domain' => 'Primary Domain',
         'set_primary' => 'Set as Primary',
         'domain_set_primary' => 'Domain set as primary successfully',
+        'logout' => [
+            'icon' => 'logout',
+        ],
     ],
     'model' => [
         'label' => 'domain.model',

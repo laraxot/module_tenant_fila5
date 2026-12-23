@@ -10,6 +10,7 @@ use Modules\Tenant\Tests\TestCase;
 use Nwidart\Modules\Facades\Module;
 use PHPUnit\Framework\Assert;
 
+// connessioni, config e moduli richiedono l'applicazione avviata
 uses(TestCase::class);
 
 /** Nome della connessione di un modulo attivo, alias registrato da TenantServiceProvider al boot. */

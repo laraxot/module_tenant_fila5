@@ -15,6 +15,7 @@ use Webmozart\Assert\Assert;
 
 use function Safe\preg_match;
 
+// serve l'applicazione (config, traduzioni, validator), non il database dei tenant
 uses(TestCase::class)->group('no-tenant-db');
 
 /**
