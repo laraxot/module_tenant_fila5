@@ -10,6 +10,9 @@ use Modules\Xot\Actions\File\FixPathAction;
 use Spatie\QueueableAction\QueueableAction;
 use Symfony\Component\Finder\SplFileInfo;
 
+/**
+ * Elenca i file di configurazione PHP della cartella del tenant corrente.
+ */
 class GetTenantConfigNamesAction
 {
     use QueueableAction;

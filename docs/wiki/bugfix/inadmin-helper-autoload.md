@@ -8,9 +8,6 @@ updated: 2026-07-14
 qmd: "inadmin helper autoload"
 related:
   - "./phpstan-corrections-january.md"
-  - "../../phpstan-corrections-january.md"
-status: superseded
-superseded_by: ../../bugfix/inadmin-helper-autoload.md
 ---
 # Bugfix: `inAdmin()` undefined during `package:discover`
 
@@ -43,7 +40,7 @@ As a result, calling `inAdmin()` directly can break Composer automation.
 ## Files changed
 
 - `Modules/Tenant/app/Services/Config/Resolvers/MorphMapConfigResolver.php` - Replaced `getModuleModels()` with direct action call
-- `Modules/Tenant/app/Actions/Models/ResolveTenantModelClassAction.php` - Replaced `getModuleModels()` with direct action call
+- `Modules/Tenant/app/Actions/Models/GetTenantModelClassAction.php` - Replaced `getModuleModels()` with direct action call
 
 ## Solution Details
 

@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\Tenant\Actions\Domains;
 
-// use Illuminate\Support\Facades\File;
-// use Illuminate\Support\Facades\Storage;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use Spatie\QueueableAction\QueueableAction;
 
+/**
+ * Ricostruisce i domini dei tenant dalla struttura delle cartelle sotto `config/`.
+ */
 class GetDomainsArrayAction
 {
     use QueueableAction;
@@ -20,7 +21,6 @@ class GetDomainsArrayAction
     public function execute(): array
     {
         $res = $this->recurse(config_path());
-        /** @var array<string, mixed> $res */
         $res1 = $this->collapse($res);
 
         $mapped = [];
@@ -35,22 +35,39 @@ class GetDomainsArrayAction
     }
 
     /**
+     * Albero delle cartelle sotto `$path`, fino alle cartelle dei tenant.
+     *
+     * Una cartella e' un tenant quando contiene direttamente dei file `.php` di configurazione
+     * (`config/local/restaurant/xra.php`): diventa una foglia (`[]`) e non si scende nelle sue
+     * sottocartelle (`database/content/pages`, `lang`, ...), che sono dati del tenant e non domini.
+     * Le cartelle senza configurazione e senza tenant dentro non compaiono. Le cartelle `lang` sono
+     * escluse a ogni livello (#114: prima ogni cartella senza sottocartelle era un dominio, e l'elenco
+     * mostrava voci come `pages.content.database.restaurant.local`).
+     *
      * @return array<string, mixed>
      */
     public function recurse(string $path): array
     {
         $filesystem = new Filesystem;
-        $directories = $filesystem->directories($path);
         $res = [];
-        foreach ($directories as $dir) {
+        foreach ($filesystem->directories($path) as $dir) {
             if (! is_string($dir)) {
                 continue;
             }
             $name = Str::after($dir, $path.'/');
-            if (\in_array($name, ['lang'], true)) {
+            // `lang` e' la cartella delle traduzioni; un nome col punto (`media.php/`) non e' un pezzo di dominio.
+            if ($name === 'lang' || str_contains($name, '.')) {
                 continue;
             }
-            $res[$name] = $this->recurse($dir);
+            if ($filesystem->glob($dir.'/*.php') !== []) {
+                $res[$name] = [];
+
+                continue;
+            }
+            $children = $this->recurse($dir);
+            if ($children !== []) {
+                $res[$name] = $children;
+            }
         }
 
         return $res;

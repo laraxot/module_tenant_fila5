@@ -7,6 +7,9 @@ namespace Modules\Tenant\Actions\Config;
 use Modules\Tenant\Actions\GetTenantNameAction;
 use Spatie\QueueableAction\QueueableAction;
 
+/**
+ * Costruisce la chiave di configurazione Laravel che punta a una voce del tenant corrente.
+ */
 class GetTenantConfigPathAction
 {
     use QueueableAction;

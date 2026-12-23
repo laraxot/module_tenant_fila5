@@ -11,6 +11,9 @@ use Modules\Tenant\Actions\Config\GetTenantFilePathAction;
 use Spatie\QueueableAction\QueueableAction;
 use Webmozart\Assert\Assert;
 
+/**
+ * Traduce una chiave `file.chiave` usando il file di lingua del tenant.
+ */
 class TranslateTenantKeyAction
 {
     use QueueableAction;

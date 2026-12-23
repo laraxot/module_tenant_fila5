@@ -61,7 +61,7 @@ test('create assegna max(id) + 1 anche quando il JSON ha gli id come stringhe nu
     } finally {
         File::deleteDirectory(dirname($path));
     }
-});
+})->group('TENANT-JSON-CREATE-INV-1');
 
 test('create assegna id 1 quando il file JSON non ha righe', function (): void {
     $path = tenantJsonActionTempFile('[]');
@@ -76,7 +76,7 @@ test('create assegna id 1 quando il file JSON non ha righe', function (): void {
     } finally {
         File::deleteDirectory(dirname($path));
     }
-});
+})->group('TENANT-JSON-CREATE-INV-2');
 
 test('update sostituisce solo la riga con la stessa chiave primaria', function (): void {
     $path = tenantJsonActionTempFile('[{"id":1,"name":"Alpha"},{"id":2,"name":"Beta"}]');
@@ -100,4 +100,4 @@ test('update sostituisce solo la riga con la stessa chiave primaria', function (
     } finally {
         File::deleteDirectory(dirname($path));
     }
-});
+})->group('TENANT-JSON-UPDATE-INV-1');

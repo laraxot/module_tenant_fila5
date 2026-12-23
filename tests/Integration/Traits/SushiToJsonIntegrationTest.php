@@ -102,7 +102,12 @@ it('loads data with tenant isolation', function (): void {
 
     $rows = $this->model->getSushiRows();
 
-    expect($rows)->toBe(array_values($testData));
+    $defaults = array_fill_keys(array_keys($this->model->getSchema()), null);
+    foreach (array_values($testData) as $index => $item) {
+        $expected = $item + $defaults;
+        ksort($expected);
+        Assert::assertSame($expected, $rows[$index]);
+    }
     expect($rows)->toHaveCount(2);
 
     // Verifica che tutti gli elementi appartengano al tenant corrente

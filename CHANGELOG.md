@@ -1,4 +1,5 @@
 ---
+status: active
 title: "CHANGELOG"
 type: note
 tags: [documentation]

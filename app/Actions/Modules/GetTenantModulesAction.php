@@ -12,6 +12,9 @@ use Throwable;
 
 use function Safe\json_decode;
 
+/**
+ * Elenca i moduli abilitati per il tenant corrente.
+ */
 class GetTenantModulesAction
 {
     use QueueableAction;

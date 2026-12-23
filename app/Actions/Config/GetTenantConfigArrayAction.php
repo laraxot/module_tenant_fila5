@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\File;
 use Spatie\QueueableAction\QueueableAction;
 use Throwable;
 
+/**
+ * Legge il file `config/<tenant>/<name>.php` e restituisce il suo array.
+ */
 class GetTenantConfigArrayAction
 {
     use QueueableAction;

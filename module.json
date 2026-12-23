@@ -1,16 +1,32 @@
 {
     "name": "Tenant",
     "alias": "tenant",
-    "description": "",
-    "keywords": [],
-    "priority": 2,
+    "description": "Modulo Tenant Laraxot: multi-tenancy con domini, configurazione e sottoscrizioni per tenant, isolamento dati configurabile. Laravel 13, Filament 5.",
+    "keywords": [
+        "multi-tenancy",
+        "tenants",
+        "data-isolation",
+        "multi-domain",
+        "saas",
+        "laravel",
+        "laravel-module",
+        "filament",
+        "laraxot",
+        "php"
+    ],
+    "priority": 0,
     "active": 1,
     "order": 2,
     "providers": [
         "Modules\\Tenant\\Providers\\TenantServiceProvider",
         "Modules\\Tenant\\Providers\\Filament\\AdminPanelProvider"
     ],
-    "aliases": [],
+    "aliases": {},
     "files": [],
-    "requires": []
+    "requires": [
+        "Xot",
+        "User",
+        "UI"
+    ],
+    "phpVersion": "^8.3"
 }

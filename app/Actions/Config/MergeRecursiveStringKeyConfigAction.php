@@ -6,6 +6,9 @@ namespace Modules\Tenant\Actions\Config;
 
 use Spatie\QueueableAction\QueueableAction;
 
+/**
+ * Fonde più array di configurazione, scartando le chiavi non stringa.
+ */
 final class MergeRecursiveStringKeyConfigAction
 {
     use QueueableAction;

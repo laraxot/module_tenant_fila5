@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\File;
 use Modules\Xot\Actions\Arr\SaveArrayAction;
 use Spatie\QueueableAction\QueueableAction;
 
+/**
+ * Persiste un file di configurazione del tenant corrente fondendo i dati nuovi con quelli esistenti.
+ */
 class SaveTenantConfigAction
 {
     use QueueableAction;

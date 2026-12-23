@@ -10,7 +10,6 @@ use Spatie\QueueableAction\QueueableAction;
 
 use function Safe\parse_url;
 use function Safe\preg_match;
-use function Safe\preg_replace;
 
 /**
  * Dati dell'ente (DCP-289) letti da `config('ente')`, il file `config/<tenant>/ente.php` che compila l'ente, e restituiti gia' normalizzati.
@@ -19,6 +18,10 @@ use function Safe\preg_replace;
  * aver tolto spazi, punti, trattini, parentesi e barre. Email e PEC: indirizzo ASCII semplice (niente `?`, `&`, `%` che in un `mailto:`
  * aggiungerebbero parametri). URL: solo `http` o `https` con host, senza spazi, virgolette o parentesi angolari. Social: solo le reti con
  * un'icona nello sprite Design Comuni. Ogni testo puo' essere una stringa o una mappa per lingua.
+ *
+ * @see docs/contracts/get-ente-data-action.md
+ *
+ * @contract docs/contracts/get-ente-data-action.md
  */
 class GetEnteDataAction
 {
@@ -61,6 +64,7 @@ class GetEnteDataAction
             dpo_email: $this->email($text('dpo_email')),
             hours: $text('hours'),
             social: $this->social($raw['social'] ?? null, $locale),
+            logo: $this->logo($text('logo')),
         );
     }
 
@@ -98,6 +102,19 @@ class GetEnteDataAction
         $simple = preg_match('/^[A-Za-z0-9._+\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}$/', $value) === 1;
 
         return $simple && filter_var($value, FILTER_VALIDATE_EMAIL) !== false ? $value : '';
+    }
+
+    /**
+     * Logo o stemma dell'ente: un percorso del sito (`/storage/...`, servito dallo stesso host, nessuna richiesta a
+     * terzi) oppure un URL http(s). Il resto si scarta.
+     */
+    private function logo(string $value): string
+    {
+        if (str_starts_with($value, '/') && ! str_starts_with($value, '//') && preg_match('/[\s<>"\'\\\\\x00-\x1F\x7F]/', $value) !== 1) {
+            return $value;
+        }
+
+        return $this->url($value);
     }
 
     private function url(string $value): string

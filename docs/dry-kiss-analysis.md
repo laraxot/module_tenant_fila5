@@ -1,3 +1,7 @@
+# Analisi storica di Tenant
+
+I conteggi descrivono il modulo nel 2025. Per lo stato attuale consultare [l’indice](00-INDEX.md).
+
 **Data:** 2025-10-15 | **Status:** ✅
 
 ## 📊 Struttura

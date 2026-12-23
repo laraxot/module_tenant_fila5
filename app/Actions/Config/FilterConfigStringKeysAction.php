@@ -6,6 +6,9 @@ namespace Modules\Tenant\Actions\Config;
 
 use Spatie\QueueableAction\QueueableAction;
 
+/**
+ * Tiene solo le voci con chiave stringa di un array di configurazione.
+ */
 final class FilterConfigStringKeysAction
 {
     use QueueableAction;

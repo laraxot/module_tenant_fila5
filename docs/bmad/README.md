@@ -1,6 +1,6 @@
 ---
 type: concept
-title: "Tenant: Multi-Tenancy"
+title: "Tenant — Multi-Tenancy"
 description: "Modulo per il multi-tenancy, isolamento dati per tenant"
 module: "Tenant"
 alias: "tenant"
@@ -16,14 +16,12 @@ dependencies: ["Xot", "User"]
 extends: []
 extended_by: 0
 documentation_date: "2026-05-27"
-updated: 2026-10-07
-tags: [docs, tenant, bmad]
-qmd: "tenant   multi-tenancy tenant"
+qmd: "tenant multitenancy"
 ---
 type: concept
 tags: [docs, tenant, bmad]
 
-# Tenant: Multi-Tenancy
+# Tenant — Multi-Tenancy
 
 ## Scopo
 
@@ -71,24 +69,4 @@ Le applicazioni SaaS moderne hanno bisogno di multi-tenancy per servire più cli
 
 ---
 
-*Documento generato secondo le convenzioni del progetto: modulo `Tenant`: data 2026-05-27*
-
----
-
-## Nota da README precedente
-
----
-status: draft
----
-
-# Tenant bmad docs
-
-## Kit BMAD owner (canonico)
-
-- [BMAD Planning](../bmad-planning.md)
-- [BMAD Brainstorming](../bmad-brainstorming.md)
-- [Filament blueprint](./filament-blueprint.md)
-- [Project context](./project-context.md)
-- [Decision log](./decision-log.md)
-
-This folder contains BMAD method documentation for the Tenant module.
+*Documento generato secondo le convenzioni del progetto — modulo `Tenant` — data 2026-05-27*

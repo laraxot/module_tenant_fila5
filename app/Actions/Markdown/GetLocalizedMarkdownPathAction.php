@@ -8,6 +8,9 @@ use Illuminate\Support\Arr;
 use Modules\Tenant\Actions\Config\GetTenantFilePathAction;
 use Spatie\QueueableAction\QueueableAction;
 
+/**
+ * Trova il file markdown del tenant nella lingua corrente, con ripiego sulla versione generica.
+ */
 class GetLocalizedMarkdownPathAction
 {
     use QueueableAction;
