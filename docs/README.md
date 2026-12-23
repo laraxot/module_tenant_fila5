@@ -107,3 +107,7 @@ Questo README e' l'**unico indice** della cartella `docs/` (rimossi `index.md`, 
 - [Wiki](./wiki/) · [Roadmap](./roadmap/README.md) · [Manuale utente](./manuals/manuale-utente.md)
 
 Regole sui nomi: kebab-case, **nessuna data nel nome** di file o cartelle (la data va nel frontmatter).
+
+## Raccolte tematiche
+
+- [Conoscenza](wiki/reference/raccolta-conoscenza.md) · 8 fonti
