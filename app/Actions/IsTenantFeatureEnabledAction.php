@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\Tenant\Actions;
 
 use Illuminate\Support\Facades\Config;
-use Modules\Tenant\Enums\TenantFeature;
+use Modules\Tenant\Enums\TenantFeatureEnum;
 use Modules\Tenant\Models\TenantFeatureSetting;
 
 /**
@@ -14,7 +14,7 @@ use Modules\Tenant\Models\TenantFeatureSetting;
  */
 final class IsTenantFeatureEnabledAction
 {
-    public function execute(int $tenantId, TenantFeature $feature): bool
+    public function execute(int $tenantId, TenantFeatureEnum $feature): bool
     {
         $setting = TenantFeatureSetting::query()
             ->where('tenant_id', $tenantId)

@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Tenant\Tests\Unit;
+
+use Modules\Tenant\Enums\TenantFeatureEnum;
+use Modules\Tenant\Support\TenantContext;
+use Filament\Support\Contracts\HasColor;
+use Filament\Support\Contracts\HasIcon;
+use Filament\Support\Contracts\HasLabel;
+use PHPUnit\Framework\TestCase;
+
+/** Migrato da dade1987/gestionale_commesse (iTER7) con permesso dell'autore, adattato ai confini Laraxot. */
+final class TenantFeatureEnumTest extends TestCase
+{
+    protected function tearDown(): void
+    {
+        TenantContext::clear();
+        parent::tearDown();
+    }
+
+    public function test_feature_codes_are_stable(): void
+    {
+        self::assertContains('whatsapp_channel', TenantFeatureEnum::values());
+        self::assertSame(TenantFeatureEnum::CustomerGuestLink, TenantFeatureEnum::from('customer_guest_link'));
+    }
+
+    public function test_context_across_tenants_restores_previous(): void
+    {
+        TenantContext::set(7);
+
+        $inside = TenantContext::acrossTenants(static fn (): ?int => TenantContext::id());
+
+        self::assertNull($inside);
+        self::assertSame(7, TenantContext::id());
+    }
+
+    public function test_enum_contract_and_translations(): void
+    {
+        foreach (TenantFeatureEnum::cases() as $case) {
+            self::assertInstanceOf(HasLabel::class, $case);
+            self::assertInstanceOf(HasColor::class, $case);
+            self::assertInstanceOf(HasIcon::class, $case);
+        }
+        foreach (['it', 'en', 'de'] as $locale) {
+            $translations = require __DIR__.'/../../lang/'.$locale.'/tenant_feature_enum.php';
+            foreach (TenantFeatureEnum::cases() as $case) {
+                foreach (['label', 'color', 'icon', 'description'] as $attribute) {
+                    self::assertNotEmpty($translations['values'][$case->value][$attribute] ?? null, $locale.' '.$case->value.' '.$attribute);
+                }
+            }
+        }
+    }
+}
