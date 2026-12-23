@@ -61,7 +61,7 @@ da `@contract` nel codice); il testo di quei contratti non è in cartella e si r
 - `FilterConfigStringKeysAction` (`filter-config-string-keys-action.md`) — tiene solo le voci con chiave stringa di un array di config (3 invarianti, 0 dimostrate).
 - `MergeRecursiveStringKeyConfigAction` (`merge-recursive-string-key-config-action.md`) — fonde più array di config tenendo solo le chiavi stringa (2 invarianti, 0 dimostrate).
 
-- [index](index.md) — registro operativo: operazione, classe, invarianti, copertura, comando.
+- index — registro operativo: operazione, classe, invarianti, copertura, comando.
 
 ## Stato di copertura
 

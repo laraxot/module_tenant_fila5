@@ -101,7 +101,7 @@ Questo README e' l'**unico indice** della cartella `docs/` (rimossi `index.md`, 
 - [Story](./stories/) · [Audit qualita' corrente](stories/0011-audit-qualita.story.md)
 - [Wiki](./wiki/)
 - [Standard config database](./database-config-standard.md) · [Dati dell'ente](./ente-data.md) · [Test del modulo](./testing.md)
-- [BMAD](./bmad/README.md) · [BMAD index](./bmad/index.md) · [CHANGELOG BMAD](./bmad/CHANGELOG.md)
+- [BMAD](./bmad/README.md) · BMAD index · [CHANGELOG BMAD](./bmad/CHANGELOG.md)
 - [ADR](./adr/README.md) · [Contratti](./contracts/README.md) · [ECC](./ecc/00-index.md)
 - [Story](./stories/) · [Audit qualita' corrente](stories/0011-audit-qualita.story.md)
 - [Wiki](./wiki/) · [Roadmap](./roadmap/README.md) · [Manuale utente](./manuals/manuale-utente.md)
