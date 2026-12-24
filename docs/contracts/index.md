@@ -3,7 +3,7 @@ title: "Indice operativo dei contratti — Tenant"
 type: index
 module: Tenant
 status: active
-updated: 2026-11-26
+updated: 2026-12-24
 ---
 
 # Indice operativo dei contratti — Tenant
@@ -30,3 +30,11 @@ Action ad alto rischio senza contract (`laravel/Modules/Tenant/app/Actions/`):
 - `Modules/GetTenantModulesAction.php`, `Config/GetTenantConfigPathAction.php`
 
 Totale Action in `app/Actions`: 19 file `.php`. Contract formali: 3.
+
+## Altre voci
+
+- [get-ente-data-action](get-ente-data-action.md)
+- [get-tenant-config-value-action](get-tenant-config-value-action.md)
+- [get-tenant-model-class-action](get-tenant-model-class-action.md)
+- [get-tenant-model-instance-action](get-tenant-model-instance-action.md)
+- e il template [_template.md](_template.md). Il comportamento legacy e' documentato cosi'

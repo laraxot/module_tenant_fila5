@@ -50,7 +50,7 @@ Gestione multi-tenancy, isolamento dati, tenant scoping e provisioning.
 | [tenant-config-restoration-incident](./concepts/tenant-config-restoration-incident.md) | Troubleshooting | Ripristino config tenant 2026-07-01 | 2026-07-01 |
 | [lowercase-database-factories-directory](./concepts/lowercase-database-factories-directory.md) | Concept | `database/factories/` canonico; `Factories_` vietata | 2026-07-01 |
 | [lowercase-tests-directory](./concepts/lowercase-tests-directory.md) | Concept | Cartella test canonica minuscola | 2026-06-30 |
-| [xotbase-table-columns-enforcement](./concepts/xotbase-table-columns-enforcement.md) | Concept | 1 Table file — DomainsTable populated | 2026-05-07 |
+| [xotbase-table-columns-enforcement](reference/raccolta-conoscenza.md#xotbase-table-columns-enforcement-4342b35c33) | Concept | 1 Table file — DomainsTable populated | 2026-05-07 |
 
 ## Best Practices
 
@@ -79,4 +79,4 @@ Aggiornato: 2026-07-27
 
 ## Shared Second Brain Discipline
 
-- [second-brain-local-discipline](./concepts/second-brain-local-discipline.md) — local docs/wiki operating contract aligned with root LLM Wiki discipline.
+- [second-brain-local-discipline](reference/raccolta-conoscenza.md#second-brain-local-discipline-3dfc91984d) — local docs/wiki operating contract aligned with root LLM Wiki discipline.
