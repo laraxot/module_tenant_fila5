@@ -82,10 +82,6 @@ return [
         'primary_domain' => 'Dominio Principale',
         'set_primary' => 'Imposta come Principale',
         'domain_set_primary' => 'Dominio impostato come principale con successo',
-        'logout' => [
-            'icon' => 'logout',
-            'label' => 'logout',
-        ],
         'create' => [
             'label' => 'create',
         ],
@@ -97,9 +93,6 @@ return [
         ],
         'resetColumnManager' => [
             'label' => 'resetColumnManager',
-        ],
-        'profile' => [
-            'label' => 'profile',
         ],
         'createAnother' => [
             'label' => 'createAnother',

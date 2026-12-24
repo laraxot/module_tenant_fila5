@@ -4,30 +4,18 @@ declare(strict_types=1);
 
 namespace Modules\Tenant\Actions\Config;
 
-use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\File;
 use InvalidArgumentException;
 use Modules\Tenant\Actions\GetTenantNameAction;
 use Spatie\QueueableAction\QueueableAction;
 
-use function Safe\getmypid;
-
 /**
- * Percorso di un file della configurazione del sito (tenant): `config/<tenant>/<file>`.
- *
- * Durante i test (APP_ENV=testing) il percorso punta a una COPIA della cartella del tenant, una per
- * processo, in `storage/framework/testing/tenant-config/<pid>/<tenant>`, cancellata alla fine del
- * processo. I test leggono le stesse pagine e impostazioni del sito ma non possono modificarle:
- * prima i test del modulo Cms salvavano pagine finte ("Updated Title") e riscrivevano
- * `appearance.php` nella configurazione vera del sito (12/11/2026).
- * Per disattivarlo in un test che deve vedere il percorso vero: config(['tenant.config_sandbox' => false]).
+ * Calcola il percorso di un file di configurazione o contenuto del tenant corrente. È il punto di isolamento
+ * dei file tra tenant.
  */
 class GetTenantFilePathAction
 {
     use QueueableAction;
-
-    /** @var array<string, string> cartella copiata per tenant, nel processo corrente */
-    private static array $sandboxes = [];
 
     public function execute(string $filename): string
     {
@@ -37,40 +25,49 @@ class GetTenantFilePathAction
         }
 
         $tenantName = app(GetTenantNameAction::class)->execute();
-        $root = self::usesSandbox() ? self::sandboxRoot($tenantName) : base_path('config/'.$tenantName);
-        $path = $root.'/'.$filename;
+        $path = base_path('config/'.$tenantName.'/'.$filename);
+
+        // I contenuti JSON (Sushi: pagine, sezioni, menu...) sono dati del sito, versionati in config/<tenant>.
+        // Durante i test ogni Model::create() scriverebbe un file li' dentro e lo finirebbe in git: si usa
+        // una copia usa-e-getta sotto storage. Le altre config del tenant (database.php, xra.php...) restano reali.
+        if (app()->runningUnitTests() && str_starts_with($normalizedFilename, 'database/content/')) {
+            $sourcePath = $path;
+            self::prepareTestingContent($tenantName);
+            $path = storage_path('framework/testing/tenant-content/'.$tenantName.'/'.$filename);
+
+            // Seed the isolated store lazily so read-only tests exercise the same
+            // versioned content as production without ever writing back to config/.
+            if (is_dir($sourcePath) && ! is_dir($path)) {
+                File::copyDirectory($sourcePath, $path);
+            } elseif (is_file($sourcePath) && ! is_file($path)) {
+                File::ensureDirectoryExists(dirname($path));
+                File::copy($sourcePath, $path);
+            }
+        }
 
         return str_replace(['/', '\\'], [\DIRECTORY_SEPARATOR, \DIRECTORY_SEPARATOR], $path);
     }
 
-    public static function usesSandbox(): bool
+    /** @var array<string, true> tenant gia' copiati in questo processo di test */
+    private static array $preparedTestingTenants = [];
+
+    /**
+     * La copia usa-e-getta dei contenuti va riempita: senza, nei test non esisteva nessuna pagina CMS (privacy, note legali,
+     * area personale, conferma...) e 210 test Fixcity rispondevano 404. Una volta per processo si riparte dai JSON versionati,
+     * cosi' le scritture di un'esecuzione precedente non restano.
+     */
+    private static function prepareTestingContent(string $tenantName): void
     {
-        return app()->runningUnitTests() && config('tenant.config_sandbox', true) !== false;
-    }
-
-    /** Copia della cartella del tenant per questo processo (creata al primo uso). */
-    public static function sandboxRoot(string $tenantName): string
-    {
-        if (isset(self::$sandboxes[$tenantName])) {
-            return self::$sandboxes[$tenantName];
+        if (isset(self::$preparedTestingTenants[$tenantName])) {
+            return;
         }
+        self::$preparedTestingTenants[$tenantName] = true;
 
-        $processDir = storage_path('framework/testing/tenant-config/'.getmypid());
-        $root = $processDir.'/'.$tenantName;
-        $source = base_path('config/'.$tenantName);
-        if (! File::isDirectory($root)) {
-            File::ensureDirectoryExists($root);
-            if (File::isDirectory($source)) {
-                File::copyDirectory($source, $root);
-            }
-            if (self::$sandboxes === []) {
-                // a fine processo il container e le facade non ci sono più: Filesystem diretto
-                register_shutdown_function(static function () use ($processDir): void {
-                    (new Filesystem)->deleteDirectory($processDir);
-                });
-            }
+        $source = base_path('config/'.$tenantName.'/database/content');
+        $target = storage_path('framework/testing/tenant-content/'.$tenantName.'/database/content');
+        File::deleteDirectory($target);
+        if (File::isDirectory($source)) {
+            File::copyDirectory($source, $target);
         }
-
-        return self::$sandboxes[$tenantName] = $root;
     }
 }

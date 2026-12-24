@@ -12,7 +12,7 @@ use Modules\Xot\Contracts\ProfileContract;
 use Sushi\Sushi;
 
 /**
- * @property int|null $id
+ * @property string|null $id
  * @property string|int|null $tenant_id
  * @property string|null $name
  * @property string|null $domain

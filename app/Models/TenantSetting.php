@@ -10,7 +10,7 @@ use Modules\Tenant\Database\Factories\TenantSettingFactory;
 use Modules\Xot\Contracts\ProfileContract;
 
 /**
- * @property int|null $id
+ * @property string|null $id
  * @property string|null $tenant_id
  * @property string|null $key
  * @property string|null $value

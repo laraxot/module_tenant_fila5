@@ -9,10 +9,20 @@ return [
         ],
     ],
     'actions' => [
-        'create' => ['label' => 'Crea'],
-        'layout' => ['label' => 'Vista'],
-        'view' => ['label' => 'Vedi'],
-        'edit' => ['label' => 'Modifica'],
-        'delete' => ['label' => 'Elimina'],
+        'create' => [
+            'label' => 'Crea',
+        ],
+        'layout' => [
+            'label' => 'Vista',
+        ],
+        'view' => [
+            'label' => 'Vedi',
+        ],
+        'edit' => [
+            'label' => 'Modifica',
+        ],
+        'delete' => [
+            'label' => 'Elimina',
+        ],
     ],
 ];

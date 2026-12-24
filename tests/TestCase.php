@@ -12,8 +12,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Mockery;
-use Mockery\CompositeExpectation;
-use Mockery\Expectation;
+use Mockery\ExpectationInterface;
 use Mockery\MockInterface;
 use Modules\Tenant\Models\BaseModel;
 use Modules\Tenant\Models\Tenant;
@@ -84,10 +83,9 @@ abstract class TestCase extends BaseTestCase
     public Closure $createTestData;
 
     /**
-     * @param  Application  $app
      * @return array<int, class-string>
      */
-    protected function getPackageProviders($app): array
+    protected function getPackageProviders(Application $app): array
     {
         return [
             XotServiceProvider::class,
@@ -344,12 +342,11 @@ abstract class TestCase extends BaseTestCase
      *
      * Statico: usabile anche dentro closure `static function` dei mock.
      */
-    public static function expectMockery(MockInterface $mock, string $method): Expectation|CompositeExpectation
+    public static function expectMockery(MockInterface $mock, string $method): ExpectationInterface
     {
-        // Mockery restituisce una CompositeExpectation (anche per un solo metodo): prima l'assert
-        // accettava solo Expectation e ogni test che usava questo helper falliva.
+        // Mockery 1.6 restituisce una CompositeExpectation anche per un solo metodo: si accetta il contratto comune.
         $expectation = $mock->shouldReceive($method);
-        Assert::assertTrue($expectation instanceof Expectation || $expectation instanceof CompositeExpectation);
+        Assert::assertInstanceOf(ExpectationInterface::class, $expectation);
 
         return $expectation;
     }

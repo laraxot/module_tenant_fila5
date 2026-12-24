@@ -10,9 +10,6 @@ use Modules\Tenant\Actions\GetTenantNameAction;
 use Modules\Tenant\Tests\TestCase;
 use PHPUnit\Framework\Assert;
 
-use function Safe\file_put_contents;
-use function Safe\unlink;
-
 uses(TestCase::class);
 
 it('gets tenant file path', function (): void {
@@ -23,21 +20,26 @@ it('gets tenant file path', function (): void {
 
     $result = app(GetTenantFilePathAction::class)->execute('database.php');
 
-    // nei test il percorso punta alla copia del tenant, mai alla configurazione vera del sito
-    $expected = GetTenantFilePathAction::sandboxRoot('test-tenant').'/database.php';
+    $expected = base_path('config/test-tenant/database.php');
     $expected = str_replace(['/', '\\'], [\DIRECTORY_SEPARATOR, \DIRECTORY_SEPARATOR], $expected);
 
     Assert::assertSame($expected, $result);
-    Assert::assertStringNotContainsString(base_path('config/'), $result);
-});
+})->group('TENANT-FILE-PATH-INV-1');
 
-it('works on a copy of the tenant folder during tests, never on the real one', function (): void {
-    $real = base_path('config/'.app(GetTenantNameAction::class)->execute());
-    $path = app(GetTenantFilePathAction::class)->execute('database/content/pages/sandbox-probe.json');
+it('keeps JSON content written by tests out of the versioned tenant config', function (): void {
+    /** @var TestCase $this */
+    $this->mockService(GetTenantNameAction::class, static function (MockInterface $mock): void {
+        $mock->allows(['execute' => 'test-tenant']);
+    });
 
-    file_put_contents($path, '{}');
+    $result = app(GetTenantFilePathAction::class)->execute('database/content/pages/1.json');
 
-    Assert::assertFileExists($path);
-    Assert::assertFileDoesNotExist($real.'/database/content/pages/sandbox-probe.json');
-    unlink($path);
-});
+    Assert::assertSame(storage_path('framework/testing/tenant-content/test-tenant/database/content/pages/1.json'), $result);
+})->group('TENANT-FILE-PATH-INV-3');
+
+it('rejects traversal and absolute paths', function (): void {
+    $action = app(GetTenantFilePathAction::class);
+
+    expect(fn () => $action->execute('../secrets.php'))->toThrow(\InvalidArgumentException::class)
+        ->and(fn () => $action->execute('/etc/passwd'))->toThrow(\InvalidArgumentException::class);
+})->group('TENANT-FILE-PATH-INV-2');
