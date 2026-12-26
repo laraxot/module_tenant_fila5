@@ -303,24 +303,6 @@ it('can manage tenant settings hierarchy', function (): void {
     expect($mailSetting->key)->toBe('mail.driver');
 });
 
-it('can track tenant activity', function (): void {
-    // Arrange
-    $tenant = Tenant::factory()->create([
-        'created_at' => now()->subMonths(3),
-        'last_activity_at' => now()->subDays(5),
-    ]);
-
-    // Act - Update last activity
-    $tenant->update(['last_activity_at' => now()]);
-
-    // Assert
-    $fresh = $tenant->fresh();
-    Assert::assertInstanceOf(Tenant::class, $fresh);
-    $lastActivityAt = $fresh->last_activity_at;
-    Assert::assertNotNull($lastActivityAt);
-    expect($lastActivityAt->isToday())->toBeTrue();
-});
-
 it('can manage tenant billing cycles', function (): void {
     // Arrange
     $tenant = Tenant::factory()->create();

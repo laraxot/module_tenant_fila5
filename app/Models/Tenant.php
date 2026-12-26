@@ -31,7 +31,6 @@ use Modules\Xot\Datas\XotData;
  * @property array<string, mixed>|null $settings
  * @property bool $is_active
  * @property string|null $logo
- * @property \Carbon\Carbon|null $last_activity_at
  * @property-read string $url
  * @property-read EloquentCollection<int, UserContract&Model> $users
  * @property-read int|null $users_count
@@ -103,7 +102,6 @@ class Tenant extends BaseModel
         'country',
         'tax_code',
         'vat_number',
-        'last_activity_at',
     ];
 
     /**
@@ -181,7 +179,6 @@ class Tenant extends BaseModel
         return [
             'settings' => 'array',
             'is_active' => 'boolean',
-            'last_activity_at' => 'datetime',
         ];
     }
 }
