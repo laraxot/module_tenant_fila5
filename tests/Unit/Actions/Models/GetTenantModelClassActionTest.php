@@ -17,6 +17,8 @@ use Nwidart\Modules\Facades\Module;
 use Nwidart\Modules\Laravel\Module as LaravelModule;
 use PHPUnit\Framework\Assert;
 
+uses(TestCase::class);
+
 it('resolves tenant model class from config', function (): void {
     /** @var TestCase $this */
     $this->mockService(GetTenantConfigValueAction::class, static function (MockInterface $mock): void {

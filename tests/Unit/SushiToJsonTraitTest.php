@@ -15,9 +15,11 @@ use Modules\Tenant\Tests\TestCase;
 
 use function Safe\json_encode;
 
+uses(TestCase::class);
+
 beforeEach(function (): void {
     /** @var TestCase $this */
-    $this->model = new TestSushiModel;
+    $this->sushiModel = new TestSushiModel;
     $this->testDirectory = storage_path('tests/sushi-json');
     $this->testJsonPath = $this->testDirectory.'/test_sushi.json';
 

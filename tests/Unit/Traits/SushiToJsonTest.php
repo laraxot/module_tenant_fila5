@@ -20,7 +20,7 @@ use function Safe\json_encode;
 uses(TestCase::class);
 
 beforeEach(function () {
-    $this->model = new TestSushiModel;
+    $this->sushiModel = new TestSushiModel;
     $this->testJsonPath = storage_path('tests/sushi-json/test_sushi.json');
 
     // Pulisce eventuali file di test esistenti
@@ -61,13 +61,13 @@ function fireSushiModelEvent(TestSushiModel $model, string $event): void
 
 it('returns correct json file path', function (): void {
     $expectedPath = storage_path('tests/sushi-json/test_sushi.json');
-    $actualPath = $this->model->getJsonFile();
+    $actualPath = $this->sushiModel()->getJsonFile();
 
     expect($actualPath)->toBe($expectedPath);
 });
 
 it('returns empty array when json file not exists', function (): void {
-    $rows = $this->model->getSushiRows();
+    $rows = $this->sushiModel()->getSushiRows();
 
     expect($rows)->toBe([]);
 });
@@ -78,7 +78,7 @@ it('throws exception when json data is invalid', function (): void {
     File::makeDirectory($directory, 0o755, true, true);
     File::put($this->testJsonPath, '"just a string"');
 
-    expect(fn () => $this->model->getSushiRows())
+    expect(fn () => $this->sushiModel()->getSushiRows())
         ->toThrow(Exception::class, 'Data is not array ['.$this->testJsonPath.']');
 });
 
@@ -105,7 +105,7 @@ it('loads valid json data correctly', function (): void {
     File::makeDirectory($directory, 0o755, true, true);
     File::put($this->testJsonPath, json_encode($testData, JSON_PRETTY_PRINT));
 
-    $rows = $this->model->getSushiRows();
+    $rows = $this->sushiModel()->getSushiRows();
 
     expect($rows)->toBe($testData);
 });
@@ -125,7 +125,7 @@ it('normalizes nested arrays in json data', function (): void {
     File::makeDirectory($directory, 0o755, true, true);
     File::put($this->testJsonPath, json_encode($testData, JSON_PRETTY_PRINT));
 
-    $rows = $this->model->getSushiRows();
+    $rows = $this->sushiModel()->getSushiRows();
     $row = $this->jsonRecordAt($rows, '1');
 
     $metadata = $row['metadata'] ?? null;
@@ -143,7 +143,7 @@ it('saves data to json file successfully', function (): void {
         '2' => ['id' => 2, 'name' => 'Another Item'],
     ];
 
-    $result = $this->model->saveToJson($testData);
+    $result = $this->sushiModel()->saveToJson($testData);
 
     expect($result)->toBeTrue();
     expect(File::exists($this->testJsonPath))->toBeTrue();
@@ -158,7 +158,7 @@ it('saves data to json file successfully', function (): void {
 it('creates directory if not exists when saving', function (): void {
     $testData = ['1' => ['id' => 1, 'name' => 'Test']];
 
-    $result = $this->model->saveToJson($testData);
+    $result = $this->sushiModel()->saveToJson($testData);
 
     expect($result)->toBeTrue();
     expect(File::exists(dirname($this->testJsonPath)))->toBeTrue();
@@ -186,13 +186,13 @@ it('loads existing data correctly', function (): void {
     File::makeDirectory($directory, 0o755, true, true);
     File::put($this->testJsonPath, json_encode($testData, JSON_PRETTY_PRINT));
 
-    $existingData = $this->model->loadExistingData();
+    $existingData = $this->sushiModel()->loadExistingData();
 
     expect($existingData)->toBe($testData);
 });
 
 it('returns empty array when no existing data', function (): void {
-    $existingData = $this->model->loadExistingData();
+    $existingData = $this->sushiModel()->loadExistingData();
 
     expect($existingData)->toBe([]);
 });
@@ -209,13 +209,13 @@ it('returns next available id correctly', function (): void {
     File::makeDirectory($directory, 0o755, true, true);
     File::put($this->testJsonPath, json_encode($testData, JSON_PRETTY_PRINT));
 
-    $nextId = $this->model->getNextId();
+    $nextId = $this->sushiModel()->getNextId();
 
     expect($nextId)->toBe(11);
 });
 
 it('returns id 1 when no existing data', function (): void {
-    $nextId = $this->model->getNextId();
+    $nextId = $this->sushiModel()->getNextId();
 
     expect($nextId)->toBe(1);
 });
@@ -223,7 +223,7 @@ it('returns id 1 when no existing data', function (): void {
 it('returns auth id when user is authenticated', function (): void {
     Auth::shouldReceive('id')->once()->andReturn(123);
 
-    $authId = $this->model->authId();
+    $authId = $this->sushiModel()->authId();
 
     expect($authId)->toBe(123);
 });
@@ -231,7 +231,7 @@ it('returns auth id when user is authenticated', function (): void {
 it('returns null when user is not authenticated', function (): void {
     Auth::shouldReceive('id')->once()->andReturn(null);
 
-    $authId = $this->model->authId();
+    $authId = $this->sushiModel()->authId();
 
     expect($authId)->toBeNull();
 });
@@ -361,7 +361,7 @@ it('works with sushi package integration', function (): void {
     File::put($this->testJsonPath, json_encode($testData, JSON_PRETTY_PRINT));
 
     // Testa l'integrazione con Sushi
-    $rows = $this->model->getSushiRows();
+    $rows = $this->sushiModel()->getSushiRows();
 
     expect($rows)->toBe($testData);
     expect($rows)->toHaveCount(2);

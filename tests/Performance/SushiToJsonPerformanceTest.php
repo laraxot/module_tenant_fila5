@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\File;
 use Modules\Tenant\Tests\Fixtures\TestSushiModelForPath;
+use Modules\Tenant\Tests\TestCase;
 use PHPUnit\Framework\Assert;
 
 use function Safe\json_decode;
+
+uses(TestCase::class);
 
 beforeEach(function () {
     // Configura il modello di test con path JSON esplicito
@@ -18,7 +21,7 @@ beforeEach(function () {
         File::makeDirectory($this->testDirectory, 0o755, true, true);
     }
 
-    $this->model = (new TestSushiModelForPath)->setJsonPath($this->testJsonPath);
+    $this->sushiModel = (new TestSushiModelForPath)->setJsonPath($this->testJsonPath);
 });
 
 afterEach(function () {
@@ -74,7 +77,7 @@ it('handles small datasets efficiently', function (): void {
     $smallData = createTestData(10);
 
     $startTime = microtime(true);
-    $result = $this->model->saveToJson($smallData);
+    $result = $this->sushiModel()->saveToJson($smallData);
     $saveTime = microtime(true) - $startTime;
 
     expect($result)->toBeTrue();
@@ -82,7 +85,7 @@ it('handles small datasets efficiently', function (): void {
 
     // Testa caricamento
     $startTime = microtime(true);
-    $loadedData = $this->model->getSushiRows();
+    $loadedData = $this->sushiModel()->getSushiRows();
     $loadTime = microtime(true) - $startTime;
 
     expect($loadedData)->toHaveCount(10);
@@ -93,7 +96,7 @@ it('handles medium datasets efficiently', function (): void {
     $mediumData = createTestData(100);
 
     $startTime = microtime(true);
-    $result = $this->model->saveToJson($mediumData);
+    $result = $this->sushiModel()->saveToJson($mediumData);
     $saveTime = microtime(true) - $startTime;
 
     expect($result)->toBeTrue();
@@ -101,7 +104,7 @@ it('handles medium datasets efficiently', function (): void {
 
     // Testa caricamento
     $startTime = microtime(true);
-    $loadedData = $this->model->getSushiRows();
+    $loadedData = $this->sushiModel()->getSushiRows();
     $loadTime = microtime(true) - $startTime;
 
     expect($loadedData)->toHaveCount(100);
@@ -112,7 +115,7 @@ it('handles large datasets efficiently', function (): void {
     $largeData = createTestData(1000);
 
     $startTime = microtime(true);
-    $result = $this->model->saveToJson($largeData);
+    $result = $this->sushiModel()->saveToJson($largeData);
     $saveTime = microtime(true) - $startTime;
 
     expect($result)->toBeTrue();
@@ -120,7 +123,7 @@ it('handles large datasets efficiently', function (): void {
 
     // Testa caricamento
     $startTime = microtime(true);
-    $loadedData = $this->model->getSushiRows();
+    $loadedData = $this->sushiModel()->getSushiRows();
     $loadTime = microtime(true) - $startTime;
 
     expect($loadedData)->toHaveCount(1000);
@@ -137,14 +140,14 @@ it('manages memory usage efficiently', function (): void {
     $dataCreationMemory = $memoryAfterDataCreation - $initialMemory;
 
     // Salva i dati
-    $result = $this->model->saveToJson($largeData);
+    $result = $this->sushiModel()->saveToJson($largeData);
     expect($result)->toBeTrue();
 
     $memoryAfterSave = memory_get_usage();
     $saveMemory = $memoryAfterSave - $memoryAfterDataCreation;
 
     // Carica i dati
-    $loadedData = $this->model->getSushiRows();
+    $loadedData = $this->sushiModel()->getSushiRows();
     expect($loadedData)->toHaveCount(500);
 
     $finalMemory = memory_get_usage();
@@ -166,7 +169,7 @@ it('handles different file sizes efficiently', function (): void {
         $testData = createTestData($size);
 
         $startTime = microtime(true);
-        $result = $this->model->saveToJson($testData);
+        $result = $this->sushiModel()->saveToJson($testData);
         $saveTime = microtime(true) - $startTime;
 
         expect($result)->toBeTrue();
@@ -181,7 +184,7 @@ it('handles different file sizes efficiently', function (): void {
 
         // Testa caricamento
         $startTime = microtime(true);
-        $loadedData = $this->model->getSushiRows();
+        $loadedData = $this->sushiModel()->getSushiRows();
         $loadTime = microtime(true) - $startTime;
 
         expect($loadedData)->toHaveCount($size);
@@ -196,7 +199,7 @@ it('handles concurrent access efficiently', function (): void {
     $testData = createTestData(100);
 
     // Salva dati iniziali
-    $result = $this->model->saveToJson($testData);
+    $result = $this->sushiModel()->saveToJson($testData);
     expect($result)->toBeTrue();
 
     // Simula accesso concorrente
@@ -204,7 +207,7 @@ it('handles concurrent access efficiently', function (): void {
     $startTime = microtime(true);
 
     for ($i = 0; $i < $concurrentOperations; $i++) {
-        $loadedData = $this->model->getSushiRows();
+        $loadedData = $this->sushiModel()->getSushiRows();
         expect($loadedData)->toHaveCount(100);
     }
 
@@ -220,7 +223,7 @@ it('parses json efficiently', function (): void {
     $testData = createTestData(200);
 
     // Salva dati
-    $result = $this->model->saveToJson($testData);
+    $result = $this->sushiModel()->saveToJson($testData);
     expect($result)->toBeTrue();
 
     // Testa parsing JSON con diverse dimensioni
@@ -246,12 +249,12 @@ it('normalizes data efficiently', function (): void {
     $testData = createTestData(150);
 
     // Salva dati
-    $result = $this->model->saveToJson($testData);
+    $result = $this->sushiModel()->saveToJson($testData);
     expect($result)->toBeTrue();
 
     // Testa normalizzazione
     $startTime = microtime(true);
-    $normalizedData = $this->model->getSushiRows();
+    $normalizedData = $this->sushiModel()->getSushiRows();
     $normalizeTime = microtime(true) - $startTime;
 
     expect($normalizedData)->toHaveCount(150);
@@ -273,7 +276,7 @@ it('handles errors efficiently', function (): void {
 
     $startTime = microtime(true);
 
-    expect(fn () => $this->model->getSushiRows())
+    expect(fn () => $this->sushiModel()->getSushiRows())
         ->toThrow(Exception::class, 'Data is not array ['.$this->testJsonPath.']');
 
     $errorTime = microtime(true) - $startTime;
@@ -289,7 +292,7 @@ it('performs file operations efficiently', function (): void {
     $startTime = microtime(true);
 
     // Scrittura
-    $writeResult = $this->model->saveToJson($testData);
+    $writeResult = $this->sushiModel()->saveToJson($testData);
     $writeTime = microtime(true) - $startTime;
 
     expect($writeResult)->toBeTrue();
@@ -297,7 +300,7 @@ it('performs file operations efficiently', function (): void {
 
     // Lettura
     $startTime = microtime(true);
-    $readResult = $this->model->getSushiRows();
+    $readResult = $this->sushiModel()->getSushiRows();
     $readTime = microtime(true) - $startTime;
 
     expect($readResult)->toHaveCount(300);
@@ -316,14 +319,14 @@ it('scales efficiently with data size', function (): void {
 
         // Misura tempo di salvataggio
         $startTime = microtime(true);
-        $result = $this->model->saveToJson($testData);
+        $result = $this->sushiModel()->saveToJson($testData);
         $saveTime = microtime(true) - $startTime;
 
         expect($result)->toBeTrue();
 
         // Misura tempo di caricamento
         $startTime = microtime(true);
-        $loadedData = $this->model->getSushiRows();
+        $loadedData = $this->sushiModel()->getSushiRows();
         $loadTime = microtime(true) - $startTime;
 
         expect($loadedData)->toHaveCount($size);
@@ -369,7 +372,7 @@ it('meets performance benchmarks', function (): void {
 
         // Benchmark salvataggio
         $startTime = microtime(true);
-        $result = $this->model->saveToJson($testData);
+        $result = $this->sushiModel()->saveToJson($testData);
         $saveTime = microtime(true) - $startTime;
 
         expect($result)->toBeTrue();
@@ -377,7 +380,7 @@ it('meets performance benchmarks', function (): void {
 
         // Benchmark caricamento
         $startTime = microtime(true);
-        $loadedData = $this->model->getSushiRows();
+        $loadedData = $this->sushiModel()->getSushiRows();
         $loadTime = microtime(true) - $startTime;
 
         expect($loadedData)->toHaveCount($benchmark['size']);
@@ -393,11 +396,11 @@ it('does not create memory leaks', function (): void {
         $testData = createTestData(100);
 
         // Salva
-        $result = $this->model->saveToJson($testData);
+        $result = $this->sushiModel()->saveToJson($testData);
         expect($result)->toBeTrue();
 
         // Carica
-        $loadedData = $this->model->getSushiRows();
+        $loadedData = $this->sushiModel()->getSushiRows();
         expect($loadedData)->toHaveCount(100);
 
         // Forza garbage collection
