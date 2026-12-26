@@ -51,6 +51,12 @@ class GetTenantNameAction
      */
     private function resolveFromParts(Collection $parts): ?string
     {
+        // Host vuoto (app.url vuoto e nessun SERVER_NAME): il path sarebbe la radice di config/, che esiste
+        // sempre, e il tenant risultava la stringa vuota invece del fallback `localhost`.
+        if ($parts->implode('') === '') {
+            return null;
+        }
+
         $path = $this->buildConfigPath($parts);
         if (file_exists($path)) {
             return $this->tenantNameFromPath($path);
@@ -74,7 +80,8 @@ class GetTenantNameAction
     private function resolveFromDefaultHost(string $default): ?string
     {
         $defaultPath = implode('/', array_reverse(explode('.', $default)));
-        $path = base_path('config/'.$defaultPath);
+        // config_path() come buildConfigPath(): tenantNameFromPath() toglie proprio quel prefisso.
+        $path = config_path($defaultPath);
 
         if ($defaultPath === '' || ! file_exists($path)) {
             return null;

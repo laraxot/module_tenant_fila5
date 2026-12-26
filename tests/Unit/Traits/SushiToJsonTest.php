@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\Tenant\Tests\Unit\Traits;
 
 use Exception;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Auth\GenericUser;
 use Illuminate\Support\Facades\File;
 use Mockery;
 use Mockery\MockInterface;
@@ -107,7 +107,31 @@ it('loads valid json data correctly', function (): void {
 
     $rows = $this->sushiModel()->getSushiRows();
 
-    expect($rows)->toBe($testData);
+    // Lista per Sushi: valori annidati in JSON e tutte le colonne dello schema su ogni riga (null dove mancano).
+    expect($rows)->toBe([
+        [
+            'created_at' => null,
+            'created_by' => null,
+            'description' => 'Description 1',
+            'id' => 1,
+            'metadata' => '{"key":"value1"}',
+            'name' => 'Test Item 1',
+            'status' => 'active',
+            'updated_at' => null,
+            'updated_by' => null,
+        ],
+        [
+            'created_at' => null,
+            'created_by' => null,
+            'description' => 'Description 2',
+            'id' => 2,
+            'metadata' => '{"key":"value2"}',
+            'name' => 'Test Item 2',
+            'status' => 'inactive',
+            'updated_at' => null,
+            'updated_by' => null,
+        ],
+    ]);
 });
 
 it('normalizes nested arrays in json data', function (): void {
@@ -152,7 +176,8 @@ it('saves data to json file successfully', function (): void {
     $savedData = json_decode($savedContent, true);
     Assert::assertIsArray($savedData);
 
-    expect($savedData)->toBe($testData);
+    // Il file e' una lista: le righe si riconoscono dal campo id, non dalla chiave.
+    expect($savedData)->toBe(array_values($testData));
 });
 
 it('creates directory if not exists when saving', function (): void {
@@ -166,12 +191,18 @@ it('creates directory if not exists when saving', function (): void {
 });
 
 it('returns false when saving fails', function (): void {
-    // Mock del metodo getJsonFile per simulare un errore
+    // La directory del file passa sotto un file normale: non si puo' creare nemmeno da root.
+    $regularFile = storage_path('tests/sushi-json-not-a-dir');
+    File::ensureDirectoryExists(dirname($regularFile));
+    File::put($regularFile, '');
+
     /** @var TestSushiModel&MockInterface $mockModel */
     $mockModel = Mockery::mock(TestSushiModel::class)->makePartial();
-    $mockModel->shouldReceive('getJsonFile')->andReturn('/invalid/path/that/cannot/be/created');
+    $mockModel->shouldReceive('getJsonFile')->andReturn($regularFile.'/sub/test_sushi.json');
 
     $result = $mockModel->saveToJson([['test' => 'data']]);
+
+    File::delete($regularFile);
 
     expect($result)->toBeFalse();
 });
@@ -188,7 +219,7 @@ it('loads existing data correctly', function (): void {
 
     $existingData = $this->sushiModel()->loadExistingData();
 
-    expect($existingData)->toBe($testData);
+    expect($existingData)->toBe(array_values($testData));
 });
 
 it('returns empty array when no existing data', function (): void {
@@ -221,16 +252,15 @@ it('returns id 1 when no existing data', function (): void {
 });
 
 it('returns auth id when user is authenticated', function (): void {
-    Auth::shouldReceive('id')->once()->andReturn(123);
+    $this->actingAs(new GenericUser(['id' => 123]));
 
     $authId = $this->sushiModel()->authId();
 
-    expect($authId)->toBe(123);
+    // helper authId() di Xot: id dell'utente del guard Filament, come stringa (anche per id UUID)
+    expect($authId)->toBe('123');
 });
 
 it('returns null when user is not authenticated', function (): void {
-    Auth::shouldReceive('id')->once()->andReturn(null);
-
     $authId = $this->sushiModel()->authId();
 
     expect($authId)->toBeNull();
@@ -246,8 +276,7 @@ it('handles creating event correctly', function (): void {
     File::makeDirectory($directory, 0o755, true, true);
     File::put($this->testJsonPath, json_encode($testData, JSON_PRETTY_PRINT));
 
-    // Mock dell'utente autenticato
-    Auth::shouldReceive('id')->andReturn(456);
+    $this->actingAs(new GenericUser(['id' => 456]));
 
     // Crea un nuovo modello
     $newModel = new TestSushiModel;
@@ -264,11 +293,12 @@ it('handles creating event correctly', function (): void {
     $savedData = json_decode($savedContent, true);
     Assert::assertIsArray($savedData);
 
-    expect($savedData)->toHaveKey('2'); // Nuovo ID dovrebbe essere 2
+    expect($this->jsonIds($savedData))->toBe(['1', '2']); // Nuovo ID dovrebbe essere 2
     $newRow = $this->jsonRecordAt($savedData, '2');
     Assert::assertSame('New Item', $newRow['name'] ?? null);
-    Assert::assertSame(456, $newRow['created_by'] ?? null);
-    Assert::assertSame(456, $newRow['updated_by'] ?? null);
+    // creating salva gli attributi grezzi: l'id utente e' quello dell'helper authId() (stringa)
+    Assert::assertSame('456', $newRow['created_by'] ?? null);
+    Assert::assertSame('456', $newRow['updated_by'] ?? null);
 });
 
 it('handles updating event correctly', function (): void {
@@ -287,8 +317,7 @@ it('handles updating event correctly', function (): void {
     File::makeDirectory($directory, 0o755, true, true);
     File::put($this->testJsonPath, json_encode($testData, JSON_PRETTY_PRINT));
 
-    // Mock dell'utente autenticato
-    Auth::shouldReceive('id')->andReturn(789);
+    $this->actingAs(new GenericUser(['id' => 789]));
 
     // Carica il modello esistente
     $existingModel = new TestSushiModel;
@@ -333,8 +362,7 @@ it('handles deleting event correctly', function (): void {
     $savedData = json_decode($savedContent, true);
     Assert::assertIsArray($savedData);
 
-    expect($savedData)->not->toHaveKey('1');
-    expect($savedData)->toHaveKey('2');
+    expect($this->jsonIds($savedData))->toBe(['2']);
     $keptRow = $this->jsonRecordAt($savedData, '2');
     Assert::assertSame('Item to Keep', $keptRow['name'] ?? null);
 });
@@ -363,8 +391,7 @@ it('works with sushi package integration', function (): void {
     // Testa l'integrazione con Sushi
     $rows = $this->sushiModel()->getSushiRows();
 
-    expect($rows)->toBe($testData);
-    expect($rows)->toHaveCount(2);
+    expect($this->jsonIds($rows))->toBe(['1', '2']);
     $row1 = $this->jsonRecordAt($rows, '1');
     $row2 = $this->jsonRecordAt($rows, '2');
     Assert::assertSame('Sushi Item 1', $row1['name'] ?? null);

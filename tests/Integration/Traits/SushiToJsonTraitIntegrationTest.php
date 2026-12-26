@@ -81,7 +81,8 @@ describe('Sushi To Json Trait Integration', function (): void {
         $savedData = json_decode($savedContent, true);
         Assert::assertIsArray($savedData);
 
-        Assert::assertSame($testData, $savedData);
+        // Il file e' una lista: le righe si riconoscono dal campo id.
+        Assert::assertSame(array_values($testData), $savedData);
         Assert::assertSame($this->tenantModel()->id, $this->sushiRowById($savedData, 1)['tenant_id']);
     });
 
@@ -106,8 +107,9 @@ describe('Sushi To Json Trait Integration', function (): void {
 
         $rows = $this->sushiModel()->getSushiRows();
 
-        Assert::assertSame($testData, $rows);
-        Assert::assertCount(2, $rows);
+        Assert::assertSame(['1', '2'], $this->jsonIds($rows));
+        Assert::assertSame('Item 1', $this->sushiRowById($rows, 1)['name']);
+        Assert::assertSame('Item 2', $this->sushiRowById($rows, 2)['name']);
         // Verifica che tutti gli elementi appartengano al tenant corrente
         foreach ($rows as $row) {
             Assert::assertSame($this->tenantModel()->id, $row['tenant_id']);
@@ -147,7 +149,7 @@ describe('Sushi To Json Trait Integration', function (): void {
 
         $rows = $this->sushiModel()->getSushiRows();
 
-        Assert::assertArrayHasKey('1', $rows);
+        Assert::assertSame(['1'], $this->jsonIds($rows));
         Assert::assertSame('Complex Item', $this->sushiRowById($rows, 1)['name']);
         // Verifica che gli array nidificati siano stati convertiti in stringhe JSON
         Assert::assertIsString($this->sushiRowById($rows, 1)['metadata']);
@@ -175,29 +177,18 @@ describe('Sushi To Json Trait Integration', function (): void {
     });
 
     test('handles concurrent access safely', function (): void {
-        // Simula accesso concorrente creando più istanze del modello
-        $model1 = new TestSushiModel;
-        $model2 = new TestSushiModel;
-        $model3 = new TestSushiModel;
+        // Tre istanze distinte creano un record ciascuna: ogni creating rilegge il file e accoda la propria
+        // riga, quindi nessuna scrittura cancella quelle precedenti. (saveToJson() invece scrive l'intero
+        // contenuto passato: e' il salvataggio di un elenco completo, non un'aggiunta.)
+        foreach ([1, 2, 3] as $n) {
+            $model = new TestSushiModel;
+            $model->name = "Concurrent Item {$n}";
+            $model->save();
+        }
 
-        $testData1 = ['1' => ['id' => 1, 'name' => 'Concurrent Item 1']];
-        $testData2 = ['2' => ['id' => 2, 'name' => 'Concurrent Item 2']];
-        $testData3 = ['3' => ['id' => 3, 'name' => 'Concurrent Item 3']];
-
-        // Salva i dati in sequenza
-        $result1 = $model1->saveToJson($testData1);
-        $result2 = $model2->saveToJson($testData2);
-        $result3 = $model3->saveToJson($testData3);
-
-        Assert::assertTrue($result1);
-        Assert::assertTrue($result2);
-        Assert::assertTrue($result3);
-        // Verifica che tutti i dati siano stati salvati correttamente
         $finalData = $this->readJsonFileAsArray($this->sushiJsonPath());
 
-        Assert::assertArrayHasKey('1', $finalData);
-        Assert::assertArrayHasKey('2', $finalData);
-        Assert::assertArrayHasKey('3', $finalData);
+        Assert::assertSame(['1', '2', '3'], $this->jsonIds($finalData));
         Assert::assertSame('Concurrent Item 1', $this->jsonRecordAt($finalData, '1')['name']);
         Assert::assertSame('Concurrent Item 2', $this->jsonRecordAt($finalData, '2')['name']);
         Assert::assertSame('Concurrent Item 3', $this->jsonRecordAt($finalData, '3')['name']);
@@ -267,7 +258,7 @@ describe('Sushi To Json Trait Integration', function (): void {
         // Carica i dati e verifica che i caratteri speciali siano preservati
         $rows = $this->sushiModel()->getSushiRows();
 
-        Assert::assertArrayHasKey('1', $rows);
+        Assert::assertSame(['1'], $this->jsonIds($rows));
         Assert::assertSame('Item con caratteri speciali: à, è, ì, ò, ù', $this->sushiRowById($rows, 1)['name']);
         Assert::assertSame('Descrizione con emoji 🚀 e simboli €$£¥', $this->sushiRowById($rows, 1)['description']);
         $row = $this->jsonRecordAt($rows, '1');
@@ -309,8 +300,7 @@ describe('Sushi To Json Trait Integration', function (): void {
         // Carica i dati e verifica che i valori vuoti e null siano gestiti correttamente
         $rows = $this->sushiModel()->getSushiRows();
 
-        Assert::assertArrayHasKey('1', $rows);
-        Assert::assertArrayHasKey('2', $rows);
+        Assert::assertSame(['1', '2'], $this->jsonIds($rows));
         // Verifica il primo elemento
         Assert::assertSame('', $this->sushiRowById($rows, 1)['name']);
         Assert::assertNull($this->sushiRowById($rows, 1)['description']);

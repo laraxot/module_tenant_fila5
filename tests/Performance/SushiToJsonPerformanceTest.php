@@ -36,6 +36,38 @@ afterEach(function () {
 });
 
 /**
+ * Tempo minimo di ogni operazione su $rounds giri, con le operazioni alternate dentro ogni giro e il garbage
+ * collector fermo. Sulle macchine condivise (CI, VM) una pausa di qualche millisecondo copre facilmente tutte
+ * le ripetizioni consecutive di una sola misura e ne raddoppia il tempo: alternando, la pausa colpisce un giro
+ * di tutte le operazioni e il minimo di ciascuna resta pulito. Un ciclo del GC innescato dagli oggetti dei
+ * test precedenti avrebbe lo stesso effetto.
+ *
+ * @param  array<array-key, callable(): mixed>  $operations
+ * @return array<array-key, float> secondi, con le stesse chiavi di $operations
+ */
+function fastestRunsSeconds(array $operations, int $rounds = 30): array
+{
+    $fastest = array_fill_keys(array_keys($operations), INF);
+
+    gc_collect_cycles();
+    gc_disable();
+
+    try {
+        for ($round = 0; $round < $rounds; $round++) {
+            foreach ($operations as $key => $operation) {
+                $startTime = microtime(true);
+                $operation();
+                $fastest[$key] = min($fastest[$key], microtime(true) - $startTime);
+            }
+        }
+    } finally {
+        gc_enable();
+    }
+
+    return $fastest;
+}
+
+/**
  * Crea dati di test con dimensioni specifiche.
  *
  * @return array<int, array<string, mixed>>
@@ -288,20 +320,17 @@ it('handles errors efficiently', function (): void {
 it('performs file operations efficiently', function (): void {
     $testData = createTestData(300);
 
-    // Testa operazioni di file
-    $startTime = microtime(true);
+    $model = $this->sushiModel();
+    $writeResult = $model->saveToJson($testData);
+    $readResult = $model->getSushiRows();
 
-    // Scrittura
-    $writeResult = $this->sushiModel()->saveToJson($testData);
-    $writeTime = microtime(true) - $startTime;
+    ['write' => $writeTime, 'read' => $readTime] = fastestRunsSeconds([
+        'write' => static fn (): bool => $model->saveToJson($testData),
+        'read' => static fn (): array => $model->getSushiRows(),
+    ]);
 
     expect($writeResult)->toBeTrue();
     expect($writeTime)->toBeLessThan(1.0); // Scrittura file deve essere veloce
-
-    // Lettura
-    $startTime = microtime(true);
-    $readResult = $this->sushiModel()->getSushiRows();
-    $readTime = microtime(true) - $startTime;
 
     expect($readResult)->toHaveCount(300);
     expect($readTime)->toBeLessThan(0.5); // Lettura file deve essere veloce
@@ -311,36 +340,44 @@ it('performs file operations efficiently', function (): void {
 })->group('file-operations');
 
 it('scales efficiently with data size', function (): void {
-    $sizes = [10, 25, 50, 100, 200];
-    $results = [];
+    // Dimensioni che raddoppiano davvero (prima 10 -> 25, cioe' 2.5x i record contro un limite di 2.5x).
+    // Oltre le 400 righe i dati escono dalla cache della CPU e il tempo per riga cresce per l'hardware,
+    // non per l'algoritmo.
+    $sizes = [25, 50, 100, 200, 400];
 
+    // Un file per dimensione, cosi' le misure delle varie dimensioni si possono alternare.
+    $models = [];
+    $datasets = [];
     foreach ($sizes as $size) {
-        $testData = createTestData($size);
+        $models[$size] = (new TestSushiModelForPath)->setJsonPath($this->testDirectory."/scale_{$size}.json");
+        $datasets[$size] = createTestData($size);
 
-        // Misura tempo di salvataggio
-        $startTime = microtime(true);
-        $result = $this->sushiModel()->saveToJson($testData);
-        $saveTime = microtime(true) - $startTime;
+        expect($models[$size]->saveToJson($datasets[$size]))->toBeTrue();
+        expect($models[$size]->getSushiRows())->toHaveCount($size);
+    }
 
-        expect($result)->toBeTrue();
+    $operations = [];
+    foreach ($sizes as $size) {
+        $model = $models[$size];
+        $data = $datasets[$size];
+        $operations["save_{$size}"] = static fn (): bool => $model->saveToJson($data);
+        $operations["load_{$size}"] = static fn (): array => $model->getSushiRows();
+    }
 
-        // Misura tempo di caricamento
-        $startTime = microtime(true);
-        $loadedData = $this->sushiModel()->getSushiRows();
-        $loadTime = microtime(true) - $startTime;
+    $times = fastestRunsSeconds($operations);
 
-        expect($loadedData)->toHaveCount($size);
-
+    $results = [];
+    foreach ($sizes as $size) {
         $results[$size] = [
-            'save_time' => $saveTime,
-            'load_time' => $loadTime,
-            'total_time' => $saveTime + $loadTime,
+            'save_time' => $times["save_{$size}"],
+            'load_time' => $times["load_{$size}"],
+            'total_time' => $times["save_{$size}"] + $times["load_{$size}"],
         ];
     }
 
     // Verifica scalabilità
     foreach ($sizes as $size) {
-        if ($size > 10) {
+        if ($size > $sizes[0]) {
             $index = array_search($size, $sizes, strict: true);
             Assert::assertIsInt($index);
             $previousSize = $sizes[$index - 1];

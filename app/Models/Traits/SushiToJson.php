@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Tenant\Models\Traits;
 
 use Exception;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use InvalidArgumentException;
 use Modules\Tenant\Actions\Config\GetTenantFilePathAction;
@@ -84,23 +83,18 @@ trait SushiToJson
     }
 
     /**
-     * Ottiene i dati dal file JSON per il modello Sushi.
-     * I dati vengono normalizzati per garantire compatibilità con Eloquent.
+     * Righe del file JSON pronte per Sushi: valori annidati come stringhe JSON e lo stesso insieme di
+     * colonne su ogni riga (Sushi inserisce tutte le righe con un solo multi-insert).
      *
      * @return array<int, array<string, mixed>> Array di record per Sushi
      *
-     * @throws Exception Se i dati non sono in formato array valido
+     * @throws Exception Se il file non contiene un array
      */
     public function getSushiRows(): array
     {
         $path = $this->getJsonFile();
-        $form = $this->getSchema();
-        if (! File::exists($path)) {
-            return [];
-        }
-
-        $content = file_get_contents($path);
-        if (trim($content) === '') {
+        $content = $this->readJsonContent($path);
+        if ($content === null) {
             return [];
         }
 
@@ -109,125 +103,36 @@ trait SushiToJson
             throw new Exception('Data is not array ['.$path.']');
         }
 
-        // Normalize nested arrays/objects into JSON strings for Sushi
-        /** @var array<int, array<string, mixed>> $normalizedData */
-        $normalizedData = [];
-        foreach ($data as $item) {
-            if (! \is_array($item)) {
-                continue;
-            }
-
-            /** @var array<string, mixed> $normalizedItem */
-            $normalizedItem = [];
-            foreach ($item as $key => $value) {
-                $stringKey = is_string($key) ? $key : (string) $key;
-                if (\is_array($value) || \is_object($value)) {
-                    $value = json_encode($value);
-                }
-                $normalizedItem[$stringKey] = $value;
-            }
-
-            $normalizedData[] = $normalizedItem;
-        }
-
-        /** @var array<string, mixed> $safeForm */
-        $safeForm = $form;
-
-        /** @var array<int, array<string, mixed>> $completedData */
-        $completedData = array_map(
-            static function (array $item) use ($safeForm): array {
-                foreach ($safeForm as $key => $_type) {
-                    $safeKey = is_string($key) ? $key : (string) $key;
-
-                    if (! array_key_exists($safeKey, $item)) {
-                        $item[$safeKey] = null;
-                    }
-                }
-
-                ksort($item);
-
-                return $item;
-            },
-            $normalizedData,
-        );
-
-        return array_values($completedData);
+        return $this->completeSchemaFields($this->normalizeJsonItems($data), $this->getSchema());
     }
 
     /**
-     * Carica i dati esistenti dal file JSON.
-     * Preserva la struttura originale dei dati senza normalizzazione.
+     * Righe del file JSON così come sono salvate (nessuna normalizzazione dei valori).
+     * Un file mancante, vuoto o che non contiene un array vale come nessuna riga.
      *
      * @return array<int, array<string, mixed>> Dati esistenti
      */
     public function loadExistingData(): array
     {
-        $path = $this->getJsonFile();
+        $content = $this->readJsonContent($this->getJsonFile());
+        $data = $content === null ? null : json_decode($content, true);
 
-        if (! File::exists($path)) {
-            return [];
-        }
-
-        $content = file_get_contents($path);
-        if (trim($content) === '') {
-            return [];
-        }
-
-        $data = json_decode($content, true);
-
-        if (! is_array($data)) {
-            return [];
-        }
-
-        // Assicura che i dati abbiano la struttura corretta
-        $result = [];
-        foreach ($data as $item) {
-            if (is_array($item)) {
-                $safeItem = [];
-                foreach ($item as $key => $value) {
-                    $safeItem[(string) $key] = $value;
-                }
-
-                $result[] = $safeItem;
-            }
-        }
-
-        return $result;
+        return \is_array($data) ? $this->normalizeJsonRecords($data) : [];
     }
 
     /**
-     * Salva i dati del modello nel file JSON.
-     * Crea la directory se non esiste e salva con formattazione JSON.
-     * Utilizza JSON_PRETTY_PRINT e JSON_UNESCAPED_UNICODE per leggibilità.
+     * Salva le righe nel file JSON come lista (`[{...}, {...}]`): ogni riga si riconosce dal suo campo `id`,
+     * non dalla posizione. Crea la directory se manca.
      *
-     * @param  array<int, array<string, mixed>>  $data  Array di record da salvare
+     * @param  array<array-key, array<string, mixed>>  $data  Array di record da salvare
      * @return bool True se il salvataggio è riuscito, false in caso di errore
      */
     public function saveToJson(array $data): bool
     {
         try {
             $file = $this->getJsonFile();
-            $directory = dirname($file);
-
-            if (! File::exists($directory)) {
-                File::makeDirectory($directory, 0o755, true, true);
-            }
-
-            // Validate data structure
-            $validatedData = [];
-            foreach ($data as $item) {
-                if (is_array($item)) {
-                    $validatedItem = [];
-                    foreach ($item as $key => $value) {
-                        $stringKey = is_string($key) ? $key : (string) $key;
-                        $validatedItem[$stringKey] = $value;
-                    }
-                    $validatedData[] = $validatedItem;
-                }
-            }
-
-            $content = json_encode($validatedData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-            File::put($file, $content);
+            $this->ensureDirectoryExists($file);
+            File::put($file, json_encode($this->normalizeJsonRecords($data), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 
             return true;
         } catch (Exception $e) {
@@ -238,26 +143,19 @@ trait SushiToJson
     }
 
     /**
-     * Ottiene l'ID successivo disponibile per un nuovo record.
-     *
-     * @return int ID successivo disponibile
+     * Id successivo al più alto fra i campi `id` delle righe salvate (1 se non ce ne sono).
      */
     public function getNextId(): int
     {
-        $existingData = $this->loadExistingData();
+        return self::maxIdFromRows($this->loadExistingData()) + 1;
+    }
 
-        if (empty($existingData)) {
-            return 1;
-        }
-
-        $keys = array_keys($existingData);
-        if (empty($keys)) {
-            return 1;
-        }
-
-        $maxId = max($keys);
-
-        return is_numeric($maxId) ? ((int) $maxId) + 1 : 1;
+    /**
+     * Id dell'utente autenticato per i campi di audit, dal guard del pannello Filament (helper `authId()` di Xot).
+     */
+    public function authId(): int|string|null
+    {
+        return authId();
     }
 
     /**
@@ -267,93 +165,16 @@ trait SushiToJson
      */
     protected static function bootSushiToJson(): void
     {
-        static::creating(function (self $model): void {
-            $file = $model->getJsonFile();
-
-            // Load existing data and compute next ID
-            $existingData = $model->loadExistingData();
-            $rows = $existingData;
-            $maxIdFromFile = 0;
-            foreach ($rows as $r) {
-                if (! \is_array($r)) {
-                    continue;
-                }
-                $rawId = $r['id'] ?? 0;
-                $id = \is_numeric($rawId) ? ((int) $rawId) : 0;
-                $maxIdFromFile = max($maxIdFromFile, $id);
-            }
-            // Safely read current max id from table (Sushi in-memory)
-            $maxIdFromDb = 0;
-            try {
-                /** @var int|null $dbMax */
-                $dbMax = static::query()->max('id');
-                if (\is_int($dbMax)) {
-                    $maxIdFromDb = $dbMax;
-                }
-            } catch (Throwable) {
-                // ignore if table not initialized yet
-            }
-
-            $nextId = max($maxIdFromFile, $maxIdFromDb) + 1;
-            $model->setAttribute('id', $nextId);
-            $model->setAttribute('updated_at', now());
-            $model->setAttribute('created_at', now());
-
-            // Set audit fields if available via helper
-            $authId = $model->authId();
-            if ($authId !== null) {
-                $model->setAttribute('updated_by', $authId);
-                $model->setAttribute('created_by', $authId);
-            }
-
-            // Add new record to existing data
-            $existingData[] = $model->getAttributes();
-
-            // Ensure directory exists and save
-            $model->ensureDirectoryExists($file);
-            $model->saveToJson($existingData);
+        static::creating(static function (self $model): void {
+            self::handleSingleJsonCreating($model);
         });
 
-        static::updating(function (self $model): void {
-            $model->setAttribute('updated_at', now());
-
-            // Set audit fields if available via helper
-            $authId = $model->authId();
-            if ($authId !== null) {
-                $model->setAttribute('updated_by', $authId);
-            }
-
-            // Update existing record
-            $existingData = $model->loadExistingData();
-            $rawId = $model->getAttribute('id');
-            $id = is_numeric($rawId) ? ((int) $rawId) : 0;
-
-            if ($id > 0) {
-                $index = $model->findRowIndexById($existingData, $id);
-                if ($index !== null) {
-                    /** @var array<string, mixed> $modelArray */
-                    $modelArray = $model->toArray();
-                    $existingData[$index] = $modelArray;
-
-                    $model->saveToJson($existingData);
-                }
-            }
+        static::updating(static function (self $model): void {
+            self::handleSingleJsonUpdating($model);
         });
 
-        static::deleting(function (self $model): void {
-            $rawId = $model->getAttribute('id');
-            $id = is_numeric($rawId) ? ((int) $rawId) : 0;
-
-            if ($id > 0) {
-                $existingData = $model->loadExistingData();
-                $index = $model->findRowIndexById($existingData, $id);
-
-                if ($index !== null) {
-                    unset($existingData[$index]);
-                    $existingData = array_values($existingData);
-                    $model->saveToJson($existingData);
-                }
-            }
+        static::deleting(static function (self $model): void {
+            self::handleSingleJsonDeleting($model);
         });
     }
 
@@ -366,13 +187,8 @@ trait SushiToJson
     protected function findRowIndexById(array $rows, int $id): ?int
     {
         foreach ($rows as $index => $row) {
-            if (! is_array($row)) {
-                continue;
-            }
-
-            $rawId = $row['id'] ?? null;
-            if (is_numeric($rawId) && ((int) $rawId) === $id) {
-                return (int) $index;
+            if (self::intValue($row['id'] ?? null) === $id) {
+                return $index;
             }
         }
 
@@ -380,23 +196,7 @@ trait SushiToJson
     }
 
     /**
-     * Ottiene l'ID dell'utente autenticato per i campi di audit.
-     */
-    public function authId(): int|string|null
-    {
-        if (\function_exists('authId')) {
-            return authId();
-        }
-
-        if (class_exists('\Illuminate\Support\Facades\Auth')) {
-            return Auth::id();
-        }
-
-        return null;
-    }
-
-    /**
-     * Assicura che la directory per il file JSON esista.
+     * Assicura che la directory del file JSON esista.
      */
     protected function ensureDirectoryExists(string $filePath): void
     {
@@ -405,5 +205,211 @@ trait SushiToJson
         if (! File::exists($directory)) {
             File::makeDirectory($directory, 0o755, true, true);
         }
+    }
+
+    /**
+     * Righe con chiavi stringa e valori annidati (array/oggetti) codificati in JSON, come li vuole Sushi.
+     * Gli elementi che non sono righe vengono scartati.
+     *
+     * @param  array<array-key, mixed>  $data
+     * @return array<int, array<string, mixed>>
+     */
+    protected function normalizeJsonItems(array $data): array
+    {
+        $normalizedData = [];
+
+        foreach ($this->normalizeJsonRecords($data) as $item) {
+            foreach ($item as $key => $value) {
+                if (\is_array($value) || \is_object($value)) {
+                    $item[$key] = json_encode($value);
+                }
+            }
+
+            $normalizedData[] = $item;
+        }
+
+        return $normalizedData;
+    }
+
+    /**
+     * Ogni riga riceve tutte le colonne dello schema e di tutte le altre righe (null dove mancano), in ordine
+     * alfabetico: Sushi genera un unico multi-insert, che richiede lo stesso set di colonne su ogni riga.
+     *
+     * @param  array<int, array<string, mixed>>  $rows
+     * @param  array<string, string>  $schema
+     * @return array<int, array<string, mixed>>
+     */
+    protected function completeSchemaFields(array $rows, array $schema): array
+    {
+        // Unione delle chiavi come insieme (+ tiene la prima occorrenza): lineare nel numero di righe,
+        // a differenza di un array_unique() sulla concatenazione di tutte le chiavi.
+        $emptyRow = array_fill_keys(array_keys($schema), null);
+        foreach ($rows as $row) {
+            $emptyRow += array_fill_keys(array_keys($row), null);
+        }
+
+        return array_map(
+            static function (array $row) use ($emptyRow): array {
+                $completed = [...$emptyRow, ...$row];
+                ksort($completed);
+
+                return $completed;
+            },
+            $rows,
+        );
+    }
+
+    /**
+     * Testo del file JSON; null se il file manca o è vuoto (nessuna riga, non un errore).
+     */
+    private function readJsonContent(string $path): ?string
+    {
+        if (! File::exists($path)) {
+            return null;
+        }
+
+        $content = file_get_contents($path);
+
+        return trim($content) === '' ? null : $content;
+    }
+
+    /**
+     * Lista delle sole righe (array), con chiavi stringa.
+     *
+     * @param  array<array-key, mixed>  $data
+     * @return array<int, array<string, mixed>>
+     */
+    private function normalizeJsonRecords(array $data): array
+    {
+        $records = [];
+
+        foreach ($data as $item) {
+            if (! \is_array($item)) {
+                continue;
+            }
+
+            $record = [];
+            foreach ($item as $key => $value) {
+                $record[(string) $key] = $value;
+            }
+
+            $records[] = $record;
+        }
+
+        return $records;
+    }
+
+    private static function handleSingleJsonCreating(self $model): void
+    {
+        $existingData = $model->loadExistingData();
+
+        $model->setAttribute('id', max(self::maxIdFromRows($existingData), self::maxIdFromDatabase()) + 1);
+        $model->setAttribute('updated_at', now());
+        $model->setAttribute('created_at', now());
+        self::applyAuditFields($model);
+
+        $existingData[] = $model->getAttributes();
+        $model->saveToJson($existingData);
+    }
+
+    /**
+     * Id più alto fra le righe; gli elementi che non sono righe valgono 0.
+     *
+     * @param  array<array-key, mixed>  $rows
+     */
+    private static function maxIdFromRows(array $rows): int
+    {
+        $maxId = 0;
+
+        foreach ($rows as $row) {
+            if (\is_array($row)) {
+                $maxId = max($maxId, self::intValue($row['id'] ?? null));
+            }
+        }
+
+        return $maxId;
+    }
+
+    /**
+     * Id più alto nella tabella in-memory di Sushi; 0 se la tabella non è ancora pronta.
+     */
+    private static function maxIdFromDatabase(): int
+    {
+        try {
+            return self::intValue(static::query()->max('id'));
+        } catch (Throwable) {
+            return 0;
+        }
+    }
+
+    private static function applyAuditFields(self $model): void
+    {
+        $authId = $model->authId();
+        if ($authId === null) {
+            return;
+        }
+
+        $model->setAttribute('updated_by', $authId);
+        $model->setAttribute('created_by', $authId);
+    }
+
+    private static function handleSingleJsonUpdating(self $model): void
+    {
+        $model->setAttribute('updated_at', now());
+        self::applyUpdatingAuditField($model);
+
+        $id = self::intValue($model->getAttribute('id'));
+        if ($id <= 0) {
+            return;
+        }
+
+        $existingData = $model->loadExistingData();
+        $index = $model->findRowIndexById($existingData, $id);
+        if ($index === null) {
+            return;
+        }
+
+        /** @var array<string, mixed> $modelArray */
+        $modelArray = $model->toArray();
+        $existingData[$index] = $modelArray;
+        $model->saveToJson($existingData);
+    }
+
+    private static function applyUpdatingAuditField(self $model): void
+    {
+        $authId = $model->authId();
+        if ($authId !== null) {
+            $model->setAttribute('updated_by', $authId);
+        }
+    }
+
+    private static function handleSingleJsonDeleting(self $model): void
+    {
+        $id = self::intValue($model->getAttribute('id'));
+        if ($id <= 0) {
+            return;
+        }
+
+        $existingData = $model->loadExistingData();
+        $index = $model->findRowIndexById($existingData, $id);
+        if ($index === null) {
+            return;
+        }
+
+        unset($existingData[$index]);
+        $model->saveToJson(array_values($existingData));
+    }
+
+    private static function intValue(mixed $value): int
+    {
+        if (\is_int($value)) {
+            return $value;
+        }
+
+        if ((\is_string($value) || \is_float($value)) && is_numeric($value)) {
+            return (int) $value;
+        }
+
+        return 0;
     }
 }

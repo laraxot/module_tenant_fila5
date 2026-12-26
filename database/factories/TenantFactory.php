@@ -27,7 +27,8 @@ class TenantFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => $this->faker->randomElement(['Gestore Test Uno', 'Gestore Test Due', 'Gestore Test Tre']),
+            // Lo slug (unico) nasce dal nome: con tre nomi fissi due tenant nello stesso test collidevano spesso.
+            'name' => 'Gestore Test '.$this->faker->unique()->numberBetween(1, 999999),
             'domain' => $this->faker->unique()->slug().'.example.test', // #172: dominio riservato, mai plausibile
             'database' => 'tenant_'.$this->faker->unique()->slug(),
             'is_active' => $this->faker->boolean(80),

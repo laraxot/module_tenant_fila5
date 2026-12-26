@@ -8,7 +8,9 @@ use Exception;
 use Illuminate\Support\Facades\File;
 use Modules\Tenant\Models\TestSushiModel;
 use Modules\Tenant\Tests\TestCase;
+use PHPUnit\Framework\Assert;
 
+use function Safe\json_decode;
 use function Safe\json_encode;
 
 uses(TestCase::class);
@@ -76,8 +78,8 @@ describe('SushiToJson Trait', function () {
         $rows = $this->sushiModel()->loadExistingData();
 
         expect($rows)->toHaveCount(2);
-        expect($rows['1']['name'])->toBe('Test Item 1');
-        expect($rows['2']['name'])->toBe('Test Item 2');
+        expect($this->jsonRecordAt($rows, 1)['name'])->toBe('Test Item 1');
+        expect($this->jsonRecordAt($rows, 2)['name'])->toBe('Test Item 2');
     })->group('getSushiRows', 'traits', 'sushi-json');
 
     it('returns empty array when file not exists', function () {
@@ -97,7 +99,7 @@ describe('SushiToJson Trait', function () {
     it('throws exception with non array data', function () {
         File::put($this->testJsonPath, json_encode('not an array'));
 
-        expect($this->sushiModel()->getSushiRows(...))->toThrow(Exception::class, 'JSON file must contain an array');
+        expect($this->sushiModel()->getSushiRows(...))->toThrow(Exception::class, 'Data is not array ['.$this->testJsonPath.']');
     })->group('getSushiRows', 'traits', 'sushi-json');
 
     it('validates json file structure', function () {
@@ -113,10 +115,10 @@ describe('SushiToJson Trait', function () {
 
         $rows = $this->sushiModel()->getSushiRows();
 
-        expect($rows)->toHaveKey('1');
-        expect($rows['1'])->toHaveKey('id');
-        expect($rows['1'])->toHaveKey('name');
-        expect($rows['1'])->toHaveKey('status');
+        $row = $this->jsonRecordAt($rows, 1);
+        expect($row)->toHaveKey('id');
+        expect($row)->toHaveKey('name');
+        expect($row)->toHaveKey('status');
     })->group('getSushiRows', 'validation', 'traits', 'sushi-json');
 });
 
@@ -137,8 +139,8 @@ describe('Business Logic Tests', function () {
         $rows = $this->sushiModel()->getSushiRows();
 
         expect($rows)->toHaveCount(1000);
-        expect($rows['1']['name'])->toBe('Item 1');
-        expect($rows['1000']['name'])->toBe('Item 1000');
+        expect($this->jsonRecordAt($rows, 1)['name'])->toBe('Item 1');
+        expect($this->jsonRecordAt($rows, 1000)['name'])->toBe('Item 1000');
     })->group('performance', 'traits', 'sushi-json');
 
     it('preserves data types correctly', function () {
@@ -157,11 +159,15 @@ describe('Business Logic Tests', function () {
 
         $rows = $this->sushiModel()->getSushiRows();
 
-        expect($rows['1']['id'])->toBeInt();
-        expect($rows['1']['name'])->toBeString();
-        expect($rows['1']['active'])->toBeBool();
-        expect($rows['1']['price'])->toBeFloat();
-        expect($rows['1']['metadata'])->toBeArray();
-        expect($rows['1']['created_at'])->toBeString();
+        $row = $this->jsonRecordAt($rows, 1);
+        expect($row['id'])->toBeInt();
+        expect($row['name'])->toBeString();
+        expect($row['active'])->toBeBool();
+        expect($row['price'])->toBeFloat();
+        // Sushi salva gli array in una colonna: arrivano come JSON che si decodifica nell'array originale
+        $metadata = $row['metadata'];
+        Assert::assertIsString($metadata);
+        expect(json_decode($metadata, true))->toBe(['key' => 'value']);
+        expect($row['created_at'])->toBeString();
     })->group('data-types', 'traits', 'sushi-json');
 });

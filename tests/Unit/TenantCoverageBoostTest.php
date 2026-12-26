@@ -115,7 +115,8 @@ describe('Tenant coverage boost — Filament and policy surface', function (): v
         Assert::assertArrayHasKey('index', $resourcePages);
         Assert::assertSame(['name'], array_keys($formSchema));
         Assert::assertArrayHasKey('id', $infolistSchema);
-        Assert::assertArrayHasKey('updated_at', $tableColumns);
+        // I domini sono cartelle di config/ (id, name): niente date nella tabella (festionali/base_restaurant_fila5#114).
+        Assert::assertSame(['name', 'id'], array_keys($tableColumns));
         Assert::assertSame([], DomainResource::getRelations());
     });
 

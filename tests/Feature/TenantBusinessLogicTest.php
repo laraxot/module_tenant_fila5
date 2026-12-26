@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Modules\Tenant\Models\Tenant;
-use Modules\Tenant\Models\TenantDomain;
 use Modules\Tenant\Models\TenantSetting;
 use Modules\Tenant\Models\TenantSubscription;
 use Modules\Tenant\Tests\TestCase;
@@ -11,6 +10,12 @@ use Modules\User\Models\User;
 use PHPUnit\Framework\Assert;
 
 uses(TestCase::class);
+
+/*
+ * I domini dei tenant non sono una tabella: TenantDomain e Domain sono modelli Sushi in sola lettura sulle
+ * cartelle di config/ (festionali/base_restaurant_fila5#114), coperti da TenantDomainRoutingTest e
+ * DomainResourceTest. Qui restano tenant, impostazioni e abbonamenti, che hanno tabelle vere.
+ */
 
 it('can create and manage tenants', function (): void {
     // Arrange
@@ -35,35 +40,6 @@ it('can create and manage tenants', function (): void {
     expect($tenant->name)->toBe('Test Studio');
     expect($tenant->slug)->toBe('test-studio');
     expect($tenant->is_active)->toBeTrue();
-});
-
-it('can manage tenant domains', function (): void {
-    // Arrange
-    $tenant = Tenant::factory()->create();
-    Assert::assertInstanceOf(Tenant::class, $tenant);
-
-    // Act
-    $domain = TenantDomain::factory()->create([
-        'tenant_id' => $tenant->id,
-        'domain' => 'test.example.com',
-        'is_primary' => true,
-        'status' => 'active',
-    ]);
-    Assert::assertInstanceOf(TenantDomain::class, $domain);
-
-    // Assert
-    $this->assertDatabaseHas('tenant_domains', [
-        'id' => $domain->id,
-        'tenant_id' => $tenant->id,
-        'domain' => 'test.example.com',
-        'is_primary' => true,
-        'status' => 'active',
-    ]);
-
-    expect($domain->tenant_id)->toBe($tenant->id);
-    expect($domain->domain)->toBe('test.example.com');
-    expect($domain->is_primary)->toBeTrue();
-    expect($domain->status)->toBe('active');
 });
 
 it('can manage tenant settings', function (): void {
@@ -102,7 +78,6 @@ it('can manage tenant subscriptions', function (): void {
         'tenant_id' => $tenant->id,
         'plan_name' => 'Professional',
         'status' => 'active',
-        'starts_at' => now(),
         'expires_at' => now()->addYear(),
         'max_users' => 50,
         'max_storage_gb' => 100,
@@ -175,43 +150,6 @@ it('can manage tenant status workflow', function (): void {
 
     // Assert
     expect($tenant->fresh()?->is_active)->toBeTrue();
-});
-
-it('can handle tenant domain verification', function (): void {
-    // Arrange
-    $tenant = Tenant::factory()->create();
-
-    // Act
-    $domain = TenantDomain::factory()->create([
-        'tenant_id' => $tenant->id,
-        'domain' => 'unverified.example.com',
-        'is_primary' => false,
-        'status' => 'pending_verification',
-        'verification_token' => 'abc123',
-    ]);
-
-    // Assert
-    $this->assertDatabaseHas('tenant_domains', [
-        'id' => $domain->id,
-        'status' => 'pending_verification',
-    ]);
-
-    expect($domain->status)->toBe('pending_verification');
-    expect($domain->verification_token)->toBe('abc123');
-
-    // Act - Verify domain
-    $domain->update([
-        'status' => 'active',
-        'verified_at' => now(),
-        'verification_token' => null,
-    ]);
-
-    // Assert
-    $domainFresh = $domain->fresh();
-    Assert::assertInstanceOf(TenantDomain::class, $domainFresh);
-    expect($domainFresh->status)->toBe('active');
-    expect($domainFresh->verified_at)->not()->toBeNull();
-    expect($domainFresh->verification_token)->toBeNull();
 });
 
 it('can manage tenant storage limits', function (): void {
@@ -363,33 +301,6 @@ it('can manage tenant settings hierarchy', function (): void {
     expect($appSetting->key)->toBe('app.name');
     expect($databaseSetting->key)->toBe('database.connection');
     expect($mailSetting->key)->toBe('mail.driver');
-});
-
-it('can validate tenant domain formats', function (): void {
-    // Arrange
-    $tenant = Tenant::factory()->create();
-
-    // Act & Assert - Valid domains
-    $validDomains = [
-        'example.com',
-        'sub.example.com',
-        'test-studio.com',
-        'studio123.com',
-    ];
-
-    foreach ($validDomains as $domain) {
-        $tenantDomain = TenantDomain::factory()->create([
-            'tenant_id' => $tenant->id,
-            'domain' => $domain,
-            'status' => 'active',
-        ]);
-
-        expect($tenantDomain->domain)->toBe($domain);
-        $this->assertDatabaseHas('tenant_domains', [
-            'id' => $tenantDomain->id,
-            'domain' => $domain,
-        ]);
-    }
 });
 
 it('can track tenant activity', function (): void {

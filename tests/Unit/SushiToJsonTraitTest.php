@@ -8,7 +8,6 @@ use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Mockery;
-use Mockery\Expectation;
 use Modules\Tenant\Actions\Config\GetTenantFilePathAction;
 use Modules\Tenant\Models\TestSushiModel;
 use Modules\Tenant\Tests\TestCase;
@@ -156,10 +155,9 @@ describe('SushiToJson Trait', function (): void {
 
     it('handles save errors gracefully', function (): void {
         /** @var TestCase $this */
-        $expectation = File::partialMock()->shouldReceive('put');
-        if ($expectation instanceof Expectation) {
-            $expectation->andThrow(new \RuntimeException('write failed'));
-        }
+        // shouldReceive() di Mockery 1.6 restituisce una CompositeExpectation: con il controllo
+        // `instanceof Expectation` l'eccezione non veniva mai registrata e put() riusciva.
+        TestCase::singleExpectation(File::partialMock(), 'put')->andThrow(new \RuntimeException('write failed'));
 
         /** @var array<int, array<string, mixed>> $testData */
         $testData = $this->sushiTestData();

@@ -12,7 +12,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Modules\Tenant\Database\Factories\TenantFactory;
@@ -106,15 +107,17 @@ class Tenant extends BaseModel
     ];
 
     /**
-     * Relazione con gli utenti associati al tenant.
+     * Utenti del tenant: molti-a-molti sulla pivot `tenant_user` (tenant_id, user_id), come la relazione
+     * inversa `HasTenants::tenants()` del modulo User. Era un HasMany su `users.tenant_id`, colonna che non
+     * esiste: ogni associazione falliva con "no such column: tenant_id".
      *
-     * @return HasMany<Model, $this>
+     * @return BelongsToMany<Model, $this, Pivot, 'pivot'>
      */
-    public function users(): HasMany
+    public function users(): BelongsToMany
     {
-        // La classe utente del progetto (XotData): Tenant non dipende dal modulo User (niente ciclo)
-        /** @var HasMany<Model, $this> $relation */
-        $relation = $this->hasMany(XotData::make()->getUserClass());
+        // La classe utente del progetto (XotData) e la pivot indovinata da RelationX: Tenant non dipende dal modulo User
+        /** @var BelongsToMany<Model, $this, Pivot, 'pivot'> $relation */
+        $relation = $this->belongsToManyX(XotData::make()->getUserClass());
 
         return $relation;
     }

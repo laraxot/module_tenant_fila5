@@ -203,9 +203,11 @@ describe('Tenant statement coverage — models and policies', function (): void 
     });
 
     test('DomainPolicy covers all abilities and TenantBasePolicy null branch', function (): void {
+        // Nessun ruolo: ne' super-admin ne' tenant::admin (bypass del modulo), quindi before() restituisce null.
         /** @var MockInterface&UserContract $user */
         $user = Mockery::mock(UserContract::class);
         $user->shouldReceive('hasRole')->with('super-admin')->andReturn(false);
+        $user->shouldReceive('hasRole')->with('tenant::admin')->andReturn(false);
         $user->shouldReceive('hasPermissionTo')->andReturn(true);
 
         $policy = new DomainPolicy;
