@@ -17,7 +17,9 @@ compilare, nessuna impostazione da cambiare.
   `AdminPanelProvider`: è per chi amministra la piattaforma, non
   per l'operatore.
 - Identità, login, ruoli e permessi sono del modulo User, non di
-  Tenant. Nel modulo Tenant non esiste una cartella `app/Policies`.
+  Tenant. Le policy stanno in `app/Models/Policies/`; i ruoli sono
+  seminati da User (`super-admin`, `admin`, `moderator`,
+  `editor`, `user`, `guest`).
 - L'utente normale lavora nei moduli di dominio della sua
   organizzazione (fatturazione, magazzino, ecc. secondo la base):
   quei dati sono già isolati nel suo tenant senza che lui faccia
@@ -43,10 +45,11 @@ da utente normale, fuori da questo modulo:
 
 ## Cosa non può fare
 
-- Creare, modificare o cancellare tenant, domini (`Domain`,
-  `TenantDomain`), impostazioni (`TenantSetting`) o sottoscrizioni
-  (`TenantSubscription`): è lavoro dell'admin, vedi
-  [admin.md](admin.md).
+- Creare, modificare o cancellare domini (`DomainResource`, unica
+  Resource del pannello `/tenant/admin`) o impostazioni
+  (`SettingPage`): è lavoro dell'admin, vedi [admin.md](admin.md).
+  Tenant e sottoscrizioni non hanno nemmeno una Resource: non li
+  gestisce da pannello neppure l'admin.
 - Cambiare la configurazione database del tenant
   (`DatabaseConfig`).
 - Passare da un tenant all'altro dall'interfaccia: nessun

@@ -8,42 +8,73 @@ Indice dei manuali d'uso del modulo `laraxot/module_tenant_fila5`
 Una sola installazione serve più organizzazioni — ditte, enti,
 clienti — senza mescolare dati e configurazioni. Tenant definisce
 chi è il tenant corrente, da quale dominio arriva e con quali
-impostazioni (`Tenant`, `TenantDomain`, `Domain`, `TenantSetting`,
-`TenantSubscription`, `DatabaseConfig`); i moduli di dominio
-lavorano già dentro quel perimetro.
+impostazioni; i moduli di dominio lavorano già dentro quel perimetro.
+
+Modelli reali (`app/Models/`, verificato 2026-12-25): `Tenant`,
+`TenantDomain`, `Domain`, `TenantSetting`, `TenantFeatureSetting`,
+`TenantSubscription`, `DatabaseConfig` (più `TestSushiModel`, da
+rimuovere o spostare nei test). Le policy stanno in
+`app/Models/Policies/`, non in `app/Policies/`.
 
 Tenant **non** gestisce identità, login, ruoli e permessi: stanno
-nel modulo User (richiesto in `module.json` insieme a Xot e UI).
-Tenant dice *per quale organizzazione* si lavora, User dice *chi*
-sta lavorando.
+nel modulo User (richiesto in `module.json` insieme a Xot e UI;
+`phpVersion: ^8.3`). Tenant dice *per quale organizzazione* si
+lavora, User dice *chi* sta lavorando. Ruoli seminati da User:
+`super-admin`, `admin`, `moderator`, `editor`, `user`, `guest`.
+
+## Superficie reale del pannello (verificata)
+
+Pannello Filament `Modules\Tenant\Providers\Filament\AdminPanelProvider`,
+percorso rilevato dagli screenshot reali: `/tenant/admin`
+(login `/tenant/admin/login`).
+
+- Resource: **solo `DomainResource`** (`app/Filament/Resources/`).
+- Pages: `Dashboard`, `SettingPage` (`/tenant/admin/setting`).
+- **Non** esistono Resource per `Tenant`, `TenantSetting`,
+  `TenantSubscription`, `DatabaseConfig`: anagrafica tenant,
+  sottoscrizioni e configurazione database non sono operazioni di
+  pannello dimostrate; sono modelli/configurazione della base
+  ospite finché non vengono esposte. I manuali lo dicono invece di
+  inventare schermate.
 
 ## Chi interagisce davvero — e perché
 
 | Tipo di utente | Interagisce? | Perché | Manuale |
 |---|---|---|---|
-| Utente normale (operatore dell'organizzazione) | **No, non direttamente** | Non esiste un pannello o una schermata Tenant per lui: lavora nei moduli di dominio, dentro il tenant già risolto dal dominio. Nessuna policy dedicata nel modulo (`app/Policies` assente in repo). | [user.md](user.md) |
-| Admin (amministratore di piattaforma / base) | **Sì** | `module.json` dichiara il provider Filament `Modules\Tenant\Providers\Filament\AdminPanelProvider`; in `app/Filament` esistono `Forms`, `Pages`, `Resources`: è lui che gestisce anagrafica tenant, domini, impostazioni e sottoscrizioni. | [admin.md](admin.md) |
-| Superadmin | **Non distinto nel codice verificato** | Nessuna evidenza di un ruolo/pannello superadmin separato in questo modulo: ruoli e permessi sono del modulo User. Se la base ospite definisce un superadmin, per Tenant coincide con l'admin di piattaforma. | [superadmin.md](superadmin.md) |
+| Utente normale (operatore dell'organizzazione) | **No, non direttamente** | Nessuna schermata Tenant per lui: lavora nei moduli di dominio, dentro il tenant già risolto dal dominio. | [user.md](user.md) |
+| Admin (amministratore di piattaforma / base) | **Sì** | Gestisce i domini (`DomainResource`) e le impostazioni (`SettingPage`) in `/tenant/admin`. | [admin.md](admin.md) |
+| Superadmin | **Ruolo User, non modulo** | `super-admin` è seminato da User con tutti i permessi; in Tenant usa le stesse schermate dell'admin, più le scelte di piattaforma/configurazione della base. | [superadmin.md](superadmin.md) |
 
-## Stato di verifica di questi manuali
+## Screenshot reali
 
-Verificato nel codice reale (23 dicembre 2026) prima di un rate
-limit GitHub (HTTP 429) che ha interrotto la lettura: `module.json`,
-`composer.json`, struttura `app/Filament` (`Forms`, `Pages`,
-`Resources`), assenza di `app/Policies`, e il README preparato del
-modulo come punto di partenza verificato.
+Esistono in `docs/manuals/assets/` (metadati in `screenshots.json`,
+catture 2026-12-01 su istanza di prova, status 200; esistenza e
+metadati riverificati 2026-12-25, contenuto visivo da ricontrollare
+prima del push):
 
-**Non ancora verificati** per il rate limit: nomi esatti delle
-singole Resource/Page/Widget in `app/Filament`, etichette in
-`lang/it`, rotte in `routes`, contenuti di `config/`, docs
-esistenti e presenza di screenshot in repo. Per questo le
-operazioni sono descritte con i nomi reali dei modelli e le
-etichette di schermata sono marcate «da confermare in app»:
-nessuna funzione è inventata.
+- `assets/login.webp` — `/tenant/admin/login`
+- `assets/dashboard.webp` — `/tenant/admin`
+- `assets/domini-crea.webp` — `/tenant/admin/domains/create`
+- `assets/domini-modifica.webp` — `/tenant/admin/domains/localhost/edit`
+- `assets/impostazioni.webp` — `/tenant/admin/setting`
 
-## Screenshot
+## Errori e incoerenze (segnalati, non corretti nel codice)
 
-Nessuno screenshot è referenziato: non è stato possibile verificare
-se ne esistano già in repo. Ogni manuale contiene la sezione
-«Screenshot da catturare» con l'elenco esatto delle schermate,
-del ruolo e dei dati da usare quando l'app gira.
+1. **File manuali obsoleti/duplicati — NON cancellati**:
+   `docs/manuals/manuale-utente.md` e `docs/manuals/user-manual.md`
+   duplicano `user.md`/`admin.md` con nomi vecchi. Assorbire e poi
+   rimuovere con decisione esplicita.
+2. **Policy fuori posto**: `app/Models/Policies/` invece di
+   `app/Policies/`. Spostare o documentare registrazione.
+3. **`composer.json` vuoto**: `require: {}` e chiave non standard
+   `repositories_comment`; nessun vincolo `php` (in `module.json`
+   `^8.3`). Allineare: dichiarare dipendenze reali o dichiarare
+   esplicitamente che vive solo nell'ecosistema Laraxot.
+4. **`TestSushiModel` in `app/Models/`**: modello di test in
+   produzione. Spostare in `tests/` o rimuovere.
+5. **Badge PHP incoerente**: README repo `^8.4` vs `module.json`
+   `^8.3`. Allineare a `^8.3` o giustificare.
+6. **Tenant/sottoscrizioni senza Resource**: se devono essere
+   gestibili da pannello, vanno create `TenantResource` e
+   `TenantSubscriptionResource` con policy e test; finché mancano,
+   non documentarle come funzioni.

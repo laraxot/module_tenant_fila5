@@ -2,30 +2,30 @@
 
 ## Scopo
 
-Esplicitamente: **in questo modulo non esiste un superadmin
-distinto dall'admin, per quanto verificato nel codice.**
-Nessun pannello, ruolo o permesso superadmin è dichiarato in
-`module.json` (l'unico provider Filament è `AdminPanelProvider`)
-e non esiste una cartella `app/Policies` nel modulo. Ruoli e
-permessi sono responsabilità del modulo User, richiesto da Tenant
-insieme a Xot e UI.
+Esplicitamente: **Tenant non definisce un superadmin proprio.**
+Il ruolo `super-admin` esiste ed è seminato dal modulo User
+(`RoleSeeder`: `super-admin`, `admin`, `moderator`, `editor`,
+`user`, `guest`, guard `web`; `super-admin` riceve tutti i
+permessi). In Tenant non c'è un pannello separato: l'unico provider
+Filament è `AdminPanelProvider` (`/tenant/admin`), le policy
+stanno in `app/Models/Policies/`.
 
 ## Accesso
 
-Lo stesso dell'admin: pannello Filament Admin
-(`Modules\Tenant\Providers\Filament\AdminPanelProvider`), con un
-utente che nel modulo User abbia i permessi di amministrazione
-della piattaforma. Se una base ospite definisce un ruolo
-«superadmin» in User, per Tenant quel ruolo usa le stesse
-schermate dell'admin: vedi [admin.md](admin.md).
+Lo stesso dell'admin: `/tenant/admin`, con un account con ruolo
+`super-admin` (o `admin` con i permessi concessi) nel modulo User.
+Per Tenant quel ruolo usa le stesse schermate dell'admin:
+`DomainResource` e `SettingPage`, vedi [admin.md](admin.md).
 
 ## Operazioni passo passo
 
 Nessuna operazione esclusiva del superadmin in Tenant. Le
-operazioni reali — anagrafica `Tenant`, domini `Domain` /
-`TenantDomain`, `TenantSetting`, `TenantSubscription`,
-`DatabaseConfig` — sono quelle descritte in [admin.md](admin.md)
-e non vanno duplicate qui con funzioni inventate.
+operazioni di pannello reali — domini (`DomainResource`) e
+impostazioni (`SettingPage`) — sono quelle descritte in
+[admin.md](admin.md). `Tenant`, `TenantSubscription`,
+`DatabaseConfig` non hanno Resource: crearli/configurarli è lavoro
+di seed/configurazione della base ospite, tipicamente del
+superadmin, non di una schermata.
 
 Le decisioni che in pratica spettano a chi sta sopra l'admin
 (creare un nuovo tenant per un nuovo cliente, associare domini di
@@ -46,8 +46,8 @@ pannello superadmin di questo modulo.
 
 ## Errori frequenti
 
-- **Cercare il pannello superadmin** — non c'è: c'è il pannello
-  Admin. Se non si entra, il problema è nei ruoli del modulo User.
+- **Cercare il pannello superadmin** — non c'è: c'è `/tenant/admin`.
+  Se non si entra, il problema è nei ruoli del modulo User.
 - **Attribuire a Tenant i permessi** — Tenant dice per quale
   organizzazione si lavora, User dice chi sta lavorando e cosa
   può fare.
