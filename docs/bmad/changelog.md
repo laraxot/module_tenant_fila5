@@ -1,5 +1,5 @@
 ---
-title: "CHANGELOG.md"
+title: "changelog.md"
 type: concept
 status: active
 module: "Tenant"
