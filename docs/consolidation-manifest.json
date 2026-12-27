@@ -1,0 +1,363 @@
+{
+ "rule": "docs max 100 .md ricorsivi, max 10 sottocartelle ricorsive, manuals utente reale + guest",
+ "source_md": 115,
+ "manuals_kept": [
+  "README.md",
+  "admin.md",
+  "guest.md",
+  "superadmin.md",
+  "user.md"
+ ],
+ "exact_duplicates_dropped": [
+  {
+   "path": "stories/0027-module-bmad-audit.story.md",
+   "duplicate_of": "stories/0026-module-bmad-audit.story.md"
+  },
+  {
+   "path": "stories/0028-module-bmad-audit.story.md",
+   "duplicate_of": "stories/0005-module-bmad-audit.story.md"
+  },
+  {
+   "path": "stories/0029-tenant-config-untracked-by-gitignore.story.md",
+   "duplicate_of": "stories/0025-tenant-config-untracked-by-gitignore.story.md"
+  }
+ ],
+ "assignment": {
+  "wiki/architecture/structure.md": "wiki/architecture-01.md",
+  "wiki/topics/architecture.md": "wiki/architecture-01.md",
+  "contracts/README.md": "wiki/contracts-01.md",
+  "contracts/_template.md": "wiki/contracts-01.md",
+  "contracts/get-ente-data-action.md": "wiki/contracts-01.md",
+  "contracts/get-tenant-config-value-action.md": "wiki/contracts-01.md",
+  "contracts/get-tenant-model-class-action.md": "wiki/contracts-01.md",
+  "contracts/get-tenant-model-instance-action.md": "wiki/contracts-01.md",
+  "contracts/index.md": "wiki/contracts-01.md",
+  "adr/0000-template.md": "wiki/decisions-01.md",
+  "adr/0001-module-connections-alias-default.md": "wiki/decisions-01.md",
+  "adr/0002-tenant-json-content-isolated-in-tests.md": "wiki/decisions-01.md",
+  "adr/0003-tenant-name-from-reversed-host.md": "wiki/decisions-01.md",
+  "adr/README.md": "wiki/decisions-01.md",
+  "adr/index.md": "wiki/decisions-01.md",
+  "README.md": "wiki/domain-01.md",
+  "digests/aliases-removed.md": "wiki/domain-01.md",
+  "digests/documenti-condensati.md": "wiki/domain-01.md",
+  "digests/overflow-history.md": "wiki/domain-01.md",
+  "digests/stories-log.md": "wiki/domain-01.md",
+  "ecc/00-index.md": "wiki/domain-01.md",
+  "ecc/tenant-ecc-audit.md": "wiki/domain-01.md",
+  "html2pdf/index.md": "wiki/domain-01.md",
+  "license.md": "wiki/domain-01.md",
+  "llm-wiki/index.md": "wiki/domain-01.md",
+  "outputs/README.md": "wiki/domain-01.md",
+  "resolve-tenant-config-console-debate.md": "wiki/domain-01.md",
+  "traits/README.md": "wiki/domain-01.md",
+  "wiki/README.md": "wiki/domain-01.md",
+  "wiki/_templates/concept.md": "wiki/domain-01.md",
+  "wiki/_templates/entity.md": "wiki/domain-01.md",
+  "wiki/_templates/source.md": "wiki/domain-01.md",
+  "wiki/agents.md": "wiki/domain-01.md",
+  "wiki/bmad-method.md": "wiki/domain-01.md",
+  "wiki/bugfix/inadmin-helper-autoload.md": "wiki/domain-01.md",
+  "wiki/commands/index.md": "wiki/domain-01.md",
+  "wiki/concepts/context-overflow-prevention.md": "wiki/domain-01.md",
+  "wiki/concepts/duplicate-method-bodies.md": "wiki/domain-01.md",
+  "wiki/concepts/index.md": "wiki/domain-01.md",
+  "wiki/concepts/lowercase-database-factories-directory.md": "wiki/domain-01.md",
+  "wiki/concepts/lowercase-tests-directory.md": "wiki/domain-01.md",
+  "wiki/concepts/method-name-homonyms.md": "wiki/domain-01.md",
+  "wiki/concepts/no-app-support-queueable-actions.md": "wiki/domain-01.md",
+  "wiki/concepts/organizzativa-money.md": "wiki/domain-01.md",
+  "wiki/concepts/ponytail-audit.md": "wiki/domain-01.md",
+  "wiki/concepts/testing.md": "wiki/domain-01.md",
+  "wiki/concepts/visual-testing-playwright-puppeteer.md": "wiki/domain-01.md",
+  "wiki/configurationdistribution.md": "wiki/domain-01.md",
+  "wiki/how-to/gitmodules-sync-session.md": "wiki/domain-01.md",
+  "wiki/index.md": "wiki/domain-01.md",
+  "wiki/iter7-migration-tenant.md": "wiki/domain-01.md",
+  "wiki/log.md": "wiki/domain-01.md",
+  "wiki/memories/github-remote-collision-wrong-base.md": "wiki/domain-01.md",
+  "wiki/memories/gitignore-tests-claude-audit.md": "wiki/domain-01.md",
+  "wiki/memories/index.md": "wiki/domain-01.md",
+  "wiki/overview.md": "wiki/domain-01.md",
+  "wiki/overviews/tenant-module.md": "wiki/domain-01.md",
+  "wiki/reference/raccolta-conoscenza.md": "wiki/domain-01.md",
+  "wiki/resource-table-columns.md": "wiki/domain-01.md",
+  "wiki/rules/index.md": "wiki/domain-01.md",
+  "wiki/schema.md": "wiki/domain-01.md",
+  "wiki/tenantidentification.md": "wiki/domain-01.md",
+  "wiki/topics/00-index.md": "wiki/domain-01.md",
+  "wiki/topics/about.md": "wiki/domain-01.md",
+  "wiki/topics/activitylog.md": "wiki/domain-01.md",
+  "wiki/topics/auth.md": "wiki/domain-01.md",
+  "wiki/topics/duplicate-methods.md": "wiki/domain-01.md",
+  "wiki/topics/get-tenant.md": "wiki/domain-01.md",
+  "wiki/topics/legacy-roadmap.md": "wiki/domain-01.md",
+  "wiki/topics/links.md": "wiki/domain-01.md",
+  "wiki/topics/livewire-widget.md": "wiki/domain-01.md",
+  "wiki/topics/modular-monolith.md": "wiki/domain-01.md",
+  "wiki/topics/resolve-tenant.md": "wiki/domain-01.md",
+  "wiki/topics/roadmap.md": "wiki/domain-01.md",
+  "wiki/topics/runninginconsole-check.md": "wiki/domain-01.md",
+  "wiki/topics/sushi-to.md": "wiki/domain-01.md",
+  "wiki/topics/tenant-config.md": "wiki/domain-01.md",
+  "wiki/topics/xra.md": "wiki/domain-01.md",
+  "manuals/manuale-utente.md": "wiki/manuals-extended-01.md",
+  "manuals/user-manual.md": "wiki/manuals-extended-01.md",
+  "bmad/00-index.md": "wiki/product-stories-01.md",
+  "bmad/README.md": "wiki/product-stories-01.md",
+  "bmad/changelog.md": "wiki/product-stories-01.md",
+  "bmad/index.md": "wiki/product-stories-01.md",
+  "roadmap/README.md": "wiki/product-stories-01.md",
+  "roadmap/index.md": "wiki/product-stories-01.md",
+  "stories/0000-template.story.md": "wiki/product-stories-01.md",
+  "stories/0001-phpstan-l10-tenant-sushi-fixes.story.md": "wiki/product-stories-01.md",
+  "stories/0005-module-bmad-audit.story.md": "wiki/product-stories-01.md",
+  "stories/0007-phpstan-sushi-boundaries.story.md": "wiki/product-stories-01.md",
+  "stories/0008-phpstan-test-harness-contracts.story.md": "wiki/product-stories-01.md",
+  "stories/0009-sushi-connection-by-name.story.md": "wiki/product-stories-01.md",
+  "stories/0010-create-json-max-oneliner.story.md": "wiki/product-stories-01.md",
+  "stories/0011-audit-qualita.story.md": "wiki/product-stories-01.md",
+  "stories/0018-symlinked-tenant-config-ignored-on-web.story.md": "wiki/product-stories-01.md",
+  "stories/0019-tenant-mixed-type-reduction.story.md": "wiki/product-stories-01.md",
+  "stories/0020-tenant-services-to-actions.story.md": "wiki/product-stories-01.md",
+  "stories/0021-testing-content-isolation.story.md": "wiki/product-stories-01.md",
+  "stories/0022-xotbaseresourcetable-model-audit-batch-tenant-limesurvey-lang-ai.story.md": "wiki/product-stories-01.md",
+  "stories/0024-audit-qualita.story.md": "wiki/product-stories-01.md",
+  "stories/0025-tenant-config-untracked-by-gitignore.story.md": "wiki/product-stories-01.md",
+  "stories/0026-module-bmad-audit.story.md": "wiki/product-stories-01.md",
+  "stories/0030-alias-resolve-tenant-config.story.md": "wiki/product-stories-01.md",
+  "stories/0061-remove-unused-belongs-to-tenant-trait.story.md": "wiki/product-stories-01.md",
+  "stories/0062-trait-condivisi-un-consumatore-nei-test.story.md": "wiki/product-stories-01.md",
+  "wiki/bugfix/testsushiseeder-phpstan-mixed-type.md": "wiki/testing-quality-01.md",
+  "wiki/troubleshooting/phpstan-fixes.md": "wiki/testing-quality-01.md",
+  "stories/0027-module-bmad-audit.story.md": "wiki/product-stories-01.md",
+  "stories/0028-module-bmad-audit.story.md": "wiki/product-stories-01.md",
+  "stories/0029-tenant-config-untracked-by-gitignore.story.md": "wiki/product-stories-01.md"
+ },
+ "deleted_source_paths": [
+  "README.md",
+  "adr/0000-template.md",
+  "adr/0001-module-connections-alias-default.md",
+  "adr/0002-tenant-json-content-isolated-in-tests.md",
+  "adr/0003-tenant-name-from-reversed-host.md",
+  "adr/README.md",
+  "adr/index.md",
+  "bmad/00-index.md",
+  "bmad/README.md",
+  "bmad/changelog.md",
+  "bmad/index.md",
+  "contracts/README.md",
+  "contracts/_template.md",
+  "contracts/get-ente-data-action.md",
+  "contracts/get-tenant-config-value-action.md",
+  "contracts/get-tenant-model-class-action.md",
+  "contracts/get-tenant-model-instance-action.md",
+  "contracts/index.md",
+  "digests/aliases-removed.md",
+  "digests/documenti-condensati.md",
+  "digests/overflow-history.md",
+  "digests/stories-log.md",
+  "ecc/00-index.md",
+  "ecc/tenant-ecc-audit.md",
+  "html2pdf/index.md",
+  "license.md",
+  "llm-wiki/index.md",
+  "manuals/manuale-utente.md",
+  "manuals/user-manual.md",
+  "outputs/README.md",
+  "resolve-tenant-config-console-debate.md",
+  "roadmap/README.md",
+  "roadmap/index.md",
+  "stories/0000-template.story.md",
+  "stories/0001-phpstan-l10-tenant-sushi-fixes.story.md",
+  "stories/0005-module-bmad-audit.story.md",
+  "stories/0007-phpstan-sushi-boundaries.story.md",
+  "stories/0008-phpstan-test-harness-contracts.story.md",
+  "stories/0009-sushi-connection-by-name.story.md",
+  "stories/0010-create-json-max-oneliner.story.md",
+  "stories/0011-audit-qualita.story.md",
+  "stories/0018-symlinked-tenant-config-ignored-on-web.story.md",
+  "stories/0019-tenant-mixed-type-reduction.story.md",
+  "stories/0020-tenant-services-to-actions.story.md",
+  "stories/0021-testing-content-isolation.story.md",
+  "stories/0022-xotbaseresourcetable-model-audit-batch-tenant-limesurvey-lang-ai.story.md",
+  "stories/0024-audit-qualita.story.md",
+  "stories/0025-tenant-config-untracked-by-gitignore.story.md",
+  "stories/0026-module-bmad-audit.story.md",
+  "stories/0027-module-bmad-audit.story.md",
+  "stories/0028-module-bmad-audit.story.md",
+  "stories/0029-tenant-config-untracked-by-gitignore.story.md",
+  "stories/0030-alias-resolve-tenant-config.story.md",
+  "stories/0061-remove-unused-belongs-to-tenant-trait.story.md",
+  "stories/0062-trait-condivisi-un-consumatore-nei-test.story.md",
+  "traits/README.md",
+  "wiki/README.md",
+  "wiki/_templates/concept.md",
+  "wiki/_templates/entity.md",
+  "wiki/_templates/source.md",
+  "wiki/agents.md",
+  "wiki/architecture/structure.md",
+  "wiki/bmad-method.md",
+  "wiki/bugfix/inadmin-helper-autoload.md",
+  "wiki/bugfix/testsushiseeder-phpstan-mixed-type.md",
+  "wiki/commands/index.md",
+  "wiki/concepts/context-overflow-prevention.md",
+  "wiki/concepts/duplicate-method-bodies.md",
+  "wiki/concepts/index.md",
+  "wiki/concepts/lowercase-database-factories-directory.md",
+  "wiki/concepts/lowercase-tests-directory.md",
+  "wiki/concepts/method-name-homonyms.md",
+  "wiki/concepts/no-app-support-queueable-actions.md",
+  "wiki/concepts/organizzativa-money.md",
+  "wiki/concepts/ponytail-audit.md",
+  "wiki/concepts/testing.md",
+  "wiki/concepts/visual-testing-playwright-puppeteer.md",
+  "wiki/configurationdistribution.md",
+  "wiki/how-to/gitmodules-sync-session.md",
+  "wiki/index.md",
+  "wiki/iter7-migration-tenant.md",
+  "wiki/log.md",
+  "wiki/memories/github-remote-collision-wrong-base.md",
+  "wiki/memories/gitignore-tests-claude-audit.md",
+  "wiki/memories/index.md",
+  "wiki/overview.md",
+  "wiki/overviews/tenant-module.md",
+  "wiki/reference/raccolta-conoscenza.md",
+  "wiki/resource-table-columns.md",
+  "wiki/rules/index.md",
+  "wiki/schema.md",
+  "wiki/tenantidentification.md",
+  "wiki/topics/00-index.md",
+  "wiki/topics/about.md",
+  "wiki/topics/activitylog.md",
+  "wiki/topics/architecture.md",
+  "wiki/topics/auth.md",
+  "wiki/topics/duplicate-methods.md",
+  "wiki/topics/get-tenant.md",
+  "wiki/topics/legacy-roadmap.md",
+  "wiki/topics/links.md",
+  "wiki/topics/livewire-widget.md",
+  "wiki/topics/modular-monolith.md",
+  "wiki/topics/resolve-tenant.md",
+  "wiki/topics/roadmap.md",
+  "wiki/topics/runninginconsole-check.md",
+  "wiki/topics/sushi-to.md",
+  "wiki/topics/tenant-config.md",
+  "wiki/topics/xra.md",
+  "wiki/troubleshooting/phpstan-fixes.md"
+ ],
+ "asset_moves": [
+  {
+   "from": ".gitignore",
+   "to": "wiki/assets/.gitignore"
+  },
+  {
+   "from": "bmad/sprint-status.yaml",
+   "to": "wiki/assets/bmad__sprint-status.yaml"
+  },
+  {
+   "from": "gitkeep",
+   "to": "wiki/assets/gitkeep"
+  },
+  {
+   "from": "logs/.gitkeep",
+   "to": "wiki/assets/logs__.gitkeep"
+  },
+  {
+   "from": "prd.json",
+   "to": "wiki/assets/prd.json"
+  },
+  {
+   "from": "schema/.gitkeep",
+   "to": "wiki/assets/schema__.gitkeep"
+  },
+  {
+   "from": "wiki/comparisons/.gitkeep",
+   "to": "wiki/assets/wiki__comparisons__.gitkeep"
+  },
+  {
+   "from": "wiki/decisions/.gitkeep",
+   "to": "wiki/assets/wiki__decisions__.gitkeep"
+  },
+  {
+   "from": "wiki/entities/.gitkeep",
+   "to": "wiki/assets/wiki__entities__.gitkeep"
+  },
+  {
+   "from": "wiki/gitkeep",
+   "to": "wiki/assets/wiki__gitkeep"
+  },
+  {
+   "from": "wiki/glossary/.gitkeep",
+   "to": "wiki/assets/wiki__glossary__.gitkeep"
+  },
+  {
+   "from": "wiki/index/.gitkeep",
+   "to": "wiki/assets/wiki__index__.gitkeep"
+  },
+  {
+   "from": "wiki/lint/.gitkeep",
+   "to": "wiki/assets/wiki__lint__.gitkeep"
+  },
+  {
+   "from": "wiki/logs/.gitkeep",
+   "to": "wiki/assets/wiki__logs__.gitkeep"
+  },
+  {
+   "from": "wiki/prd.json",
+   "to": "wiki/assets/wiki__prd.json"
+  },
+  {
+   "from": "wiki/queries/.gitkeep",
+   "to": "wiki/assets/wiki__queries__.gitkeep"
+  },
+  {
+   "from": "wiki/raw/articles/.gitkeep",
+   "to": "wiki/assets/wiki__raw__articles__.gitkeep"
+  },
+  {
+   "from": "wiki/raw/comparisons/.gitkeep",
+   "to": "wiki/assets/wiki__raw__comparisons__.gitkeep"
+  },
+  {
+   "from": "wiki/raw/concepts/.gitkeep",
+   "to": "wiki/assets/wiki__raw__concepts__.gitkeep"
+  },
+  {
+   "from": "wiki/raw/entities/.gitkeep",
+   "to": "wiki/assets/wiki__raw__entities__.gitkeep"
+  },
+  {
+   "from": "wiki/raw/overviews/.gitkeep",
+   "to": "wiki/assets/wiki__raw__overviews__.gitkeep"
+  },
+  {
+   "from": "wiki/raw/papers/.gitkeep",
+   "to": "wiki/assets/wiki__raw__papers__.gitkeep"
+  },
+  {
+   "from": "wiki/raw/summaries/.gitkeep",
+   "to": "wiki/assets/wiki__raw__summaries__.gitkeep"
+  },
+  {
+   "from": "wiki/reference/.gitkeep",
+   "to": "wiki/assets/wiki__reference__.gitkeep"
+  },
+  {
+   "from": "wiki/schema/.gitkeep",
+   "to": "wiki/assets/wiki__schema__.gitkeep"
+  },
+  {
+   "from": "wiki/screenshots/event-detail-page.png",
+   "to": "wiki/assets/wiki__screenshots__event-detail-page.png"
+  },
+  {
+   "from": "wiki/summaries/.gitkeep",
+   "to": "wiki/assets/wiki__summaries__.gitkeep"
+  }
+ ],
+ "symlinks_seen": [],
+ "result_md": 13,
+ "chunk_bytes": 180000,
+ "note": "contenuto sorgente accodato verbatim nelle pagine wiki; sintesi editoriale successiva bucket per bucket senza perdere fonti"
+}

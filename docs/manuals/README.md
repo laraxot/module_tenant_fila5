@@ -78,3 +78,9 @@ prima del push):
    gestibili da pannello, vanno create `TenantResource` e
    `TenantSubscriptionResource` con policy e test; finché mancano,
    non documentarle come funzioni.
+
+## Ospite non loggato e cap docs
+
+- [Ospite non loggato (guest)](guest.md)
+
+Regola: `docs/` max 100 file `.md` ricorsivi e 10 sottocartelle ricorsive; guard `scripts/check-docs-cap.py` da eseguire prima di ogni push che tocca `docs/`.
