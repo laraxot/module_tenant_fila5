@@ -109,6 +109,8 @@ class Tenant extends BaseModel
      * inversa `HasTenants::tenants()` del modulo User. Era un HasMany su `users.tenant_id`, colonna che non
      * esiste: ogni associazione falliva con "no such column: tenant_id".
      *
+     * @see Modules/Tenant/docs/tenant-users-relation.md
+     *
      * @return BelongsToMany<Model, $this, Pivot, 'pivot'>
      */
     public function users(): BelongsToMany

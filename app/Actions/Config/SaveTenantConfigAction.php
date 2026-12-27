@@ -11,6 +11,9 @@ use Spatie\QueueableAction\QueueableAction;
 
 /**
  * Persiste un file di configurazione del tenant corrente fondendo i dati nuovi con quelli esistenti.
+ * Nei test scrive sulla copia isolata di GetTenantFilePathAction::executeForWrite().
+ *
+ * @see Modules/Tenant/docs/tenant-files-isolated-in-tests.md
  */
 class SaveTenantConfigAction
 {
@@ -18,10 +21,12 @@ class SaveTenantConfigAction
 
     /**
      * @param  array<string, mixed>  $data
+     *
+     * @see Modules/Tenant/docs/tenant-files-isolated-in-tests.md
      */
     public function execute(string $name, array $data): void
     {
-        $path = app(GetTenantFilePathAction::class)->execute($name.'.php');
+        $path = app(GetTenantFilePathAction::class)->executeForWrite($name.'.php');
 
         $configData = [];
         if (File::exists($path)) {
