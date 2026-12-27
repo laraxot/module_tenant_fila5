@@ -191,7 +191,11 @@ class TenantServiceProvider extends XotBaseServiceProvider
         $default = is_string($defaultRaw) ? $defaultRaw : 'mysql';
         $data = Arr::set($data, 'default', $default);
 
-        if (Arr::get($data, 'connections.user', null) === null) {
+        // Solo se il tenant definisce user_<default>: altrimenti
+        // resta la connessione user di base, non un null che la
+        // cancella (host senza cartella tenant, es. Render).
+        if (Arr::get($data, 'connections.user', null) === null
+            && Arr::get($data, 'connections.user_'.$default, null) !== null) {
             Arr::set($data, 'connections.user', Arr::get($data, 'connections.user_'.$default));
         }
 

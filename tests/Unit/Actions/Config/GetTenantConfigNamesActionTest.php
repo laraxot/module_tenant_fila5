@@ -30,6 +30,7 @@ it('gets tenant config names', function (): void {
         'getExtension' => 'txt',
     ]);
 
+    File::shouldReceive('isDirectory')->andReturnTrue();
     File::shouldReceive('files')->andReturn([$file1, $file2, $file3]);
 
     $result = app(GetTenantConfigNamesAction::class)->execute();
@@ -38,3 +39,10 @@ it('gets tenant config names', function (): void {
     Assert::assertSame(['id' => 1, 'name' => 'database'], $result[0]);
     Assert::assertSame(['id' => 2, 'name' => 'app'], $result[1]);
 })->group('TENANT-CFG-NAMES-INV-1', 'TENANT-CFG-NAMES-INV-2');
+
+it('returns no config names when the tenant directory is missing', function (): void {
+    File::shouldReceive('isDirectory')->andReturnFalse();
+    File::shouldNotReceive('files');
+
+    Assert::assertSame([], app(GetTenantConfigNamesAction::class)->execute());
+});

@@ -27,6 +27,12 @@ class GetTenantConfigNamesAction
         $dir = config_path($name);
         $dir = app(FixPathAction::class)->execute($dir);
 
+        // Host senza cartella tenant (es. primo boot locale o dominio
+        // nuovo): nessuna config tenant da fondere, non un fatal.
+        if (! File::isDirectory($dir)) {
+            return [];
+        }
+
         $files = File::files($dir);
 
         return collect($files)

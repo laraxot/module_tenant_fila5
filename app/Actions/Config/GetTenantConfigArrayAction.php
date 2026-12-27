@@ -22,6 +22,12 @@ class GetTenantConfigArrayAction
     {
         $path = app(GetTenantFilePathAction::class)->execute($name.'.php');
 
+        // Host senza cartella tenant: vale la config di base
+        // (config/<name>.php), non un array vuoto che rompe XotData.
+        if (! File::exists($path)) {
+            $path = config_path($name.'.php');
+        }
+
         try {
             $data = File::getRequire($path);
         } catch (Throwable $e) {
