@@ -42,7 +42,7 @@ it('gets tenant config names', function (): void {
 
 it('returns no config names when the tenant directory is missing', function (): void {
     File::shouldReceive('isDirectory')->andReturnFalse();
-    File::shouldNotReceive('files');
+    File::shouldReceive('files')->never();
 
     Assert::assertSame([], app(GetTenantConfigNamesAction::class)->execute());
 });
