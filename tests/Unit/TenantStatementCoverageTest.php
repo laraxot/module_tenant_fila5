@@ -55,7 +55,7 @@ describe('Tenant statement coverage — actions', function (): void {
         File::put($path, "<?php\nreturn ['driver' => 'smtp', 'from' => ['address' => 'a@b.c']];\n");
 
         $this->mockAppService(GetTenantFilePathAction::class, static function (MockInterface $mock) use ($path): void {
-            $mock->allows(['execute' => $path]);
+            $mock->allows(['executeForWrite' => $path]);
         });
 
         app(SaveTenantConfigAction::class)->execute('mail', [
@@ -202,6 +202,7 @@ describe('Tenant statement coverage — models and policies', function (): void 
     });
 
     test('DomainPolicy covers all abilities and TenantBasePolicy null branch', function (): void {
+        // Nessun ruolo: ne' super-admin ne' tenant::admin (bypass del modulo), quindi before() restituisce null.
         /** @var MockInterface&UserContract $user */
         $user = Mockery::mock(UserContract::class);
         $user->shouldReceive('hasRole')->with('super-admin')->andReturn(false);

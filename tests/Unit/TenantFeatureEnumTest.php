@@ -11,6 +11,8 @@ use Modules\Tenant\Enums\TenantFeatureEnum;
 use Modules\Tenant\Support\TenantContext;
 use PHPUnit\Framework\TestCase;
 
+use function Safe\class_implements;
+
 /** Migrato da dade1987/gestionale_commesse (iTER7) con permesso dell'autore, adattato ai confini Laraxot. */
 final class TenantFeatureEnumTest extends TestCase
 {
@@ -38,11 +40,11 @@ final class TenantFeatureEnumTest extends TestCase
 
     public function test_enum_contract_and_translations(): void
     {
-        foreach (TenantFeatureEnum::cases() as $case) {
-            self::assertInstanceOf(HasLabel::class, $case);
-            self::assertInstanceOf(HasColor::class, $case);
-            self::assertInstanceOf(HasIcon::class, $case);
-        }
+        // Contratti Filament dichiarati dall'enum: senza, select e badge non mostrano etichetta, colore e icona.
+        $interfaces = class_implements(TenantFeatureEnum::class);
+        self::assertArrayHasKey(HasLabel::class, $interfaces);
+        self::assertArrayHasKey(HasColor::class, $interfaces);
+        self::assertArrayHasKey(HasIcon::class, $interfaces);
         foreach (['it', 'en', 'de'] as $locale) {
             $translations = require __DIR__.'/../../lang/'.$locale.'/tenant_feature_enum.php';
             foreach (TenantFeatureEnum::cases() as $case) {

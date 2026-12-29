@@ -8,10 +8,10 @@ use Closure;
 use Illuminate\Auth\GenericUser;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\ServiceProvider;
 use Mockery;
 use Mockery\ExpectationInterface;
 use Mockery\MockInterface;
@@ -20,8 +20,8 @@ use Modules\Tenant\Models\Tenant;
 use Modules\Tenant\Models\TestSushiModel;
 use Modules\Tenant\Providers\TenantServiceProvider;
 use Modules\User\Providers\UserServiceProvider;
-use Modules\Xot\Providers\XotServiceProvider;
-use Modules\Xot\Tests\CreatesApplication;
+use Modules\Xot\Tests\XotBaseTestCase;
+use Modules\Xot\Tests\XotModuleSchema;
 use PHPUnit\Framework\Assert;
 use Throwable;
 
@@ -29,16 +29,15 @@ use function Safe\json_decode;
 use function Safe\putenv;
 
 /**
- * Base test case for Tenant module.
+ * Base dei test Tenant, come gli altri moduli: sqlite condiviso (tutte le connessioni sullo stesso PDO),
+ * nessun migrate:fresh, transazione per test.
  *
- * Uses MySQL from .env.testing.
- * All module connections are mapped by TenantServiceProvider.
- * Migrations must be run ONCE externally: php artisan migrate --env=testing
- * DatabaseTransactions handles rollback between tests.
+ * La tabella `tenants` e' del modulo User e arriva dal database di test migrato (in CI
+ * `php artisan migrate` su `database/test_data.sqlite`); le tabelle proprie di Tenant si creano, solo se
+ * mancano, con XotModuleSchema prima che parta la transazione.
  */
-abstract class TestCase extends BaseTestCase
+abstract class TestCase extends XotBaseTestCase
 {
-    use CreatesApplication;
     use DatabaseTransactions;
 
     /**
@@ -57,14 +56,9 @@ abstract class TestCase extends BaseTestCase
     public ?TestSushiModel $sushiModel = null;
 
     /**
-     * Modello Sushi istanziato nel beforeEach del file di test.
+     * Istanza anonima di BaseModel usata dai test unitari del modello base.
      */
-    public TestSushiModel $model;
-
-    /**
-     * Istanza anonima di BaseModel usata dai test unitari dei modelli base.
-     */
-    public BaseModel $baseModel;
+    public BaseModel $tenantBaseModel;
 
     /**
      * Directory di test per i file JSON Sushi.
@@ -83,13 +77,21 @@ abstract class TestCase extends BaseTestCase
      */
     public Closure $createTestData;
 
+    protected function setUp(): void
+    {
+        $this->prepareSharedSqliteForTesting();
+        XotModuleSchema::ensure('Tenant');
+
+        parent::setUp();
+    }
+
     /**
-     * @return array<int, class-string>
+     * @return array<int, class-string<ServiceProvider>>
      */
     protected function getPackageProviders(Application $app): array
     {
         return [
-            XotServiceProvider::class,
+            ...parent::getPackageProviders($app),
             UserServiceProvider::class,
             TenantServiceProvider::class,
         ];
@@ -117,13 +119,6 @@ abstract class TestCase extends BaseTestCase
         $this->markTestSkipped($reason);
     }
 
-    /**
-     * Alias di markTestSkipped usato dai test del modulo.
-     */
-    public function skipTest(string $reason): void
-    {
-        $this->markTestSkipped($reason);
-    }
 
     /**
      * Imposta il tenant corrente per il test.
@@ -313,16 +308,6 @@ abstract class TestCase extends BaseTestCase
         return $mock;
     }
 
-    /**
-     * Alias di {@see mockAppService()} usato dai test del modulo.
-     *
-     * @param  class-string  $class
-     * @param  Closure(MockInterface): void  $configure
-     */
-    public function mockService(string $class, Closure $configure): MockInterface
-    {
-        return $this->mockAppService($class, $configure);
-    }
 
     /**
      * Anche `user`: la tabella `tenants` sta li' e senza transazione le righe restavano tra i test. Se e' un alias della

@@ -36,7 +36,7 @@ uses(TestCase::class)->beforeEach(function () {
     // Imposta il tenant corrente
     $this->setCurrentTenant($this->tenant);
 
-    $this->model = new TestSushiModel;
+    $this->sushiModel = new TestSushiModel;
     $this->testJsonPath = storage_path('tests/sushi-json/test_sushi.json');
     $this->testDirectory = dirname($this->testJsonPath);
 
@@ -63,7 +63,7 @@ it('creates json file with tenant isolation', function (): void {
         ],
     ];
 
-    $result = $this->model->saveToJson($testData);
+    $result = $this->sushiModel()->saveToJson($testData);
 
     expect($result)->toBeTrue();
     expect(File::exists($this->testJsonPath))->toBeTrue();
@@ -102,9 +102,9 @@ it('loads data with tenant isolation', function (): void {
     File::makeDirectory($directory, 0o755, true, true);
     File::put($this->testJsonPath, json_encode($testData, JSON_PRETTY_PRINT));
 
-    $rows = $this->model->getSushiRows();
+    $rows = $this->sushiModel()->getSushiRows();
 
-    $defaults = array_fill_keys(array_keys($this->model->getSchema()), null);
+    $defaults = array_fill_keys(array_keys($this->sushiModel()->getSchema()), null);
     foreach (array_values($testData) as $index => $item) {
         $expected = $item + $defaults;
         ksort($expected);
@@ -149,7 +149,7 @@ it('handles complex data structures', function (): void {
     File::makeDirectory($directory, 0o755, true, true);
     File::put($this->testJsonPath, json_encode($testData, JSON_PRETTY_PRINT));
 
-    $rows = $this->model->getSushiRows();
+    $rows = $this->sushiModel()->getSushiRows();
     $row = $this->jsonRecordAt($rows, '1');
 
     Assert::assertSame('Complex Item', $row['name'] ?? null);
@@ -167,7 +167,7 @@ it('handles complex data structures', function (): void {
 it('manages file permissions correctly', function (): void {
     $testData = ['1' => ['id' => 1, 'name' => 'Permission Test']];
 
-    $result = $this->model->saveToJson($testData);
+    $result = $this->sushiModel()->saveToJson($testData);
 
     expect($result)->toBeTrue();
 
@@ -225,7 +225,7 @@ it('handles large datasets efficiently', function (): void {
     }
 
     $startTime = microtime(true);
-    $result = $this->model->saveToJson($largeDataset);
+    $result = $this->sushiModel()->saveToJson($largeDataset);
     $saveTime = microtime(true) - $startTime;
 
     expect($result)->toBeTrue();
@@ -239,7 +239,7 @@ it('handles large datasets efficiently', function (): void {
 
     // Testa il caricamento dei dati
     $startTime = microtime(true);
-    $rows = $this->model->getSushiRows();
+    $rows = $this->sushiModel()->getSushiRows();
     $loadTime = microtime(true) - $startTime;
 
     expect($rows)->toHaveCount(1000);
@@ -265,7 +265,7 @@ it('handles unicode and special characters', function (): void {
         ],
     ];
 
-    $result = $this->model->saveToJson($testData);
+    $result = $this->sushiModel()->saveToJson($testData);
 
     expect($result)->toBeTrue();
 
@@ -273,7 +273,7 @@ it('handles unicode and special characters', function (): void {
     expect(File::exists($this->testJsonPath))->toBeTrue();
 
     // Carica i dati e verifica che i caratteri speciali siano preservati
-    $rows = $this->model->getSushiRows();
+    $rows = $this->sushiModel()->getSushiRows();
     $row = $this->jsonRecordAt($rows, '1');
 
     Assert::assertSame('Item con caratteri speciali: à, è, ì, ò, ù', $row['name'] ?? null);
@@ -307,12 +307,12 @@ it('handles empty and null values', function (): void {
         ],
     ];
 
-    $result = $this->model->saveToJson($testData);
+    $result = $this->sushiModel()->saveToJson($testData);
 
     expect($result)->toBeTrue();
 
     // Carica i dati e verifica che i valori vuoti e null siano gestiti correttamente
-    $rows = $this->model->getSushiRows();
+    $rows = $this->sushiModel()->getSushiRows();
 
     expect($this->jsonIds($rows))->toContain('1');
     expect($this->jsonIds($rows))->toContain('2');

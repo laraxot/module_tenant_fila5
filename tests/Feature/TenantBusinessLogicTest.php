@@ -11,6 +11,12 @@ use PHPUnit\Framework\Assert;
 
 uses(TestCase::class);
 
+/*
+ * I domini dei tenant non sono una tabella: TenantDomain e Domain sono modelli Sushi in sola lettura sulle
+ * cartelle di config/ (festionali/base_restaurant_fila5#114), coperti da TenantDomainRoutingTest e
+ * DomainResourceTest. Qui restano tenant, impostazioni e abbonamenti, che hanno tabelle vere.
+ */
+
 it('can create and manage tenants', function (): void {
     // Arrange
     $user = User::factory()->create();

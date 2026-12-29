@@ -25,6 +25,16 @@ class GetTenantModulesAction
     public function execute(): array
     {
         $filePath = app(GetTenantFilePathAction::class)->execute('modules_statuses.json');
+
+        // Host senza cartella tenant (primo boot, dominio nuovo):
+        // vale la composizione di base, non un fatal.
+        if (! File::exists($filePath)) {
+            $filePath = base_path('modules_statuses.json');
+        }
+        if (! File::exists($filePath)) {
+            return [];
+        }
+
         $contents = File::get($filePath);
 
         try {
