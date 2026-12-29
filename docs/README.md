@@ -94,13 +94,11 @@ Le applicazioni SaaS moderne hanno bisogno di multi-tenancy per servire più cli
 Questo README e' l'**unico indice** della cartella `docs/` (rimossi `index.md`, `INDEX.md`, `00-index.md`,
 `index-generated.md`: duplicati o generati).
 
-- [Scopo del modulo](./purpose.md)
-- [BMAD](bmad/index.md#00-index) · [Audit](./bmad/audit.md) · [Piano di miglioramento](./bmad/piano-miglioramento.md)
+- [Scopo del modulo](wiki/reference/raccolta-conoscenza.md#module-purpose-b541e8f6f9)
+- [BMAD](bmad/index.md#00-index) · [Audit](stories/0028-module-bmad-audit.story.md)
 - [ECC](bmad/ecc/00-index.md)
-- [Regole](./rules-index.md)
 - [Story](stories/) · [Audit qualita' corrente](stories/0011-audit-qualita.story.md)
 - [Wiki](./wiki/)
-- [Standard config database](./database-config-standard.md) · [Dati dell'ente](./ente-data.md) · [Test del modulo](./testing.md)
 - [BMAD](./bmad/README.md) · BMAD index
 - [ADR](./adr/README.md) · [Contratti](contracts/README.md) · [ECC](bmad/ecc/00-index.md)
 - [Story](stories/) · [Audit qualita' corrente](stories/0011-audit-qualita.story.md)
@@ -111,3 +109,17 @@ Regole sui nomi: kebab-case, **nessuna data nel nome** di file o cartelle (la da
 ## Raccolte tematiche
 
 - [Conoscenza](wiki/reference/raccolta-conoscenza.md) · 8 fonti
+
+<a id="tenant-users-relation-7745dd4bf9"></a>
+
+## `Tenant::users()`: molti-a-molti su `tenant_user`
+
+Gli utenti di un tenant stanno nella pivot `tenant_user` (`tenant_id`, `user_id`), creata dal modulo User; la relazione
+inversa e' `HasTenants::tenants()` (User), un `belongsToManyX` sulla classe tenant di `XotData`.
+
+`Tenant::users()` era un `hasMany(Modules\User\Models\User::class)` su `users.tenant_id`, colonna che non esiste: ogni
+lettura falliva. In piu' l'import di `Modules\User\Models\User` creava il ciclo di dipendenze Tenant<->User segnalato da
+`Modules/Xot/tests/Architecture/ModulesArchitectureTest.php`.
+
+Ora (#621): `belongsToManyX(XotData::make()->getUserClass())`. Tenant non conosce il
+modulo User, usa la classe utente configurata dal progetto; la pivot la indovina RelationX (`tenant_user`).
