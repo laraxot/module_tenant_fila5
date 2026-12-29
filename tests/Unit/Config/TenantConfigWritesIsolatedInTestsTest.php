@@ -26,7 +26,7 @@ it('saves tenant config into an isolated copy and reads it back from there', fun
 
     $written = app(GetTenantFilePathAction::class)->execute('metatag.php');
 
-    expect($written)->toStartWith(storage_path('framework/testing/tenant-config/'))
+    expect(str_starts_with($written, storage_path('framework/testing/tenant-config/')))->toBeTrue($written)
         ->and(require $written)->toHaveKey('isolation_probe', 'from-test')
         ->and(is_file($tracked) ? file_get_contents($tracked) : null)->toBe($before);
 
@@ -34,12 +34,16 @@ it('saves tenant config into an isolated copy and reads it back from there', fun
         // il merge parte dal file reale: le chiavi versionate restano nella copia
         /** @var array<string, mixed> $real */
         $real = require $tracked;
-        expect(array_keys(require $written))->toContain(...array_keys($real));
+        $copy = require $written;
+        assert(is_array($copy));
+        expect(array_keys($copy))->toContain(...array_keys($real));
     }
 });
 
 it('returns the tracked file for writes outside tests', function (): void {
-    $tenant = app(GetTenantNameAction::class)->execute();
+    // Fuori dallo sviluppo `localhost` non e' un tenant valido: serve un dominio che abbia la sua cartella.
+    config(['app.url' => 'https://3viso.net']);
+    $tenant = 'net/3viso';
     app()->detectEnvironment(static fn (): string => 'production');
 
     try {

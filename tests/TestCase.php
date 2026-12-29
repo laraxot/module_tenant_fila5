@@ -6,7 +6,7 @@ namespace Modules\Tenant\Tests;
 
 use Closure;
 use Illuminate\Auth\GenericUser;
-use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -77,12 +77,24 @@ abstract class TestCase extends XotBaseTestCase
      */
     public Closure $createTestData;
 
+    private ?string $initialServerName = null;
+
     protected function setUp(): void
     {
+        $serverName = $_SERVER['SERVER_NAME'] ?? null;
+        $this->initialServerName = is_string($serverName) ? $serverName : null;
         $this->prepareSharedSqliteForTesting();
         XotModuleSchema::ensure('Tenant');
 
         parent::setUp();
+    }
+
+    protected function tearDown(): void
+    {
+        // Il dominio finto di un test non deve decidere il tenant di quello dopo.
+        $this->setServerNameForTenantTest($this->initialServerName);
+
+        parent::tearDown();
     }
 
     /**
@@ -118,7 +130,6 @@ abstract class TestCase extends XotBaseTestCase
     {
         $this->markTestSkipped($reason);
     }
-
 
     /**
      * Imposta il tenant corrente per il test.
@@ -307,7 +318,6 @@ abstract class TestCase extends XotBaseTestCase
 
         return $mock;
     }
-
 
     /**
      * Anche `user`: la tabella `tenants` sta li' e senza transazione le righe restavano tra i test. Se e' un alias della

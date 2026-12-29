@@ -20,7 +20,7 @@ uses(TestCase::class);
  */
 beforeEach(function () {
     // Configura il modello di test
-    $this->model = new TestSushiModel;
+    $this->sushiModel = new TestSushiModel;
 
     // Configura percorsi di test
     $this->testDirectory = storage_path('tests/sushi-json');
@@ -48,7 +48,7 @@ afterEach(function () {
 
 describe('SushiToJson Trait', function () {
     it('returns correct json file path', function () {
-        $path = $this->model->getJsonFile();
+        $path = $this->sushiModel()->getJsonFile();
 
         expect($path)->toBe($this->testJsonPath);
         expect($path)->toEndWith('test_sushi.json');
@@ -78,7 +78,7 @@ describe('SushiToJson Trait', function () {
 
         File::put($this->testJsonPath, json_encode($testData, JSON_PRETTY_PRINT));
 
-        $rows = $this->model->loadExistingData();
+        $rows = $this->sushiModel()->loadExistingData();
 
         expect($rows)->toHaveCount(2);
         expect($rows[0]['name'])->toBe('Test Item 1');
@@ -86,7 +86,7 @@ describe('SushiToJson Trait', function () {
     })->group('getSushiRows', 'traits', 'sushi-json');
 
     it('returns empty array when file not exists', function () {
-        $rows = $this->model->getSushiRows();
+        $rows = $this->sushiModel()->getSushiRows();
 
         expect($rows)->toBeEmpty();
     })->group('getSushiRows', 'traits', 'sushi-json');
@@ -94,7 +94,7 @@ describe('SushiToJson Trait', function () {
     it('throws exception with malformed json', function () {
         File::put($this->testJsonPath, 'invalid json content');
 
-        $this->model->getSushiRows();
+        $this->sushiModel()->getSushiRows();
     })
         ->throws(Exception::class, 'Syntax error')
         ->group('getSushiRows', 'traits', 'sushi-json');
@@ -102,7 +102,7 @@ describe('SushiToJson Trait', function () {
     it('throws exception with non array data', function () {
         File::put($this->testJsonPath, json_encode('not an array'));
 
-        expect($this->model->getSushiRows(...))->toThrow(Exception::class, 'Data is not array');
+        expect($this->sushiModel()->getSushiRows(...))->toThrow(Exception::class, 'Data is not array');
     })->group('getSushiRows', 'traits', 'sushi-json');
 
     it('validates json file structure', function () {
@@ -116,7 +116,7 @@ describe('SushiToJson Trait', function () {
 
         File::put($this->testJsonPath, json_encode($validData));
 
-        $rows = $this->model->getSushiRows();
+        $rows = $this->sushiModel()->getSushiRows();
 
         expect($rows)->toHaveCount(1);
         expect($rows[0])->toHaveKeys(['id', 'name', 'status']);
@@ -137,7 +137,7 @@ describe('Business Logic Tests', function () {
 
         File::put($this->testJsonPath, json_encode($largeData));
 
-        $rows = $this->model->getSushiRows();
+        $rows = $this->sushiModel()->getSushiRows();
 
         expect($rows)->toHaveCount(1000);
         expect($rows[0]['name'])->toBe('Item 1');
@@ -158,7 +158,7 @@ describe('Business Logic Tests', function () {
 
         File::put($this->testJsonPath, json_encode($testData));
 
-        $rows = $this->model->getSushiRows();
+        $rows = $this->sushiModel()->getSushiRows();
 
         expect($rows[0]['id'])->toBeInt();
         expect($rows[0]['name'])->toBeString();

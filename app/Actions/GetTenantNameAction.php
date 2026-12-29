@@ -24,6 +24,8 @@ class GetTenantNameAction
 {
     use QueueableAction;
 
+    private const string DEVELOPMENT_TENANT = 'localhost';
+
     public function execute(): string
     {
         $default = config('app.url');
@@ -42,9 +44,30 @@ class GetTenantNameAction
             ->reverse()
             ->values();
 
-        return $this->resolveFromParts($parts)
-            ?? $this->resolveFromDefaultHost($default)
+        return $this->withoutDevelopmentTenant($this->resolveFromParts($parts))
+            ?? $this->withoutDevelopmentTenant($this->resolveFromDefaultHost($default))
             ?? $this->fallbackTenant($server_name);
+    }
+
+    /**
+     * `config/localhost` e' la configurazione di sviluppo (MFA disabled). Fuori local/testing non vale per nessun host:
+     * ne' perche' `app.url` e' rimasto `http://localhost`, ne' perche' la richiesta porta `Host: localhost`.
+     * Fa eccezione la console senza host: `composer install` e il build girano prima che esista un `.env`.
+     */
+    private function withoutDevelopmentTenant(?string $tenant): ?string
+    {
+        if ($tenant !== self::DEVELOPMENT_TENANT || app()->environment(['local', 'testing'])) {
+            return $tenant;
+        }
+
+        return app()->runningInConsole() && ! $this->hasServerName() ? $tenant : null;
+    }
+
+    private function hasServerName(): bool
+    {
+        $serverName = $_SERVER['SERVER_NAME'] ?? null;
+
+        return \is_string($serverName) && $serverName !== '';
     }
 
     /**
@@ -58,7 +81,7 @@ class GetTenantNameAction
     private function fallbackTenant(string $serverName): string
     {
         if (app()->environment(['local', 'testing'])) {
-            return 'localhost';
+            return self::DEVELOPMENT_TENANT;
         }
 
         throw new RuntimeException(
