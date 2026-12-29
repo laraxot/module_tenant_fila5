@@ -16,11 +16,11 @@ related:
 Questa sezione fornisce una panoramica generale della libreria Html2Pdf, le novità dell'ultima versione, le istruzioni per l'installazione e l'architettura di integrazione nel progetto.
 
 **Menu di Navigazione:**
-*   [Utilizzo Base e Layout](./usage.md)
-*   [Guida agli Stili](./styling.md)
-*   [Funzionalità Avanzate](./advanced.md)
-*   [Integrazione con Laravel e Best Practices](./laravel.md)
-*   [Configurazione della Sicurezza](./security.md)
+*   [Utilizzo Base e Layout](usage.md)
+*   [Guida agli Stili](styling.md)
+*   [Funzionalità Avanzate](advanced.md)
+*   [Integrazione con Laravel e Best Practices](laravel.md)
+*   [Configurazione della Sicurezza](security.md)
 
 ---
 
@@ -36,7 +36,7 @@ Questa sezione fornisce una panoramica generale della libreria Html2Pdf, le novi
 ## 🆕 **Novità Versione 5.3.x (2025)**
 
 ### 🔒 **Security Service Avanzato**
-Html2Pdf 5.3+ include un [servizio di sicurezza](./security.md) configurabile per proteggere da accessi non autorizzati.
+Html2Pdf 5.3+ include un [servizio di sicurezza](security.md) configurabile per proteggere da accessi non autorizzati.
 
 ### 📝 **Supporto Readonly Attributes**
 Nuovo supporto per attributi `readonly` negli elementi input e textarea.

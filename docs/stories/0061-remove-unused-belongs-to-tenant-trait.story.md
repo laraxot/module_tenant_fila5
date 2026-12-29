@@ -1,4 +1,6 @@
 ---
+created: 2026-12-24
+updated: 2026-12-28
 title: "Rimuovere il trait BelongsToTenant non utilizzato"
 type: story
 status: in-progress

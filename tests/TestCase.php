@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Tenant\Tests;
 
 use Closure;
+use Illuminate\Auth\GenericUser;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
@@ -321,6 +322,25 @@ abstract class TestCase extends BaseTestCase
     public function mockService(string $class, Closure $configure): MockInterface
     {
         return $this->mockAppService($class, $configure);
+    }
+
+    /**
+     * Anche `user`: la tabella `tenants` sta li' e senza transazione le righe restavano tra i test. Se e' un alias della
+     * default la transazione resta una sola: due livelli aperti impediscono i callback "dopo il commit".
+     *
+     * @return list<string|null>
+     */
+    protected function connectionsToTransact(): array
+    {
+        return DB::connection() === DB::connection('user') ? [null] : [null, 'user'];
+    }
+
+    /**
+     * Autentica un utente con l'id dato, senza scriverlo: `authId()` guarda le guardie, non la facade `Auth`.
+     */
+    public function actingAsId(string $id): void
+    {
+        $this->actingAs(new GenericUser(['id' => $id]));
     }
 
     /**

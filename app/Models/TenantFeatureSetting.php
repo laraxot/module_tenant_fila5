@@ -13,7 +13,7 @@ use Modules\Tenant\Enums\TenantFeatureEnum;
  * PlatformSetting/AccountFeatures). Migrato da dade1987/gestionale_commesse (iTER7) con permesso dell'autore, adattato ai confini Laraxot.
  *
  * @property int $id
- * @property int $tenant_id
+ * @property string $tenant_id
  * @property TenantFeatureEnum $feature
  * @property bool $is_enabled
  * @property array<string, mixed>|null $config

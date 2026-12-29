@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Tenant\Database\Factories;
 
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Modules\Tenant\Models\TenantDomain;
 
@@ -23,13 +22,11 @@ class TenantDomainFactory extends Factory
      */
     public function definition(): array
     {
+        $name = $this->faker->unique()->slug().'.example.test'; // #172: dominio riservato, mai plausibile
+
         return [
-            'name' => ['example.com', 'test.com', 'demo.org', 'sample.net', 'example.it'][array_rand(['example.com', 'test.com', 'demo.org', 'sample.net', 'example.it'])],
-            'domain' => ['example.com', 'test.com', 'demo.org', 'sample.net', 'example.it'][array_rand(['example.com', 'test.com', 'demo.org', 'sample.net', 'example.it'])],
-            'is_primary' => (bool) random_int(0, 1),
-            'status' => ['active', 'pending', 'inactive', 'verified', 'unverified'][array_rand(['active', 'pending', 'inactive', 'verified', 'unverified'])],
-            'verification_token' => (string) random_int(1000000000000000, 9999999999999999),
-            'verified_at' => Carbon::now()->subDays(random_int(0, 30)),
+            'id' => $name, // come GetDomainsArrayAction: senza id la riga non si ritrova
+            'name' => $name,
         ];
     }
 }

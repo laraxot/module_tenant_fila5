@@ -52,23 +52,6 @@ class TestSushiModel extends BaseModel implements HasSushiToJson
     use SushiToJson;
 
     /**
-     * Schema esplicito per Sushi quando non ci sono righe.
-     *
-     * @var array<string, string>
-     */
-    protected array $form = [
-        'id' => 'integer',
-        'name' => 'string',
-        'description' => 'string',
-        'status' => 'string',
-        'metadata' => 'string',
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime',
-        'created_by' => 'integer',
-        'updated_by' => 'integer',
-    ];
-
-    /**
      * La tabella associata al modello.
      */
     protected $table = 'test_sushi';
@@ -91,6 +74,26 @@ class TestSushiModel extends BaseModel implements HasSushiToJson
         'created_by',
         'updated_by',
     ];
+
+    /**
+     * Schema esplicito per Sushi quando non ci sono righe.
+     *
+     * @return array<string, string>
+     */
+    public function getSchema(): array
+    {
+        return [
+            'id' => 'integer',
+            'name' => 'string',
+            'description' => 'string',
+            'status' => 'string',
+            'metadata' => 'string',
+            'created_at' => 'datetime',
+            'updated_at' => 'datetime',
+            'created_by' => 'string',
+            'updated_by' => 'string',
+        ];
+    }
 
     /**
      * Override del path JSON in ambiente di test per NON toccare config/local/<nome progetto>/.
@@ -137,8 +140,8 @@ class TestSushiModel extends BaseModel implements HasSushiToJson
             'metadata' => 'array',
             'created_at' => 'datetime',
             'updated_at' => 'datetime',
-            'created_by' => 'integer',
-            'updated_by' => 'integer',
+            'created_by' => 'string',
+            'updated_by' => 'string',
         ];
     }
 }

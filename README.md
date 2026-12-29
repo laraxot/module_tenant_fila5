@@ -1,3 +1,10 @@
+---
+title: "Tenant — multi-tenancy Laraxot"
+type: note
+created: 2026-01-20
+updated: 2026-12-28
+---
+
 # Tenant — multi-tenancy Laraxot
 
 ## Scopo: perché esiste

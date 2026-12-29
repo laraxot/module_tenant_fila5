@@ -11,7 +11,7 @@ use Modules\Tenant\Models\TenantFeatureSetting;
 final class SetTenantFeatureAction
 {
     /** @param array<string, mixed>|null $config */
-    public function execute(int $tenantId, TenantFeatureEnum $feature, bool $isEnabled, ?array $config = null): TenantFeatureSetting
+    public function execute(string $tenantId, TenantFeatureEnum $feature, bool $isEnabled, ?array $config = null): TenantFeatureSetting
     {
         return TenantFeatureSetting::query()->updateOrCreate(
             ['tenant_id' => $tenantId, 'feature' => $feature->value],

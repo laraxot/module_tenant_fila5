@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use InvalidArgumentException;
 use Modules\Tenant\Actions\Config\GetTenantFilePathAction;
+use Modules\Tenant\Actions\Json\WriteJsonFileAction;
 use Sushi\Sushi;
 use Throwable;
 
@@ -227,7 +228,7 @@ trait SushiToJson
             }
 
             $content = json_encode($validatedData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-            File::put($file, $content);
+            app(WriteJsonFileAction::class)->execute($file, $content);
 
             return true;
         } catch (Exception $e) {
@@ -244,20 +245,13 @@ trait SushiToJson
      */
     public function getNextId(): int
     {
-        $existingData = $this->loadExistingData();
+        // Dagli id, non dalla posizione: dopo una cancellazione le righe 1 e 3 davano 2, un id gia' usato in passato.
+        $ids = array_map(
+            static fn (array $row): int => is_numeric($row['id'] ?? null) ? (int) $row['id'] : 0,
+            $this->loadExistingData(),
+        );
 
-        if (empty($existingData)) {
-            return 1;
-        }
-
-        $keys = array_keys($existingData);
-        if (empty($keys)) {
-            return 1;
-        }
-
-        $maxId = max($keys);
-
-        return is_numeric($maxId) ? ((int) $maxId) + 1 : 1;
+        return max([0, ...$ids]) + 1;
     }
 
     /**
@@ -272,16 +266,6 @@ trait SushiToJson
 
             // Load existing data and compute next ID
             $existingData = $model->loadExistingData();
-            $rows = $existingData;
-            $maxIdFromFile = 0;
-            foreach ($rows as $r) {
-                if (! \is_array($r)) {
-                    continue;
-                }
-                $rawId = $r['id'] ?? 0;
-                $id = \is_numeric($rawId) ? ((int) $rawId) : 0;
-                $maxIdFromFile = max($maxIdFromFile, $id);
-            }
             // Safely read current max id from table (Sushi in-memory)
             $maxIdFromDb = 0;
             try {
@@ -294,7 +278,7 @@ trait SushiToJson
                 // ignore if table not initialized yet
             }
 
-            $nextId = max($maxIdFromFile, $maxIdFromDb) + 1;
+            $nextId = max($model->getNextId(), $maxIdFromDb + 1);
             $model->setAttribute('id', $nextId);
             $model->setAttribute('updated_at', now());
             $model->setAttribute('created_at', now());

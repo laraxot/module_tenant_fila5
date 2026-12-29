@@ -12,7 +12,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Modules\Tenant\Database\Factories\TenantFactory;
@@ -29,8 +30,6 @@ use Modules\Xot\Datas\XotData;
  * @property string $slug
  * @property array<string, mixed>|null $settings
  * @property bool $is_active
- * @property string|null $logo
- * @property \Carbon\Carbon|null $last_activity_at
  * @property-read string $url
  * @property-read EloquentCollection<int, UserContract&Model> $users
  * @property-read int|null $users_count
@@ -76,6 +75,9 @@ class Tenant extends BaseModel
      */
     use HasUuids;
 
+    /** La tabella la creano le migrazioni di User, sulla sua connessione: su `tenant` non esiste. */
+    protected $connection = 'user';
+
     public $incrementing = false;
 
     protected $keyType = 'string';
@@ -92,31 +94,21 @@ class Tenant extends BaseModel
         'slug',
         'settings',
         'is_active',
-        'logo',
-        'email',
         'phone',
         'address',
-        'city',
-        'postal_code',
-        'province',
-        'country',
-        'tax_code',
-        'vat_number',
-        'last_activity_at',
     ];
 
     /**
-     * Relazione con gli utenti associati al tenant.
+     * Gli utenti del tenant, dalla tabella pivot del progetto: `users` non ha una colonna `tenant_id`.
      *
-     * @return HasMany<Model, $this>
+     * @return BelongsToMany<Model, $this, Pivot, 'pivot'>
      */
-    public function users(): HasMany
+    public function users(): BelongsToMany
     {
-        // La classe utente del progetto (XotData): Tenant non dipende dal modulo User (niente ciclo)
-        /** @var HasMany<Model, $this> $relation */
-        $relation = $this->hasMany(XotData::make()->getUserClass());
+        // Classi dal progetto (XotData): Tenant non dipende dal modulo User (niente ciclo)
+        $xot = XotData::make();
 
-        return $relation;
+        return $this->belongsToManyX($xot->getUserClass(), pivotClass: $xot->getTenantPivotClass());
     }
 
     // Commented out - Patient and Dental modules not available
@@ -178,7 +170,6 @@ class Tenant extends BaseModel
         return [
             'settings' => 'array',
             'is_active' => 'boolean',
-            'last_activity_at' => 'datetime',
         ];
     }
 }

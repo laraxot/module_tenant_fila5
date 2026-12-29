@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Test',
-    'sitename' => 'localhost',
-    'subtitle' => 'subtitle localhost',
+    'title' => 'Quaeris',
+    'sitename' => 'Quaeris',
+    'subtitle' => 'Piattaforma di rilevazione e monitoraggio della qualità',
     'sottotitolo_comune' => '',
     'generator' => '',
     'charset' => 'UTF-8',

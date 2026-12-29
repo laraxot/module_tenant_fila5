@@ -3,7 +3,7 @@ title: "README"
 type: note
 tags: [documentation]
 created: 2026-09-26
-updated: 2026-09-26
+updated: '2026-12-24'
 qmd: "README"
 issues: []
 discussions: []
@@ -37,8 +37,8 @@ discussions: []
 | Lingua | Link |
 |--------|------|
 | 🇮🇹 Presentazione | Questo file (`README.md`) |
-| 🇬🇧 Business card | [docs/readme-en.md](./docs/readme-en.md) |
-| 📚 Wiki tecnica | [./docs/wiki/](./docs/) |
+| 🇬🇧 Business card | [docs/readme-en.md](../../../../../../docs/readme-en.md) |
+| 📚 Wiki tecnica | [./docs/wiki/](../../../../../../docs/) |
 
 ---
 
@@ -51,3 +51,26 @@ qmd: "README"
 issues: []
 discussions: []
 **Modulo** `Tenant` · **Laraxot** · **FixCity Platform** · PHPStan 10 · Filament 5
+
+<a id="index"></a>
+
+## Roadmap Index - Tenant
+
+Fonte `roadmap/index.md`, tipo concept, creata 2026-07-14, aggiornata 2026-07-14.
+
+### Scope
+
+Questo piano copre il module **Tenant** e le sue integrazioni principali.
+
+### Files
+
+- [Current State](current-state.md)
+- [Goals](goals.md)
+- [Workstreams](workstreams.md)
+- [Milestones](milestones.md)
+- [Risks](05-risks.md)
+
+### Note operative
+
+- Tenere il piano aggiornato con cambiamenti architetturali.
+- Inserire date reali e owner quando disponibili.

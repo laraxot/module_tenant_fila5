@@ -90,7 +90,7 @@ test('GetTenantModulesAction wraps invalid json decode errors', function (): voi
     File::deleteDirectory($dir);
 });
 
-test('SushiToJson private helpers cover early returns and audit nulls', function (): void {
+test('SushiToJson events ignore unknown records and leave the author empty without a user', function (): void {
     $base = sys_get_temp_dir().'/sushi_json_gap_'.uniqid('', true);
     File::ensureDirectoryExists($base.'/database/content');
     $this->mockAppService(GetTenantFilePathAction::class, static function (MockInterface $mock) use ($base): void {
@@ -99,55 +99,22 @@ test('SushiToJson private helpers cover early returns and audit nulls', function
         );
     });
 
-    $maxRows = new ReflectionMethod(SushiToJsonCoverageModel::class, 'maxIdFromRows');
-    $maxRows->setAccessible(true);
-    Assert::assertSame(5, $maxRows->invoke(null, [1, ['id' => 5], 'x']));
-
-    $maxDb = new ReflectionMethod(SushiToJsonCoverageModel::class, 'maxIdFromDatabase');
-    $maxDb->setAccessible(true);
-    Assert::assertIsInt($maxDb->invoke(null));
-
-    $apply = new ReflectionMethod(SushiToJsonCoverageModel::class, 'applyAuditFields');
-    $apply->setAccessible(true);
-    $model = new SushiToJsonCoverageModel;
-    $apply->invoke(null, $model);
+    $fire = new ReflectionMethod(SushiToJsonCoverageModel::class, 'fireModelEvent');
+    $model = new SushiToJsonCoverageModel(['name' => 'Evt']);
+    $fire->invoke($model, 'creating');
     Assert::assertNull($model->getAttribute('created_by'));
 
-    $applyUp = new ReflectionMethod(SushiToJsonCoverageModel::class, 'applyUpdatingAuditField');
-    $applyUp->setAccessible(true);
-    $applyUp->invoke(null, $model);
+    $before = $model->loadExistingData();
+    Assert::assertCount(1, $before);
 
-    $updating = new ReflectionMethod(SushiToJsonCoverageModel::class, 'handleSingleJsonUpdating');
-    $updating->setAccessible(true);
-    $updating->invoke(null, $model); // id missing → early return
-    $model->setAttribute('id', 99);
-    $updating->invoke(null, $model); // index null → early return
-
-    $deleting = new ReflectionMethod(SushiToJsonCoverageModel::class, 'handleSingleJsonDeleting');
-    $deleting->setAccessible(true);
-    $empty = new SushiToJsonCoverageModel;
-    $deleting->invoke(null, $empty);
-    $empty->setAttribute('id', 99);
-    $deleting->invoke(null, $empty);
-
-    $boot = new ReflectionMethod(SushiToJsonCoverageModel::class, 'bootSushiToJson');
-    $boot->setAccessible(true);
-    $boot->invoke(null);
-
-    $eventModel = new SushiToJsonCoverageModel(['name' => 'Evt']);
-    $fire = new ReflectionMethod($eventModel, 'fireModelEvent');
-    $fire->setAccessible(true);
-    try {
-        $fire->invoke($eventModel, 'creating', false);
-        $fire->invoke($eventModel, 'updating', false);
-        $fire->invoke($eventModel, 'deleting', false);
-    } catch (\Throwable) {
-        // sushi/json IO may fail; boot closures still executed until failure
+    // Senza id, e con un id che nel file non c'e': il file resta com'e'.
+    foreach ([null, 99] as $id) {
+        $stranger = new SushiToJsonCoverageModel(['name' => 'Estraneo']);
+        $stranger->setAttribute('id', $id);
+        $fire->invoke($stranger, 'updating');
+        $fire->invoke($stranger, 'deleting');
+        Assert::assertSame($before, $model->loadExistingData());
     }
-
-    $normalize = new ReflectionMethod($model, 'normalizeJsonItems');
-    $normalize->setAccessible(true);
-    Assert::assertSame([], $normalize->invoke($model, [1, 'x']));
 
     File::deleteDirectory($base);
 });
@@ -250,15 +217,9 @@ test('Sushi audit fields with named auth model and csv scalar id', function (): 
         });
     });
 
-    $apply = new ReflectionMethod(SushiToJsonAuthCoverageModel::class, 'applyAuditFields');
-    $apply->setAccessible(true);
-    $authModel = new SushiToJsonAuthCoverageModel;
-    $apply->invoke(null, $authModel);
+    $authModel = new SushiToJsonAuthCoverageModel(['name' => 'Autore']);
+    (new ReflectionMethod($authModel, 'fireModelEvent'))->invoke($authModel, 'creating');
     Assert::assertSame(42, $authModel->getAttribute('created_by'));
-
-    $applyUp = new ReflectionMethod(SushiToJsonAuthCoverageModel::class, 'applyUpdatingAuditField');
-    $applyUp->setAccessible(true);
-    $applyUp->invoke(null, $authModel);
     Assert::assertSame(42, $authModel->getAttribute('updated_by'));
 
     $resolveKey = new ReflectionMethod(SushiToCsvCoverageModel::class, 'resolveRowIdKey');
@@ -330,9 +291,17 @@ test('TenantServiceProvider load user connection and filter model classes', func
 });
 
 test('final remaining statement branches', function (): void {
-    $maxDb = new ReflectionMethod(SushiToJsonThrowingQueryModel::class, 'maxIdFromDatabase');
-    $maxDb->setAccessible(true);
-    Assert::assertSame(0, $maxDb->invoke(null));
+    // La tabella in memoria non risponde: l'id si ricava dal file.
+    $dir = sys_get_temp_dir().'/sushi_json_throw_'.uniqid('', true);
+    File::ensureDirectoryExists($dir);
+    File::put($dir.'/rows.json', '[{"id":4,"name":"Quattro"}]');
+    $this->mockAppService(GetTenantFilePathAction::class, static function (MockInterface $mock) use ($dir): void {
+        $mock->allows(['execute' => $dir.'/rows.json']);
+    });
+    $throwing = new SushiToJsonThrowingQueryModel(['name' => 'Cinque']);
+    (new ReflectionMethod($throwing, 'fireModelEvent'))->invoke($throwing, 'creating');
+    Assert::assertSame(5, $throwing->getAttribute('id'));
+    File::deleteDirectory($dir);
 
     $resolveDefaultHost = new ReflectionMethod(GetTenantNameAction::class, 'resolveFromDefaultHost');
     $resolveDefaultHost->setAccessible(true);

@@ -5,22 +5,23 @@ declare(strict_types=1);
 return [
     'fields' => [
         'title' => [
-            'label' => 'title',
+            'label' => 'Titolo',
         ],
         'brand' => [
-            'label' => 'brand',
+            'label' => 'Marca',
         ],
         'category' => [
-            'label' => 'category',
+            'label' => 'Categoria',
         ],
         'description' => [
-            'label' => 'description',
+            'label' => 'Descrizione',
         ],
         'price' => [
-            'label' => 'price',
+            'label' => 'Prezzo',
         ],
         'rating' => [
-            'label' => 'rating',
+            'label' => 'Valutazione',
         ],
+        'name' => ['label' => 'Dominio'],
     ],
 ];

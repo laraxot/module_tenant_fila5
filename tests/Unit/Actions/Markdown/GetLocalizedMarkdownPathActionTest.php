@@ -14,11 +14,13 @@ use PHPUnit\Framework\Assert;
 use function Safe\file_put_contents;
 use function Safe\unlink;
 
+uses(TestCase::class);
+
 it('gets localized markdown path if it exists', function (): void {
     App::setLocale('it');
 
     $tempDir = sys_get_temp_dir();
-    $tempFile = $tempDir.'/test.md';
+    $tempFile = $tempDir.'/'.uniqid('tenant-md-', true).'.md';
     file_put_contents($tempFile, 'test');
 
     /** @var TestCase $this */
@@ -40,7 +42,7 @@ it('gets fallback markdown path if localized does not exist', function (): void 
     App::setLocale('it');
 
     $tempDir = sys_get_temp_dir();
-    $tempFile = $tempDir.'/fallback.md';
+    $tempFile = $tempDir.'/'.uniqid('tenant-md-', true).'.md';
     file_put_contents($tempFile, 'test');
 
     /** @var TestCase $this */

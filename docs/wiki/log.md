@@ -26,7 +26,7 @@ module: "Tenant"
 ## [2026-07-01] [INGEST] Database factories — rimossa `Factories_/`
 
 - Regola generica: [modules-structure-rules.md#database-folder-lowercase-rule](../../../../../bashscripts/ai/wiki/concepts/modules-structure-rules.md#database-folder-lowercase-rule)
-- Wiki modulo: [lowercase-database-factories-directory.md](./concepts/lowercase-database-factories-directory.md)
+- Wiki modulo: [lowercase-database-factories-directory.md](concepts/lowercase-directories.md#lowercase-database-factories-directory)
 - `database/Factories_/` era copia stale (gitignore); canonico = `database/factories/`
 - Aggiornati: `method-name-homonyms.md` (path solo minuscolo), `concepts/index.md`, `index.md`
 - Audit: `bash bashscripts/tools/audit-database-folder-lowercase.sh Tenant`

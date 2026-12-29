@@ -30,7 +30,7 @@ documentation_date: "2026-05-27"
 
 ## Scopo
 
-Tenant è il modulo che gestisce il multi-tenancy dell'ecosistema. Il modello `Tenant` ha `slug`, `domain`, `database`, `settings` e una relazione `users()` (`HasMany`); la relazione molti-a-molti utente↔tenant passa dal pivot `TenantUser` del modulo User. È il layer che permette a più organizzazioni di coesistere in un'unica installazione.
+Tenant è il modulo che gestisce il multi-tenancy dell'ecosistema. Il modello `Tenant` ha `slug`, `domain`, `database`, `settings` e una relazione `users()` molti-a-molti, che passa dal pivot `TenantUser` del modulo User. La tabella `tenants` sta sulla connessione `user`. È il layer che permette a più organizzazioni di coesistere in un'unica installazione.
 
 ## Religione
 
@@ -86,7 +86,7 @@ Le applicazioni SaaS moderne hanno bisogno di multi-tenancy per servire più cli
 - **Database**: `Providers/TenantServiceProvider::registerDB()` crea una connessione per ogni modulo copiando la default
   e la **alias sulla stessa istanza** della default (una sola sessione/transazione); le connessioni dichiarate
   esplicitamente nella config del tenant restano separate.
-- **Modelli**: il modello `Tenant` del modulo ha `users()` come `HasMany`; la relazione `tenants()` e la classe
+- **Modelli**: il modello `Tenant` del modulo ha `users()` come `BelongsToMany` e legge la connessione `user`; la relazione `tenants()` e la classe
   astratta `BaseTenant` stanno nel modulo **User** (`Models/Traits/HasTenants`, `Models/BaseTenant`).
 
 ## Indice della documentazione
@@ -95,16 +95,16 @@ Questo README e' l'**unico indice** della cartella `docs/` (rimossi `index.md`, 
 `index-generated.md`: duplicati o generati).
 
 - [Scopo del modulo](./purpose.md)
-- [BMAD](./bmad/00-index.md) · [Audit](./bmad/audit.md) · [Piano di miglioramento](./bmad/piano-miglioramento.md)
-- [ECC](./ecc/00-index.md)
+- [BMAD](bmad/index.md#00-index) · [Audit](./bmad/audit.md) · [Piano di miglioramento](./bmad/piano-miglioramento.md)
+- [ECC](bmad/ecc/00-index.md)
 - [Regole](./rules-index.md)
-- [Story](./stories/) · [Audit qualita' corrente](stories/0011-audit-qualita.story.md)
+- [Story](stories/) · [Audit qualita' corrente](stories/0011-audit-qualita.story.md)
 - [Wiki](./wiki/)
 - [Standard config database](./database-config-standard.md) · [Dati dell'ente](./ente-data.md) · [Test del modulo](./testing.md)
-- [BMAD](./bmad/README.md) · BMAD index · [CHANGELOG BMAD](./bmad/CHANGELOG.md)
-- [ADR](./adr/README.md) · [Contratti](./contracts/README.md) · [ECC](./ecc/00-index.md)
-- [Story](./stories/) · [Audit qualita' corrente](stories/0011-audit-qualita.story.md)
-- [Wiki](./wiki/) · [Roadmap](./roadmap/README.md) · [Manuale utente](./manuals/manuale-utente.md)
+- [BMAD](./bmad/README.md) · BMAD index
+- [ADR](./adr/README.md) · [Contratti](contracts/README.md) · [ECC](bmad/ecc/00-index.md)
+- [Story](stories/) · [Audit qualita' corrente](stories/0011-audit-qualita.story.md)
+- [Wiki](./wiki/) · [Roadmap](bmad/roadmap/README.md) · [Manuale utente](./manuals/manuale-utente.md)
 
 Regole sui nomi: kebab-case, **nessuna data nel nome** di file o cartelle (la data va nel frontmatter).
 

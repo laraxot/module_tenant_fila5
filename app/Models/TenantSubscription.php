@@ -19,8 +19,8 @@ use Modules\Tenant\Models\Traits\TenantSubscriptionRelations;
  * @property string|null $status
  * @property int|null $max_users
  * @property int|null $current_users
- * @property int|null $max_storage_gb
- * @property int|null $current_storage_gb
+ * @property float|null $max_storage_gb
+ * @property float|null $current_storage_gb
  * @property string|null $billing_cycle
  * @property float|null $billing_amount
  * @property Carbon|null $next_billing_date
@@ -59,6 +59,10 @@ class TenantSubscription extends BaseModel
     protected function casts(): array
     {
         return array_merge(parent::casts(), [
+            // Decimali in tabella: senza cast tornano come testo ('50.00').
+            'max_storage_gb' => 'float',
+            'current_storage_gb' => 'float',
+            'billing_amount' => 'float',
             'next_billing_date' => 'datetime',
             'expires_at' => 'datetime',
         ]);

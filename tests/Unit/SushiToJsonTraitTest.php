@@ -8,12 +8,13 @@ use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Mockery;
-use Mockery\Expectation;
 use Modules\Tenant\Actions\Config\GetTenantFilePathAction;
 use Modules\Tenant\Models\TestSushiModel;
 use Modules\Tenant\Tests\TestCase;
 
 use function Safe\json_encode;
+
+uses(TestCase::class);
 
 beforeEach(function (): void {
     /** @var TestCase $this */
@@ -154,15 +155,18 @@ describe('SushiToJson Trait', function (): void {
 
     it('handles save errors gracefully', function (): void {
         /** @var TestCase $this */
-        $expectation = File::partialMock()->shouldReceive('put');
-        if ($expectation instanceof Expectation) {
-            $expectation->andThrow(new \RuntimeException('write failed'));
-        }
+        // Un file al posto della cartella: la scrittura fallisce davvero, senza finte.
+        File::deleteDirectory($this->testDirectory);
+        File::put($this->testDirectory, 'non sono una cartella');
 
         /** @var array<int, array<string, mixed>> $testData */
         $testData = $this->sushiTestData();
 
-        expect($this->sushiModel()->saveToJson($testData))->toBeFalse();
+        try {
+            expect($this->sushiModel()->saveToJson($testData))->toBeFalse();
+        } finally {
+            File::delete($this->testDirectory);
+        }
     });
 
     it('handles creating event correctly', function (): void {

@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Modules\Tenant\Tests\Unit;
 
 use Mockery;
-use Mockery\Expectation;
 use Modules\Tenant\Actions\Domains\GetDomainsArrayAction;
 use Modules\Tenant\Models\Domain;
+use Modules\Tenant\Tests\TestCase;
 use PHPUnit\Framework\Assert;
+
+uses(TestCase::class);
 
 afterEach(function (): void {
     Mockery::close();
@@ -20,9 +22,7 @@ test('domain model can be instantiated', function (): void {
 
 test('get rows method works correctly', function (): void {
     $mock = Mockery::mock(GetDomainsArrayAction::class);
-    $expectation = $mock->shouldReceive('execute');
-    assert($expectation instanceof Expectation);
-    $expectation->andReturn([
+    TestCase::expectMockery($mock, 'execute')->andReturn([
         ['id' => 1, 'name' => 'test-domain.com'],
         ['id' => 2, 'name' => 'example.org'],
     ]);

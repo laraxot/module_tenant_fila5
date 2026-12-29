@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\File;
 use Modules\Tenant\Tests\Fixtures\TestSushiModelForPath;
+use Modules\Tenant\Tests\TestCase;
 use PHPUnit\Framework\Assert;
 
 use function Safe\json_decode;
+
+uses(TestCase::class);
 
 beforeEach(function () {
     // Configura il modello di test con path JSON esplicito
@@ -308,52 +311,30 @@ it('performs file operations efficiently', function (): void {
 })->group('file-operations');
 
 it('scales efficiently with data size', function (): void {
-    $sizes = [10, 25, 50, 100, 200];
-    $results = [];
-
-    foreach ($sizes as $size) {
+    // Il migliore di cinque giri: un giro solo misura i disturbi della macchina, non il codice.
+    $perRecord = function (int $size): array {
         $testData = createTestData($size);
+        $save = [];
+        $load = [];
+        for ($round = 0; $round < 5; $round++) {
+            $startTime = microtime(true);
+            expect($this->model->saveToJson($testData))->toBeTrue();
+            $save[] = microtime(true) - $startTime;
 
-        // Misura tempo di salvataggio
-        $startTime = microtime(true);
-        $result = $this->model->saveToJson($testData);
-        $saveTime = microtime(true) - $startTime;
-
-        expect($result)->toBeTrue();
-
-        // Misura tempo di caricamento
-        $startTime = microtime(true);
-        $loadedData = $this->model->getSushiRows();
-        $loadTime = microtime(true) - $startTime;
-
-        expect($loadedData)->toHaveCount($size);
-
-        $results[$size] = [
-            'save_time' => $saveTime,
-            'load_time' => $loadTime,
-            'total_time' => $saveTime + $loadTime,
-        ];
-    }
-
-    // Verifica scalabilità
-    foreach ($sizes as $size) {
-        if ($size > 10) {
-            $index = array_search($size, $sizes, strict: true);
-            Assert::assertIsInt($index);
-            $previousSize = $sizes[$index - 1];
-            $previousResults = $results[$previousSize];
-            $currentResults = $results[$size];
-
-            // Il tempo dovrebbe crescere linearmente o sub-linearmente
-            $expectedMaxGrowth = 2.5; // Massimo 2.5x per raddoppio della dimensione
-
-            $saveGrowth = $currentResults['save_time'] / $previousResults['save_time'];
-            $loadGrowth = $currentResults['load_time'] / $previousResults['load_time'];
-
-            expect($saveGrowth)->toBeLessThan($expectedMaxGrowth); // Salvataggio deve scalare linearmente per $size record
-            expect($loadGrowth)->toBeLessThan($expectedMaxGrowth); // Caricamento deve scalare linearmente per $size record
+            $startTime = microtime(true);
+            expect($this->model->getSushiRows())->toHaveCount($size);
+            $load[] = microtime(true) - $startTime;
         }
-    }
+
+        return ['save' => min($save) / $size, 'load' => min($load) / $size];
+    };
+
+    $small = $perRecord(100);
+    $large = $perRecord(1000);
+
+    // Costo per record costante, con un margine: una crescita quadratica qui varrebbe dieci volte tanto.
+    expect($large['save'])->toBeLessThan($small['save'] * 3)
+        ->and($large['load'])->toBeLessThan($small['load'] * 3);
 })->group('scalability');
 
 it('meets performance benchmarks', function (): void {

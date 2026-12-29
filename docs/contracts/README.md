@@ -19,7 +19,7 @@ Leggili prima di scrivere in `config/<tenant>/` o di toccare le Action `Config/*
 ## Contratto di comportamento di un'Action
 
 Ogni invariante ha un ID stabile nel formato `TENANT-<AREA>-INV-N`; il test Pest corrispondente usa lo stesso ID come group.
-Regola: `Modules/Xot/docs/rules/action-behavioral-contract.md`.
+Regola: `Modules/Xot/docs/adr/rules/action-behavioral-contract.md`.
 
 Un file per Action, nome in kebab-case della classe (`create-ticket-action.md`), frontmatter `type: contract` e
 `action: <FQCN>`, e queste sei sezioni nell'ordine:
@@ -119,3 +119,5 @@ Riferimenti: [decisione harness del progetto](https://github.com/festionali/base
 - **Verifica**: `php .harness/bin/verify` dalla root controlla solo la struttura; la prova funzionale (Pest dell'owner, browser E2E) è separata. Senza group Pest o con suite non eseguita lo stato è **NON DIMOSTRATO**, mai PASS presunto.
 - **ECC**: un indice con marker di merge è invalido; citare una suite non significa averla eseguita (`pass`, `fail`, `non eseguito`).
 - **Second Brain**: QMD/Graphify e `.harness/memory/{facts,lessons}.md` sono puntatori a evidenza datata, non copie dei contratti.
+
+- [GetEnteDataAction](get-ente-data-action.md)

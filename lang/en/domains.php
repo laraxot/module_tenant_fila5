@@ -25,4 +25,11 @@ return [
             'label' => 'Delete',
         ],
     ],
+    'table' => [
+        'empty_heading' => 'No domains',
+        'empty_description' => 'There are no domains to show: create the first domain.',
+    ],
+    'navigation' => [
+        'icon' => 'heroicon-o-globe-alt',
+    ],
 ];

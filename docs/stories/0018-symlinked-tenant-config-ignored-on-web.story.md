@@ -1,4 +1,5 @@
 ---
+updated: 2026-12-28
 title: "Config del tenant ignorata via web (symlink eu/fixcity) e pulizia del log errori"
 type: story
 bmad: true
@@ -7,7 +8,7 @@ created: 2026-11-12
 owner: module:Tenant
 module: Tenant
 related:
-  - ../../../Notify/docs/stories/0049-mail-server-send-receive.story.md
+  - ../../../Notify/docs/wiki/argomenti/storie-aperte.md
 tags: [tenant, config, symlink, regression, database, log, livewire]
 qmd: "symlinked tenant config ignored on web"
 ---

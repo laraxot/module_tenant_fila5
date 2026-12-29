@@ -6,11 +6,11 @@ return [
     'navigation' => [
         'plural' => 'Domini',
         'group' => [
-            'name' => 'Admin',
+            'name' => 'Tenant',
         ],
-        'label' => 'Dominio',
+        'label' => 'Domini',
         'sort' => 6,
-        'icon' => 'tenant-domain-animated',
+        'icon' => 'heroicon-o-globe-alt',
     ],
     'fields' => [
         'domain' => [
@@ -26,25 +26,25 @@ return [
             'description' => '',
         ],
         'list' => [
-            'label' => 'Lista Domini',
+            'label' => 'Lista domini',
             'tooltip' => '',
             'helper_text' => '',
             'description' => '',
         ],
         'create' => [
-            'label' => 'Crea Dominio',
+            'label' => 'Crea dominio',
             'tooltip' => '',
             'helper_text' => '',
             'description' => '',
         ],
         'edit' => [
-            'label' => 'Modifica Dominio',
+            'label' => 'Modifica dominio',
             'tooltip' => '',
             'helper_text' => '',
             'description' => '',
         ],
         'destroy' => [
-            'label' => 'Elimina Dominio',
+            'label' => 'Elimina dominio',
             'tooltip' => '',
             'helper_text' => '',
             'description' => '',
@@ -83,28 +83,28 @@ return [
         'set_primary' => 'Imposta come Principale',
         'domain_set_primary' => 'Dominio impostato come principale con successo',
         'create' => [
-            'label' => 'create',
+            'label' => 'Crea dominio',
         ],
         'applyTableColumnManager' => [
-            'label' => 'applyTableColumnManager',
+            'label' => 'Applica colonne',
         ],
         'openColumnManager' => [
-            'label' => 'openColumnManager',
+            'label' => 'Colonne',
         ],
         'resetColumnManager' => [
-            'label' => 'resetColumnManager',
+            'label' => 'Ripristina colonne',
         ],
         'createAnother' => [
-            'label' => 'createAnother',
+            'label' => 'Crea e aggiungi un altro',
         ],
         'cancel' => [
-            'label' => 'cancel',
+            'label' => 'Annulla',
         ],
         'delete' => [
-            'label' => 'delete',
+            'label' => 'Elimina',
         ],
         'save' => [
-            'label' => 'save',
+            'label' => 'Salva',
         ],
     ],
     'model' => [
@@ -115,6 +115,6 @@ return [
             'label' => 'domain.plural.model',
         ],
     ],
-    'label' => 'Domain',
-    'plural_label' => 'Domain (Plurale)',
+    'label' => 'Dominio',
+    'plural_label' => 'Domini',
 ];

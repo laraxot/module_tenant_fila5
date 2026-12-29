@@ -1,4 +1,5 @@
 ---
+created: 2026-11-30
 updated: 2026-12-16
 title: "STORY — <!-- problema + soluzione in una riga -->"
 type: story

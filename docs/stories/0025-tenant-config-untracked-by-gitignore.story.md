@@ -1,4 +1,6 @@
 ---
+created: 2026-12-16
+updated: 2026-12-28
 title: "config/local untracciata applicando il .gitignore ai file tracciati"
 type: incident
 scope: Tenant
@@ -180,3 +182,7 @@ regola generale.
 ### Confirmation
 
 Aggiungere prova ripetibile (Pest exit code + conteggio, PHPStan, o skip host documentato).
+
+## Copie accorpate
+
+Questa pagina riunisce anche `stories/0029-tenant-config-untracked-by-gitignore.story.md`, copie dello stesso testo.

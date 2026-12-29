@@ -22,8 +22,8 @@ Concetti specifici del modulo Tenant. Carica on-demand via `qmd search` o consul
 
 ## Struttura modulo
 
-- [lowercase-tests-directory.md](./lowercase-tests-directory.md) — solo `tests/`, mai `Tests/`
-- [lowercase-database-factories-directory.md](./lowercase-database-factories-directory.md) — solo `database/factories/`, mai `Factories_` / CamelCase
+- [lowercase-tests-directory.md](lowercase-directories.md#lowercase-tests-directory) — solo `tests/`, mai `Tests/`
+- [lowercase-database-factories-directory.md](lowercase-directories.md#lowercase-database-factories-directory) — solo `database/factories/`, mai `Factories_` / CamelCase
 - [no-app-support-queueable-actions.md](./no-app-support-queueable-actions.md) — conversione Services → Actions e contratto `execute()`
 - [tenant-config-restoration-incident.md](./tenant-config-restoration-incident.md) — config tenant sacri
 

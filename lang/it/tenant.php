@@ -75,11 +75,11 @@ return [
             'fields' => [
                 'name' => 'Nome',
                 'last_name' => 'Cognome',
-                'tax_code' => 'Codice Fiscale',
+                'tax_code' => 'Codice fiscale',
                 'email' => 'Email',
                 'phone' => 'Telefono',
-                'contract_start' => 'Inizio Contratto',
-                'contract_end' => 'Fine Contratto',
+                'contract_start' => 'Inizio contratto',
+                'contract_end' => 'Fine contratto',
                 'deposit' => 'Deposito Cauzionale',
             ],
         ],
@@ -97,7 +97,7 @@ return [
             'delete' => 'Elimina',
             'view' => 'Visualizza',
             'assign' => 'Assegna',
-            'unassign' => 'Rimuovi Assegnazione',
+            'unassign' => 'Rimuovi assegnazione',
             'renew' => 'Rinnova',
             'terminate' => 'Termina',
         ],
@@ -130,7 +130,7 @@ return [
         ],
     ],
     'label' => 'Tenant',
-    'plural_label' => 'Tenant (Plurale)',
+    'plural_label' => 'Tenant',
     'fields' => [
         'id' => [
             'label' => 'Identificativo',
@@ -139,13 +139,13 @@ return [
             'description' => '',
         ],
         'created_at' => [
-            'label' => 'Data Creazione',
+            'label' => 'Data creazione',
             'tooltip' => '',
             'helper_text' => '',
             'description' => '',
         ],
         'updated_at' => [
-            'label' => 'Ultima Modifica',
+            'label' => 'Ultima modifica',
             'tooltip' => '',
             'helper_text' => '',
             'description' => '',
@@ -153,13 +153,13 @@ return [
     ],
     'actions' => [
         'create' => [
-            'label' => 'Crea Tenant',
+            'label' => 'Crea tenant',
         ],
         'edit' => [
-            'label' => 'Modifica Tenant',
+            'label' => 'Modifica tenant',
         ],
         'delete' => [
-            'label' => 'Elimina Tenant',
+            'label' => 'Elimina tenant',
         ],
     ],
 ];

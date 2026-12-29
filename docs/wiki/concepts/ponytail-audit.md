@@ -20,7 +20,7 @@ related:
 **Incidente 2026-07-01:** config tenant per dominio eliminate per errore in cleanup repo-wide — fuori perimetro ponytail. Vedi [tenant-config-restoration-incident.md](./tenant-config-restoration-incident.md).
 
 - [Findings Tenant](../../ponytail-audit-over-engineering.md)
-- [Hub audit](../../../../../../docs/audit/ponytail-audit.md)
-- [Remediation](../../../../../../docs/project/ponytail-audit-remediation.md)
+- [Hub audit](../../../../../../docs/qualita/audit/ponytail-audit.md)
+- [Remediation](../../../../../../docs/progetto/project/ponytail-audit-remediation.md)
 
 Aggiornare solo finding e stato specifici di questo modulo.

@@ -39,7 +39,7 @@ it('can create a tenant', function (): void {
 it('can create a tenant with settings', function (): void {
     /** @var TestCase $this */
     try {
-        $schema = DB::connection('tenant')->getSchemaBuilder();
+        $schema = DB::connection('user')->getSchemaBuilder();
         if (! $schema->hasColumn('tenants', 'settings')) {
             $this->skipTest('Colonna tenants.settings assente sullo schema condiviso.');
         }

@@ -2,4 +2,4 @@
 
 declare(strict_types=1);
 
-return [];
+return ['fields' => ['name' => ['label' => 'Dominio'], 'id' => ['label' => 'ID']]];

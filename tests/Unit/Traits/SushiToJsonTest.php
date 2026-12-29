@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Tenant\Tests\Unit\Traits;
 
 use Exception;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Mockery;
 use Mockery\MockInterface;
@@ -107,7 +106,9 @@ it('loads valid json data correctly', function (): void {
 
     $rows = $this->model->getSushiRows();
 
-    expect($rows)->toBe($testData);
+    expect(array_column($rows, 'name'))->toBe(['Test Item 1', 'Test Item 2'])
+        ->and(array_column($rows, 'metadata'))->toBe(['{"key":"value1"}', '{"key":"value2"}'])
+        ->and($rows[0])->toHaveKeys(['created_at', 'updated_by']); // le colonne dello schema ci sono sempre
 });
 
 it('normalizes nested arrays in json data', function (): void {
@@ -152,7 +153,8 @@ it('saves data to json file successfully', function (): void {
     $savedData = json_decode($savedContent, true);
     Assert::assertIsArray($savedData);
 
-    expect($savedData)->toBe($testData);
+    // Il file contiene un elenco: l'id sta nella riga, non nella chiave.
+    expect($savedData)->toBe(array_values($testData));
 });
 
 it('creates directory if not exists when saving', function (): void {
@@ -166,10 +168,10 @@ it('creates directory if not exists when saving', function (): void {
 });
 
 it('returns false when saving fails', function (): void {
-    // Mock del metodo getJsonFile per simulare un errore
+    // Il percorso passa per un file: la cartella non si puo' creare nemmeno da root, che altrimenti la creerebbe davvero.
     /** @var TestSushiModel&MockInterface $mockModel */
     $mockModel = Mockery::mock(TestSushiModel::class)->makePartial();
-    $mockModel->shouldReceive('getJsonFile')->andReturn('/invalid/path/that/cannot/be/created');
+    $mockModel->shouldReceive('getJsonFile')->andReturn(__FILE__.'/cartella/dati.json');
 
     $result = $mockModel->saveToJson([['test' => 'data']]);
 
@@ -188,7 +190,7 @@ it('loads existing data correctly', function (): void {
 
     $existingData = $this->model->loadExistingData();
 
-    expect($existingData)->toBe($testData);
+    expect($existingData)->toBe(array_values($testData));
 });
 
 it('returns empty array when no existing data', function (): void {
@@ -221,16 +223,14 @@ it('returns id 1 when no existing data', function (): void {
 });
 
 it('returns auth id when user is authenticated', function (): void {
-    Auth::shouldReceive('id')->once()->andReturn(123);
+    $this->actingAsId('123');
 
     $authId = $this->model->authId();
 
-    expect($authId)->toBe(123);
+    expect($authId)->toBe('123');
 });
 
 it('returns null when user is not authenticated', function (): void {
-    Auth::shouldReceive('id')->once()->andReturn(null);
-
     $authId = $this->model->authId();
 
     expect($authId)->toBeNull();
@@ -247,7 +247,7 @@ it('handles creating event correctly', function (): void {
     File::put($this->testJsonPath, json_encode($testData, JSON_PRETTY_PRINT));
 
     // Mock dell'utente autenticato
-    Auth::shouldReceive('id')->andReturn(456);
+    $this->actingAsId('456');
 
     // Crea un nuovo modello
     $newModel = new TestSushiModel;
@@ -264,11 +264,10 @@ it('handles creating event correctly', function (): void {
     $savedData = json_decode($savedContent, true);
     Assert::assertIsArray($savedData);
 
-    expect($savedData)->toHaveKey('2'); // Nuovo ID dovrebbe essere 2
     $newRow = $this->jsonRecordAt($savedData, '2');
     Assert::assertSame('New Item', $newRow['name'] ?? null);
-    Assert::assertSame(456, $newRow['created_by'] ?? null);
-    Assert::assertSame(456, $newRow['updated_by'] ?? null);
+    Assert::assertSame('456', $newRow['created_by'] ?? null);
+    Assert::assertSame('456', $newRow['updated_by'] ?? null);
 });
 
 it('handles updating event correctly', function (): void {
@@ -288,7 +287,7 @@ it('handles updating event correctly', function (): void {
     File::put($this->testJsonPath, json_encode($testData, JSON_PRETTY_PRINT));
 
     // Mock dell'utente autenticato
-    Auth::shouldReceive('id')->andReturn(789);
+    $this->actingAsId('789');
 
     // Carica il modello esistente
     $existingModel = new TestSushiModel;
@@ -307,7 +306,7 @@ it('handles updating event correctly', function (): void {
     $updatedRow = $this->jsonRecordAt($savedData, '1');
     Assert::assertSame('Updated Name', $updatedRow['name'] ?? null);
     Assert::assertSame('Updated Description', $updatedRow['description'] ?? null);
-    Assert::assertSame(789, $updatedRow['updated_by'] ?? null);
+    Assert::assertSame('789', $updatedRow['updated_by'] ?? null);
 });
 
 it('handles deleting event correctly', function (): void {
@@ -333,8 +332,7 @@ it('handles deleting event correctly', function (): void {
     $savedData = json_decode($savedContent, true);
     Assert::assertIsArray($savedData);
 
-    expect($savedData)->not->toHaveKey('1');
-    expect($savedData)->toHaveKey('2');
+    expect(array_column($savedData, 'id'))->toBe([2]);
     $keptRow = $this->jsonRecordAt($savedData, '2');
     Assert::assertSame('Item to Keep', $keptRow['name'] ?? null);
 });
@@ -363,7 +361,6 @@ it('works with sushi package integration', function (): void {
     // Testa l'integrazione con Sushi
     $rows = $this->model->getSushiRows();
 
-    expect($rows)->toBe($testData);
     expect($rows)->toHaveCount(2);
     $row1 = $this->jsonRecordAt($rows, '1');
     $row2 = $this->jsonRecordAt($rows, '2');

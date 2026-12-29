@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Tenant\Tests\Unit;
 
 use Exception;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Request;
 use Mockery;
@@ -206,6 +205,7 @@ describe('Tenant statement coverage — models and policies', function (): void 
         /** @var MockInterface&UserContract $user */
         $user = Mockery::mock(UserContract::class);
         $user->shouldReceive('hasRole')->with('super-admin')->andReturn(false);
+        $user->shouldReceive('hasRole')->with('tenant::admin')->andReturn(false);
         $user->shouldReceive('hasPermissionTo')->andReturn(true);
 
         $policy = new DomainPolicy;
@@ -357,33 +357,20 @@ describe('Tenant statement coverage — SushiToJson named model', function (): v
         File::delete($jsonPath);
         Assert::assertSame(1, $nextId->invoke($model));
 
-        $boot = new ReflectionMethod(SushiToJsonCoverageModel::class, 'bootSushiToJson');
-        $boot->setAccessible(true);
-        $boot->invoke(null);
-
-        Auth::shouldReceive('id')->andReturn(7);
-
-        $creating = new ReflectionMethod(SushiToJsonCoverageModel::class, 'handleSingleJsonCreating');
-        $creating->setAccessible(true);
+        $this->actingAsId('7');
+        $fire = new ReflectionMethod(SushiToJsonCoverageModel::class, 'fireModelEvent');
         $fresh = new SushiToJsonCoverageModel(['name' => 'Created']);
-        $creating->invoke(null, $fresh);
+        $fire->invoke($fresh, 'creating');
         Assert::assertSame(1, $fresh->getAttribute('id'));
-        Assert::assertTrue(File::exists($fresh->getJsonFile()));
+        Assert::assertSame('7', $fresh->getAttribute('created_by'));
+        Assert::assertSame(['Created'], array_column($fresh->loadExistingData(), 'name'));
 
-        $updating = new ReflectionMethod(SushiToJsonCoverageModel::class, 'handleSingleJsonUpdating');
-        $updating->setAccessible(true);
         $fresh->setAttribute('name', 'Updated');
-        $updating->invoke(null, $fresh);
+        $fire->invoke($fresh, 'updating');
+        Assert::assertSame(['Updated'], array_column($fresh->loadExistingData(), 'name'));
 
-        $deleting = new ReflectionMethod(SushiToJsonCoverageModel::class, 'handleSingleJsonDeleting');
-        $deleting->setAccessible(true);
-        $deleting->invoke(null, $fresh);
-
-        $intValue = new ReflectionMethod(SushiToJsonCoverageModel::class, 'intValue');
-        $intValue->setAccessible(true);
-        Assert::assertSame(5, $intValue->invoke(null, 5));
-        Assert::assertSame(5, $intValue->invoke(null, '5'));
-        Assert::assertSame(0, $intValue->invoke(null, []));
+        $fire->invoke($fresh, 'deleting');
+        Assert::assertSame([], $fresh->loadExistingData());
 
         $find = new ReflectionMethod($model, 'findRowIndexById');
         $find->setAccessible(true);

@@ -14,7 +14,7 @@ use Modules\Tenant\Models\TenantFeatureSetting;
  */
 final class IsTenantFeatureEnabledAction
 {
-    public function execute(int $tenantId, TenantFeatureEnum $feature): bool
+    public function execute(string $tenantId, TenantFeatureEnum $feature): bool
     {
         $setting = TenantFeatureSetting::query()
             ->where('tenant_id', $tenantId)

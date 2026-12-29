@@ -15,7 +15,7 @@ qmd: "ECC audit Tenant verification security testing laravel php-reviewer securi
 
 # Audit ECC — Tenant
 
-Mappa finding → capability ECC. Dettaglio: [../bmad/audits/tenant-audit.md](../bmad/audits/tenant-audit.md). Indice: [00-index.md](./00-index.md).
+Mappa finding → capability ECC. Dettaglio: [../bmad/audits/tenant-audit.md](../audits/tenant-audit.md). Indice: [00-index.md](00-index.md).
 
 ## Contratto PTVX
 
@@ -73,14 +73,14 @@ Azioni al posto dei service, base Xot, nessuna label hardcoded, array PHP una ch
 
 ## Riferimenti
 
-- [00-index](./00-index.md)
-- [BMAD audit](../bmad/audit.md)
+- [00-index](00-index.md)
+- [BMAD audit](../audit.md)
 qmd: "ECC audit Tenant php-reviewer security-reviewer database-reviewer architect tenant isolation Host TrustHosts policy password"
 ---
 
 # Audit ECC — Tenant
 
-Mappa finding → capability ECC. Dettaglio: [../bmad/audits/tenant-audit.md](../bmad/audits/tenant-audit.md). Indice: [00-index.md](./00-index.md).
+Mappa finding → capability ECC. Dettaglio: [../bmad/audits/tenant-audit.md](../audits/tenant-audit.md). Indice: [00-index.md](00-index.md).
 
 | Capability ECC | Esito | Finding | Azione |
 |---|---|---|---|

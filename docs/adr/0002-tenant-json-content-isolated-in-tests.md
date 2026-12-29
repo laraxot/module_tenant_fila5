@@ -52,5 +52,5 @@ alla prima richiesta. Le altre config del tenant (`database.php`, `xra.php`...) 
 ## Conferma
 
 - `cd laravel && vendor/bin/pest Modules/Tenant/tests --group=TENANT-FILE-PATH-INV-3`: il test `keeps JSON content written by tests out of the versioned tenant config` in `Modules/Tenant/tests/Unit/Actions/Config/GetTenantFilePathActionTest.php` prova che una scrittura di test non tocca `config/`.
-- Contratto: [get-tenant-file-path-action](../contracts/get-tenant-file-path-action.md), invariante `TENANT-FILE-PATH-INV-3`.
+- Contratto: [get-tenant-file-path-action](contracts/get-tenant-file-path-action.md), invariante `TENANT-FILE-PATH-INV-3`.
 - Review: chi aggiunge un tipo di contenuto scrivibile fuori da `database/content/` estende la regola in `GetTenantFilePathAction` e aggiunge il test.

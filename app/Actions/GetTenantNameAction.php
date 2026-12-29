@@ -6,6 +6,7 @@ namespace Modules\Tenant\Actions;
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use RuntimeException;
 use Safe\Exceptions\FilesystemException;
 use Spatie\QueueableAction\QueueableAction;
 
@@ -43,7 +44,27 @@ class GetTenantNameAction
 
         return $this->resolveFromParts($parts)
             ?? $this->resolveFromDefaultHost($default)
-            ?? 'localhost';
+            ?? $this->fallbackTenant($server_name);
+    }
+
+    /**
+     * Fallback fail-closed: fuori local/testing un host senza config tenant NON
+     * ricade su `localhost` (config/localhost/xra.php dichiara MFA disabled:
+     * un dominio nuovo o un deploy senza la cartella tenant spegnerebbe il
+     * secondo fattore in silenzio). Meglio un errore esplicito e visibile in
+     * health/log che un tenant sbagliato. In console/worker l'host viene da
+     * app.url: se la sua config manca, anche il worker si ferma dichiarandolo.
+     */
+    private function fallbackTenant(string $serverName): string
+    {
+        if (app()->environment(['local', 'testing'])) {
+            return 'localhost';
+        }
+
+        throw new RuntimeException(
+            'Tenant non risolvibile per host ['.$serverName.']: cartella config/<dominio invertito> assente. '.
+            'Nessun fallback localhost fuori local/testing (fail-closed MFA).'
+        );
     }
 
     /**
@@ -51,6 +72,11 @@ class GetTenantNameAction
      */
     private function resolveFromParts(Collection $parts): ?string
     {
+        // Host vuoto: il percorso sarebbe la cartella `config` stessa, che esiste, e il nome del tenant una stringa vuota.
+        if ($parts->implode('') === '') {
+            return null;
+        }
+
         $path = $this->buildConfigPath($parts);
         if (file_exists($path)) {
             return $this->tenantNameFromPath($path);
@@ -74,7 +100,7 @@ class GetTenantNameAction
     private function resolveFromDefaultHost(string $default): ?string
     {
         $defaultPath = implode('/', array_reverse(explode('.', $default)));
-        $path = base_path('config/'.$defaultPath);
+        $path = config_path($defaultPath);
 
         if ($defaultPath === '' || ! file_exists($path)) {
             return null;

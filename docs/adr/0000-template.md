@@ -1,4 +1,7 @@
 ---
+title: "<!-- Titolo: il problema risolto e la soluzione scelta -->"
+created: 2026-11-23
+updated: 2026-12-28
 status: proposed            # proposed | accepted | rejected | deprecated | superseded by NNNN
 date: YYYY-MM-DD
 decision-makers:

@@ -62,11 +62,11 @@ Ogni file del tenant si raggiunge con `GetTenantFilePathAction` (`config/<tenant
 Il codice di oggi segue la decisione, con due scarti trovati leggendolo il 2026-11-26 (Pest non eseguito):
 
 - `tests/Unit/Actions/GetTenantNameActionTest.php` (righe 9 e 18) si aspetta `com/example/myapp`, ma né `laravel/config/com/example/myapp` né `laravel/config/com/example` esistono (`resolveFromParts` richiede la cartella): con il codice attuale il risultato ripiega sull'host di `app.url` e infine su `localhost`, mai su `com/example/myapp`. Il test va riscritto con cartelle temporanee, come fa `tests/Unit/TenantGapsCoverageTest.php`.
-- Con host vuoto (`app.url` vuoto e nessun `SERVER_NAME`) `buildConfigPath` dà la cartella `config/` stessa e il nome risolto è stringa vuota invece di `localhost` (`GetTenantNameAction::tenantNameFromPath`/`logicalTenantName`). Limite annotato in [get-tenant-name-action](../contracts/get-tenant-name-action.md).
+- Con host vuoto (`app.url` vuoto e nessun `SERVER_NAME`) `buildConfigPath` dà la cartella `config/` stessa e il nome risolto è stringa vuota invece di `localhost` (`GetTenantNameAction::tenantNameFromPath`/`logicalTenantName`). Limite annotato in [get-tenant-name-action](contracts/get-tenant-name-action.md).
 
 ## Conferma
 
 - `cd laravel && vendor/bin/pest Modules/Tenant/tests --group=TENANT-FILE-PATH-INV-2`: nome file con traversal rifiutato (`tests/Feature/TenantConfigIsolationTest.php`, `tests/Unit/Actions/Config/GetTenantFilePathActionTest.php`).
 - `cd laravel && vendor/bin/pest Modules/Tenant/tests --group=TENANT-NAME-INV-2` e `--group=TENANT-NAME-INV-3`: host `www.foo.example.com` risolto su `com/example` (parti accorciate) e ripiego su `app.url` (`tests/Unit/TenantGapsCoverageTest.php`).
 - `tests/Feature/TenantConfigIsolationTest.php`, test `rejects malicious server name with path traversal`: un host con `../` ricade su `localhost` (nessun group).
-- Contratti: [get-tenant-name-action](../contracts/get-tenant-name-action.md), [get-tenant-file-path-action](../contracts/get-tenant-file-path-action.md).
+- Contratti: [get-tenant-name-action](contracts/get-tenant-name-action.md), [get-tenant-file-path-action](contracts/get-tenant-file-path-action.md).

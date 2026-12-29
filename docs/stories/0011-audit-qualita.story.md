@@ -4,7 +4,7 @@ type: story
 module: Tenant
 status: review
 created: 2026-11-19
-updated: 2026-11-19
+updated: '2026-12-24'
 issues: ["https://github.com/laraxot/base_techplanner_fila5/issues/64"]
 qmd: "audit qualita story tenant"
 ---
@@ -76,3 +76,7 @@ connessioni di modulo sulla connessione default in `TenantServiceProvider::regis
 ### Confirmation
 
 Aggiungere prova ripetibile (Pest exit code + conteggio, PHPStan, o skip host documentato).
+
+## Copie accorpate
+
+Questa pagina riunisce anche `stories/0024-audit-qualita.story.md`, copie dello stesso testo.

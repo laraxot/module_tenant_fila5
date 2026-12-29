@@ -1,4 +1,6 @@
 ---
+created: 2026-12-24
+updated: 2026-12-28
 title: "BelongsToTenant resta: un trait condiviso ha un consumatore nei test"
 type: story
 status: review

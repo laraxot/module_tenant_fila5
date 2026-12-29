@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Modules\Tenant\Tests\Unit;
 
 use App\Application;
+use Modules\Tenant\Tests\TestCase;
 use PHPUnit\Framework\Assert;
 
 use function Safe\mkdir;
 use function Safe\realpath;
+
+uses(TestCase::class);
 
 it('returns real path when requested public path exists', function (): void {
     $root = sys_get_temp_dir().'/appcov-'.uniqid('', true);
@@ -39,7 +42,7 @@ it('returns base real path plus requested segment when segment does not exist', 
     Assert::assertSame(realpath($publicDir).'/missing/file.txt', $result);
 });
 
-it('returns plain fallback path when public_html base path does not exist', function (): void {
+it('falls back to the Laravel public folder when public_html does not exist', function (): void {
     $root = sys_get_temp_dir().'/appcov-'.uniqid('', true);
     $basePath = $root.'/laravel';
 
@@ -48,5 +51,5 @@ it('returns plain fallback path when public_html base path does not exist', func
     $app = new Application($basePath);
     $result = $app->publicPath('foo/bar');
 
-    Assert::assertSame($basePath.'/../public_html/foo/bar', $result);
+    Assert::assertSame($basePath.'/public/foo/bar', $result);
 });

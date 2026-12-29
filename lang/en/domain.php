@@ -6,11 +6,11 @@ return [
     'navigation' => [
         'plural' => 'Domains',
         'group' => [
-            'name' => 'Admin',
+            'name' => 'Tenant',
         ],
-        'label' => 'Domain',
+        'label' => 'Domains',
         'sort' => 6,
-        'icon' => 'tenant-domain-animated',
+        'icon' => 'heroicon-o-globe-alt',
     ],
     'fields' => [
         'domain' => [
@@ -82,9 +82,7 @@ return [
         'primary_domain' => 'Primary Domain',
         'set_primary' => 'Set as Primary',
         'domain_set_primary' => 'Domain set as primary successfully',
-        'logout' => [
-            'icon' => 'logout',
-        ],
+        'create' => ['label' => 'New domain'],
     ],
     'model' => [
         'label' => 'domain.model',
@@ -94,6 +92,6 @@ return [
             'label' => 'domain.plural.model',
         ],
     ],
-    'label' => 'Missing Label',
-    'plural_label' => 'Missing Plural label',
+    'label' => 'Domain',
+    'plural_label' => 'Domains',
 ];

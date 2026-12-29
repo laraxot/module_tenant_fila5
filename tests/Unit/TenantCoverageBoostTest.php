@@ -115,7 +115,7 @@ describe('Tenant coverage boost — Filament and policy surface', function (): v
         Assert::assertArrayHasKey('index', $resourcePages);
         Assert::assertSame(['name'], array_keys($formSchema));
         Assert::assertArrayHasKey('id', $infolistSchema);
-        Assert::assertArrayHasKey('updated_at', $tableColumns);
+        Assert::assertSame(['name', 'id'], array_keys($tableColumns));
         Assert::assertSame([], DomainResource::getRelations());
     });
 

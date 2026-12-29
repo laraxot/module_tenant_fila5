@@ -1,144 +1,96 @@
 ---
-title: "Manuale utente — Tenant"
-type: user-manual
+title: "Manuale utente — Pannello Tenant"
+document_type: guide
 status: active
 module: Tenant
-updated: 2026-11-25
-qmd: "manuale utente tenant"
+updated: 2026-12-28
+qmd: "manuale utente tenant pannello admin domini impostazioni sito"
 ---
 
-# Manuale utente — Modulo Tenant (pannello `tenant/admin`)
+# Manuale utente — Pannello Tenant
 
-> Ogni schermata di questo manuale è uno screenshot reale catturato dall'istanza di prova
-> isolata (dati sintetici, utente di prova super-admin). Gli elementi non verificati sono
-> dichiarati come tali. Aggiornato 2026-11-25.
+Questo manuale descrive il pannello del modulo **Tenant**, su `/tenant/admin`. Ogni schermata è una cattura reale,
+con data e rotta nella didascalia e la sua impronta in `screenshots.json`. I dati nelle immagini sono inventati.
+Quando un passo è ricavato dal codice e non è stato provato, è scritto.
 
 ## Scopo
 
-Il modulo Tenant fornisce il pannello di amministrazione `tenant/admin` per l'identità del
-sito e per l'elenco dei domini. Il tenant attivo si ricava dal dominio della richiesta
-(`APP_URL`), quindi il pannello opera sul tenant che lo ospita.
+Il pannello mostra quali domini l'installazione riconosce e permette di cambiare il nome del sito e l'altezza del logo.
+Il tenant su cui lavori è quello del dominio da cui sei entrato. Utenti e ruoli si gestiscono nel modulo User.
 
 ## Accesso
 
-- Pagina di accesso: `/tenant/admin/login` (pannello Filament `tenant::admin`, provider
-  `Modules/Tenant/app/Providers/Filament/AdminPanelProvider.php`).
-- Richiede un utente autenticato; le pagine del pannello rispondono 200 solo dopo il login.
-- Il pannello mostra il titolo «Tenant · Amministrazione» e due gruppi di menu: **Admin**
-  (Dominio) e **Configurazione** (Impostazioni), più il link «Pannello principale».
-- La voce «Impostazioni» è riservata ai super-admin (`SettingPage`, vedi
-  `Modules/Tenant/app/Filament/Pages/SettingPage.php`); la matrice dei ruoli dipende dalle
-  policy Xot/User e non è stata verificata con account diversi dal super-admin di prova.
+Pagina di accesso: `/tenant/admin/login`. Serve un ruolo pannello `tenant::admin`, `tenant::operator`, `tenant::supervisor` o `tenant::reader`, oppure `super-admin`; l'elenco domini segue la policy `domain.*` (`tenant::admin` e `super-admin` la superano).
 
-## Attori
+![Pagina di accesso al pannello Tenant con email e password](assets/login.webp)
 
-| Attore | Cosa vede | Fonte |
-|---|---|---|
-| Ospite | Solo la pagina di accesso (`/tenant/admin/login`) | screenshot `login` |
-| Utente autenticato | Dashboard, lista e form Domini | screenshot `dashboard`, `domini-crea`, `domini-modifica` |
-| Super-admin | Anche Impostazioni | screenshot `impostazioni`; `SettingPage` |
+*Figura: pagina di accesso — schermata reale del 28 dicembre 2026 (`/tenant/admin/login`), istanza di prova con
+dati sintetici; manifesto `screenshots.json`.*
 
-## Pagine
+1. Scrivi **Email** e **Password**. **Mostra password** fa vedere quello che stai scrivendo.
+2. Spunta **Ricordami** solo su un dispositivo tuo.
+3. Premi **Accedi**.
 
-### Accesso
+Se hai dimenticato la password usa **Hai smarrito la password?**. Se entri ma non vedi una voce di menu, il tuo account
+non ha il permesso per quella sezione: chiedilo a chi gestisce i ruoli.
 
-![Pagina di accesso](assets/login.webp)
+## Dashboard
 
-Campi: **Email** (obbligatorio), **Password** (obbligatorio, con «Mostra password»),
-**Ricordami**. Link «Hai smarrito la password?» verso
-`/tenant/admin/password-reset/request` (route presente in `route:list`, non aperta a mano).
+Rotta: `/tenant/admin`.
 
-### Dashboard
+![Dashboard del pannello Tenant con i collegamenti a Domini e Impostazioni](assets/dashboard.webp)
 
-![Dashboard](assets/dashboard.webp)
+*Figura: dashboard — schermata reale del 28 dicembre 2026 (`/tenant/admin`), istanza di prova con
+dati sintetici; manifesto `screenshots.json`.*
 
-La dashboard mostra solo il titolo «Dashboard»: il template
-`Modules/Tenant/resources/views/filament/pages/dashboard.blade.php` non contiene widget.
-Il badge accanto a «Dominio» nel menu riporta il numero di domini elencati.
+La **Panoramica pannello** porta alle sezioni che puoi aprire. Il numero accanto a **Domini** dice quanti sono.
 
-### Domini (`/tenant/admin/domains`)
+## Domini
 
-Lista, creazione e modifica dei domini. I domini **non sono una tabella del database**: la
-risorsa `Domain` è un modello Sushi (`Modules/Tenant/app/Models/Domain.php`) che ricava le
-righe da `GetDomainsArrayAction`, cioè dalle cartelle di `config/`. Un dominio è quindi una
-cartella di configurazione, non un record salvato dall'utente.
+Rotta: `/tenant/admin/domains`.
 
-Colonne della lista (da `Tables/DomainsTable.php`): **Name**, ricercabile e ordinabile;
-**id** nascosta di default (attivabile dal selettore colonne). Il pulsante «Nuovo» è in alto
-a destra; il pulsante «Nuovo» nella barra della tabella è comportamento condiviso di tutte le
-liste Xot (`HasXotTable::getTableHeaderActions` + `XotBaseListRecords::getHeaderActions`),
-non specifico di questo modulo.
+![Elenco dei domini filtrato con la ricerca localhost](assets/domini.webp)
 
-Non illustro la lista: i nomi che mostra derivano dai percorsi di `config/` e includono
-segmenti interni e suffissi di host di sviluppo (vedi «Difetti noti», punto 3).
+*Figura: elenco dei domini, filtrato con la ricerca «localhost» — schermata reale del 28 dicembre 2026 (`/tenant/admin/domains`), istanza di prova con
+dati sintetici; manifesto `screenshots.json`.*
 
-#### Crea dominio (`/tenant/admin/domains/create`)
+L'immagine è filtrata apposta: l'elenco completo contiene i nomi configurati sull'installazione, da non pubblicare.
 
-![Nuovo dominio](assets/domini-crea.webp)
+Per trovare un dominio scrivi parte del nome in **Cerca**. Un dominio non è un record salvato: è una cartella di
+configurazione sul server. Per questo non c'è un pulsante per crearlo e nella modifica il campo **Dominio** è bloccato.
+Per aggiungerne uno serve chi gestisce il server ([manuale amministratore](admin.md)).
 
-Campi mostrati dal form (`Schemas/DomainForm.php`): **Title**, **Brand**, **Category**,
-**Description** (editor ricco), **Price** (prefisso `$`), **Rating**. Questi campi non
-corrispondono al modello `Domain` (che ha `name`, `domain`, `tenant_id`, `is_primary`,
-`status`, `verification_token`, `verified_at`): vedi «Difetti noti», punto 1. Il salvataggio
-non è stato provato.
+Le icone vedi, modifica ed elimina sulle righe si vedono nella schermata ma non sono state provate (la risorsa registra solo la pagina elenco): non usarle su un dominio vero.
 
-#### Modifica dominio (`/tenant/admin/domains/{id}/edit`)
+## Impostazioni
 
-![Modifica dominio](assets/domini-modifica.webp)
+Rotta: `/tenant/admin/setting`. La voce compare solo ai super-admin.
 
-Esempio con la riga `localhost`. Il form mostra gli stessi campi della creazione, **tutti
-vuoti**, perché la riga non ha quegli attributi. Il pulsante «Elimina» è presente nell'intestazione
-ma **non è stato premuto**: non è verificato cosa cancella su una riga derivata da `config/`.
+![Impostazioni con nome del sito e altezza del logo](assets/impostazioni.webp)
 
-### Impostazioni (`/tenant/admin/setting`)
+*Figura: impostazioni del sito — schermata reale del 28 dicembre 2026 (`/tenant/admin/setting`), istanza di prova con
+dati sintetici; manifesto `screenshots.json`.*
 
-![Impostazioni](assets/impostazioni.webp)
+1. Scrivi il **Nome del sito** (al massimo 120 caratteri): compare nei pannelli e nel sito pubblico.
+2. Scrivi l'**Altezza del logo** con l'unità di misura, per esempio `2em` o `32px`.
+3. Premi **Salva**.
 
-Solo super-admin. Campi (`Filament/Pages/SettingPage.php`):
+Senza unità di misura il valore non viene accettato. La modifica vale solo per il tenant del dominio da cui sei entrato:
+controlla l'indirizzo prima di salvare. Il salvataggio non è stato provato per questo manuale.
 
-| Campo | Obbligatorio | Regola | Effetto dichiarato nell'aiuto |
-|---|---|---|---|
-| Nome del sito | sì | max 120 caratteri | nome del brand nei pannelli, titolo del front office |
-| Altezza del logo | sì | `px`, `em` o `rem`, es. `2em`, `32px`; max 16 caratteri | altezza del logo nei pannelli |
+## Domande frequenti
 
-Il pulsante **Salva** scrive nel file `config/{tenant}/metatag.php` tramite
-`TenantConfigData` (`Datas/TenantConfigData.php`). Il valore di prova mostrato è
-`Laravel Pizza Meetups` con altezza `2em`. Il salvataggio effettivo non è stato provato.
+**Un dominio non compare.** Manca la sua cartella di configurazione, o non contiene file `.php`.
 
-## Difetti noti
+**Ho salvato e non è cambiato niente.** Probabilmente sei entrato da un altro dominio.
 
-1. **Form Domini non coerente con il modello.** `DomainForm.php` righe 20–37 dichiara
-   `title`, `brand`, `category`, `description`, `price`, `rating`: campi di un catalogo
-   prodotti, non del modello `Domain`. Evidenza: `domini-crea.webp`, `domini-modifica.webp`.
-   Non corretto: richiede di ridisegnare il form, fuori dallo scope di una correzione piccola.
-2. **Modifica con campi vuoti.** Su una riga esistente (`localhost`) il form non mostra
-   nessun valore. Evidenza: `domini-modifica.webp`.
-3. **Lista Domini espone nomi interni.** `GetDomainsArrayAction.php` (metodi `execute()` riga
-   23 e `recurse()` riga 42) produce i nomi dai percorsi di `config/`; nell'istanza di prova
-   compaiono segmenti come `database` e suffissi `.local`, con nomi di host di sviluppo. La
-   pagina è stata rifiutata come illustrazione per questo motivo (nessuno screenshot nel
-   manuale). Da decidere: filtrare le cartelle non-tenant o derivare la lista da una tabella.
-4. **Titoli in inglese.** Le pagine mostrano «Nuovo Domain» e «Modifica Domain» mentre il
-   breadcrumb dice «Dominio». Il titolo viene dall'etichetta del modello (`getModelLabel` di
-   Filament, non tradotta); `lang/it/domain.php` riga 125 ha `'label' => 'Domain'`. Non
-   corretto: il percorso esatto dell'etichetta non è stato confermato con certezza.
-5. **Etichette grezze nel form di modifica.** `lang/it/domain_form.php` ha come valore di ogni
-   campo il nome del campo stesso (`'label' => 'title'`, ecc.): il form di modifica mostra
-   «title», «brand», «category». Il form di creazione mostra invece i nomi inglesi di default.
-   Correzione prevista: testo italiano reale in `lang/it/domain_form.php`; non applicata
-   perché i campi stessi sono da ridisegnare (punto 1).
-6. **Dashboard vuota.** Solo il titolo; nessun widget (`resources/views/filament/pages/dashboard.blade.php`).
-7. **Traduzioni non collegate.** `lang/it/tenant.php` contiene testi di un gestionale
-   immobiliare (Edifici, Unità Immobiliari, Inquilini, Contratti) che non compaiono nelle
-   pagine del pannello. Non rimosso: da confermare prima.
-8. **Pulsante «Nuovo» duplicato** nella lista: comportamento condiviso di Xot, citato una sola
-   volta, dipende da Xot.
+**Vedo i dati di un'altra organizzazione.** Fermati e segnalalo. Controlla l'indirizzo: è il dominio a decidere su quale
+tenant lavori. Non correggere i dati a mano.
 
-## Limiti di questo manuale
+## Tastiera, zoom e telefono
 
-- Nessun dato reale: l'istanza di prova non ha record di domini salvati.
-- Non provati: salvataggio dei form, eliminazione di una riga, permessi per utenti non super-admin.
-- La pagina di recupero password è presente nelle route ma non è stata fotografata.
+Il pannello deve potersi usare anche solo con **Tab** e **Invio** e con lo zoom del browser (Ctrl e +). Se un
+pulsante non si raggiunge o non si legge, segnala pagina e passo: è un difetto da correggere, non un tuo errore.
 
 ## Fonti
 

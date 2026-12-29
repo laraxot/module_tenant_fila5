@@ -6,7 +6,7 @@ module: "Tenant"
 type: concept
 tags: [index]
 created: 2026-07-14
-updated: 2026-07-27
+updated: '2026-12-24'
 qmd: "index"
 related:
   - "./phpstan-corrections-january.md"
@@ -31,8 +31,8 @@ Indice operativo del wiki Tenant.
 - [forbidden-folders-rule](../../../../../bashscripts/ai/wiki/concepts/modules-structure-rules.md#forbidden-folders): Vincoli strutturali strict.
 - [llm-wiki-standard](../../../../docs/project/karpathy-llm-wiki-adoption.md): Mapping repository e ciclo di vita conoscenza.
 - [laravel-multi-tenancy](../../../../docs/wiki/concepts/laravel-multi-tenancy.md): Multi-tenancy patterns.
-- [lowercase-tests-directory](./concepts/lowercase-tests-directory.md): solo `tests/`, mai `Tests/`.
-- [lowercase-database-factories-directory](./concepts/lowercase-database-factories-directory.md): solo `database/factories|seeders|migrations` minuscolo; mai `Factories_/`.
+- [lowercase-tests-directory](concepts/lowercase-directories.md#lowercase-tests-directory): solo `tests/`, mai `Tests/`.
+- [lowercase-database-factories-directory](concepts/lowercase-directories.md#lowercase-database-factories-directory): solo `database/factories|seeders|migrations` minuscolo; mai `Factories_/`.
 - [services-to-queueable-actions](./concepts/no-app-support-queueable-actions.md): mapping completo `TenantService` → `app(...)->execute()` e regola no injection tra Actions.
 - [tenant-module-status-registry](../tenant-module-status-registry.md) — registry `modules_statuses.json` per overlay tenant (`config/local/workorder/`)
 - [runtime-config-religion-hub](../../../../Themes/docs/shared-components/runtime-config-religion-hub.md) — hub cross-modulo (permission, config.php, statuses)
@@ -48,8 +48,8 @@ Gestione multi-tenancy, isolamento dati, tenant scoping e provisioning.
 | [.gitkeep](./concepts/.gitkeep) | Concept | - | 2026-04-21 |
 | [tenant-module-status-registry](../tenant-module-status-registry.md) | Concept | Registry moduli abilitati per tenant | 2026-07-27 |
 | [tenant-config-restoration-incident](./concepts/tenant-config-restoration-incident.md) | Troubleshooting | Ripristino config tenant 2026-07-01 | 2026-07-01 |
-| [lowercase-database-factories-directory](./concepts/lowercase-database-factories-directory.md) | Concept | `database/factories/` canonico; `Factories_` vietata | 2026-07-01 |
-| [lowercase-tests-directory](./concepts/lowercase-tests-directory.md) | Concept | Cartella test canonica minuscola | 2026-06-30 |
+| [lowercase-database-factories-directory](concepts/lowercase-directories.md#lowercase-database-factories-directory) | Concept | `database/factories/` canonico; `Factories_` vietata | 2026-07-01 |
+| [lowercase-tests-directory](concepts/lowercase-directories.md#lowercase-tests-directory) | Concept | Cartella test canonica minuscola | 2026-06-30 |
 | [xotbase-table-columns-enforcement](reference/raccolta-conoscenza.md#xotbase-table-columns-enforcement-4342b35c33) | Concept | 1 Table file — DomainsTable populated | 2026-05-07 |
 
 ## Best Practices

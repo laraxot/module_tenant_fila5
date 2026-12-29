@@ -1,4 +1,6 @@
 ---
+created: 2026-12-11
+updated: 2026-12-11
 title: "Topic legacy-roadmap"
 type: digest
 status: active
@@ -98,4 +100,4 @@ Roadmap operativo del module **Tenant**, suddiviso in file tematici.
 
 ## Regola
 
-Aggiornare prima i file in `docs/roadmap/`, poi questo indice se cambia la struttura.
+Aggiornare prima i file in `docs/bmad/roadmap/`, poi questo indice se cambia la struttura.

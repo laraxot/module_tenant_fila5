@@ -25,4 +25,11 @@ return [
             'label' => 'Elimina',
         ],
     ],
+    'table' => [
+        'empty_heading' => 'Nessun dominio',
+        'empty_description' => 'Non ci sono domini da mostrare: crea il primo dominio.',
+    ],
+    'navigation' => [
+        'icon' => 'heroicon-o-globe-alt',
+    ],
 ];

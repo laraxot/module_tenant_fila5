@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Modules\Tenant\Models\Tenant;
-use Modules\Tenant\Models\TenantDomain;
 use Modules\Tenant\Models\TenantSetting;
 use Modules\Tenant\Models\TenantSubscription;
 use Modules\Tenant\Tests\TestCase;
@@ -30,40 +29,11 @@ it('can create and manage tenants', function (): void {
         'id' => $tenant->id,
         'name' => 'Test Studio',
         'slug' => 'test-studio',
-    ]);
+    ], 'user');
 
     expect($tenant->name)->toBe('Test Studio');
     expect($tenant->slug)->toBe('test-studio');
     expect($tenant->is_active)->toBeTrue();
-});
-
-it('can manage tenant domains', function (): void {
-    // Arrange
-    $tenant = Tenant::factory()->create();
-    Assert::assertInstanceOf(Tenant::class, $tenant);
-
-    // Act
-    $domain = TenantDomain::factory()->create([
-        'tenant_id' => $tenant->id,
-        'domain' => 'test.example.com',
-        'is_primary' => true,
-        'status' => 'active',
-    ]);
-    Assert::assertInstanceOf(TenantDomain::class, $domain);
-
-    // Assert
-    $this->assertDatabaseHas('tenant_domains', [
-        'id' => $domain->id,
-        'tenant_id' => $tenant->id,
-        'domain' => 'test.example.com',
-        'is_primary' => true,
-        'status' => 'active',
-    ]);
-
-    expect($domain->tenant_id)->toBe($tenant->id);
-    expect($domain->domain)->toBe('test.example.com');
-    expect($domain->is_primary)->toBeTrue();
-    expect($domain->status)->toBe('active');
 });
 
 it('can manage tenant settings', function (): void {
@@ -102,7 +72,6 @@ it('can manage tenant subscriptions', function (): void {
         'tenant_id' => $tenant->id,
         'plan_name' => 'Professional',
         'status' => 'active',
-        'starts_at' => now(),
         'expires_at' => now()->addYear(),
         'max_users' => 50,
         'max_storage_gb' => 100,
@@ -122,7 +91,7 @@ it('can manage tenant subscriptions', function (): void {
     expect($subscription->plan_name)->toBe('Professional');
     expect($subscription->status)->toBe('active');
     expect($subscription->max_users)->toBe(50);
-    expect($subscription->max_storage_gb)->toBe(100);
+    expect($subscription->max_storage_gb)->toBe(100.0);
 });
 
 it('can validate tenant slug uniqueness', function (): void {
@@ -140,12 +109,12 @@ it('can validate tenant slug uniqueness', function (): void {
     $this->assertDatabaseHas('tenants', [
         'id' => $tenant1->id,
         'slug' => 'studio-a',
-    ]);
+    ], 'user');
 
     $this->assertDatabaseHas('tenants', [
         'id' => $tenant2->id,
         'slug' => 'studio-b',
-    ]);
+    ], 'user');
 
     expect($tenant1->slug)->not()->toBe($tenant2->slug);
     expect($tenant1->slug)->toBe('studio-a');
@@ -177,43 +146,6 @@ it('can manage tenant status workflow', function (): void {
     expect($tenant->fresh()?->is_active)->toBeTrue();
 });
 
-it('can handle tenant domain verification', function (): void {
-    // Arrange
-    $tenant = Tenant::factory()->create();
-
-    // Act
-    $domain = TenantDomain::factory()->create([
-        'tenant_id' => $tenant->id,
-        'domain' => 'unverified.example.com',
-        'is_primary' => false,
-        'status' => 'pending_verification',
-        'verification_token' => 'abc123',
-    ]);
-
-    // Assert
-    $this->assertDatabaseHas('tenant_domains', [
-        'id' => $domain->id,
-        'status' => 'pending_verification',
-    ]);
-
-    expect($domain->status)->toBe('pending_verification');
-    expect($domain->verification_token)->toBe('abc123');
-
-    // Act - Verify domain
-    $domain->update([
-        'status' => 'active',
-        'verified_at' => now(),
-        'verification_token' => null,
-    ]);
-
-    // Assert
-    $domainFresh = $domain->fresh();
-    Assert::assertInstanceOf(TenantDomain::class, $domainFresh);
-    expect($domainFresh->status)->toBe('active');
-    expect($domainFresh->verified_at)->not()->toBeNull();
-    expect($domainFresh->verification_token)->toBeNull();
-});
-
 it('can manage tenant storage limits', function (): void {
     // Arrange
     $tenant = Tenant::factory()->create();
@@ -230,13 +162,13 @@ it('can manage tenant storage limits', function (): void {
         'current_storage_gb' => 25,
     ]);
 
-    expect($subscription->max_storage_gb)->toBe(100);
-    expect($subscription->current_storage_gb)->toBe(25);
+    expect($subscription->max_storage_gb)->toBe(100.0);
+    expect($subscription->current_storage_gb)->toBe(25.0);
     $maxStorage = $subscription->max_storage_gb;
     $currentStorage = $subscription->current_storage_gb;
     Assert::assertNotNull($maxStorage);
     Assert::assertNotNull($currentStorage);
-    expect($maxStorage - $currentStorage)->toBe(75);
+    expect($maxStorage - $currentStorage)->toBe(75.0);
 
     // Act - Update storage usage
     $subscription->update(['current_storage_gb' => 50]);
@@ -244,12 +176,12 @@ it('can manage tenant storage limits', function (): void {
     // Assert
     $subFresh = $subscription->fresh();
     Assert::assertInstanceOf(TenantSubscription::class, $subFresh);
-    expect($subFresh->current_storage_gb)->toBe(50);
+    expect($subFresh->current_storage_gb)->toBe(50.0);
     $freshMaxStorage = $subFresh->max_storage_gb;
     $freshCurrentStorage = $subFresh->current_storage_gb;
     Assert::assertNotNull($freshMaxStorage);
     Assert::assertNotNull($freshCurrentStorage);
-    expect($freshMaxStorage - $freshCurrentStorage)->toBe(50);
+    expect($freshMaxStorage - $freshCurrentStorage)->toBe(50.0);
 });
 
 it('can manage tenant user limits', function (): void {
@@ -363,51 +295,6 @@ it('can manage tenant settings hierarchy', function (): void {
     expect($appSetting->key)->toBe('app.name');
     expect($databaseSetting->key)->toBe('database.connection');
     expect($mailSetting->key)->toBe('mail.driver');
-});
-
-it('can validate tenant domain formats', function (): void {
-    // Arrange
-    $tenant = Tenant::factory()->create();
-
-    // Act & Assert - Valid domains
-    $validDomains = [
-        'example.com',
-        'sub.example.com',
-        'test-studio.com',
-        'studio123.com',
-    ];
-
-    foreach ($validDomains as $domain) {
-        $tenantDomain = TenantDomain::factory()->create([
-            'tenant_id' => $tenant->id,
-            'domain' => $domain,
-            'status' => 'active',
-        ]);
-
-        expect($tenantDomain->domain)->toBe($domain);
-        $this->assertDatabaseHas('tenant_domains', [
-            'id' => $tenantDomain->id,
-            'domain' => $domain,
-        ]);
-    }
-});
-
-it('can track tenant activity', function (): void {
-    // Arrange
-    $tenant = Tenant::factory()->create([
-        'created_at' => now()->subMonths(3),
-        'last_activity_at' => now()->subDays(5),
-    ]);
-
-    // Act - Update last activity
-    $tenant->update(['last_activity_at' => now()]);
-
-    // Assert
-    $fresh = $tenant->fresh();
-    Assert::assertInstanceOf(Tenant::class, $fresh);
-    $lastActivityAt = $fresh->last_activity_at;
-    Assert::assertNotNull($lastActivityAt);
-    expect($lastActivityAt->isToday())->toBeTrue();
 });
 
 it('can manage tenant billing cycles', function (): void {

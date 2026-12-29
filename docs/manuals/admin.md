@@ -1,114 +1,97 @@
 # Manuale admin — Tenant
 
-## Scopo
+L'admin di piattaforma usa il pannello `tenant/admin` per
+controllare quali domini l'installazione riconosce e, se
+super-admin, per l'identità del sito. Ruoli: `tenant::admin` e
+`super-admin` (policy in `app/Models/Policies/`, assegnazione nel
+modulo User).
 
-L'admin di piattaforma è l'unico ruolo che interagisce davvero
-con Tenant: gestisce l'anagrafica dei tenant e dei loro domini,
-le impostazioni per tenant e le sottoscrizioni, in modo che ogni
-organizzazione lavori isolata sulle proprie configurazioni.
+## Come funzionano i domini
 
-Modelli reali del modulo: `Tenant`, `TenantDomain`, `Domain`,
-`TenantSetting`, `TenantSubscription`, `DatabaseConfig`.
-Configurazioni collegate: `config/database.php`,
-`config/modules.php`, `config/metatag.php`. Action dedicate a
-domini, configurazione, traduzioni e moduli in `app/Actions/`.
+I domini non si creano dal pannello: ogni dominio è una cartella
+di `config/` con almeno un file `.php` di configurazione, e il
+nome si legge al contrario (`www.cliente.it` diventa
+`config/it/cliente/`). L'elenco in `/tenant/admin/domains` è
+ricavato da quelle cartelle (`Domain`, modello Sushi su
+`GetDomainsArrayAction`): è una vista della configurazione, non un
+archivio da modificare. Nel form di dettaglio il campo **Dominio** è
+in sola lettura, perché il nome è il percorso della cartella.
 
-## Accesso
+Per associare un nuovo dominio serve quindi chi gestisce il
+server: crea la cartella di configurazione, poi verifica aprendo
+quel dominio che l'applicazione risolva l'organizzazione giusta.
 
-1. Entrare nel pannello Filament di amministrazione dichiarato in
-   `module.json`:
-   `Modules\Tenant\Providers\Filament\AdminPanelProvider`
-   (l'URL esatto del pannello dipende dalla base ospite: da
-   confermare in app).
-2. Le credenziali e il diritto di accesso al pannello sono gestiti
-   dal modulo User (Tenant richiede Xot, User e UI in
-   `module.json`): senza un utente con i permessi giusti in User,
-   Tenant da solo non fa entrare nessuno.
-3. In `app/Filament` esistono `Forms`, `Pages` e `Resources`:
-   le voci di menu reali vanno confermate in app, perché i nomi
-   esatti delle singole Resource non sono stati verificati
-   (rate limit GitHub durante la stesura di questo manuale).
+## Operazioni nel pannello
 
-## Operazioni passo passo
+1. **Dashboard** (`/tenant/admin`): punto di partenza; il
+   contatore accanto a «Domini» riporta quanti domini sono
+   riconosciuti.
+2. **Domini** (`/tenant/admin/domains`): elenco ricercabile dei
+   domini riconosciuti. La risorsa registra solo la pagina elenco:
+   le icone vedi/modifica/elimina sulle righe non sono provate e
+   non vanno usate su un dominio vero.
+3. **Impostazioni** (`/tenant/admin/setting`, solo super-admin):
+   nome del sito (obbligatorio, massimo 120 caratteri) e altezza
+   del logo (obbligatoria, in `px`, `em` o `rem`, per esempio
+   `2em`). Salvando si scrive `config/{tenant}/metatag.php` del
+   tenant corrente.
 
-Etichette di schermata «da confermare in app»: i nomi dei modelli
-sono reali, le diciture esatte dei pulsanti vanno lette
-nell'interfaccia (`lang/it` non ancora verificato).
+![Pagina di accesso al pannello Tenant](assets/login.webp)
 
-### Creare un tenant
+*Figura: pagina di accesso al pannello Tenant — schermata reale del 28 dicembre 2026 (`/tenant/admin/login`), istanza di prova con
+dati sintetici; manifesto `screenshots.json`.*
 
-1. Aprire la Resource dei tenant (`Tenant`) nel pannello Admin.
-2. Creare il record con i dati anagrafici dell'organizzazione.
-3. Salvare e verificare che compaia nell'elenco.
+![Dashboard del pannello Tenant](assets/dashboard.webp)
 
-### Associare un dominio
+*Figura: dashboard del pannello Tenant — schermata reale del 28 dicembre 2026 (`/tenant/admin`), istanza di prova con
+dati sintetici; manifesto `screenshots.json`.*
 
-1. Aprire la gestione domini (`Domain` / `TenantDomain`).
-2. Creare o selezionare il dominio e associarlo al tenant.
-3. Verificare che aprendo quel dominio l'applicazione risolva il
-   tenant giusto (è il dominio che determina il contesto).
+L'elenco completo dei domini non è illustrato: mostra i nomi
+configurati su quell'istanza, che non vanno pubblicati in un
+manuale. Nel [manuale utente](manuale-utente.md) c'è l'elenco
+filtrato su `localhost`.
 
-### Impostazioni per tenant
-
-1. Aprire le impostazioni (`TenantSetting`) del tenant.
-2. Modificare solo i valori previsti per quel tenant; i default
-   di piattaforma stanno in `config/` (`database.php`,
-   `modules.php`, `metatag.php`).
-3. Salvare e ricontrollare l'effetto dal dominio del tenant.
-
-### Sottoscrizioni
-
-1. Aprire le sottoscrizioni (`TenantSubscription`) del tenant.
-2. Verificare/aggiornare lo stato della sottoscrizione.
-   Piani e policy commerciali restano dell'applicazione ospite:
-   qui sta la struttura, non l'offerta commerciale.
-
-### Configurazione database per tenant
-
-`DatabaseConfig` e `config/database.php` definiscono la
-configurazione database per tenant. La strategia di isolamento
-attiva va verificata in ciascuna base che monta il modulo: non
-assumere che sia la stessa ovunque.
-
-## Cosa non può fare (da questo modulo)
+## Cosa non puoi fare da questo modulo
 
 - Gestire utenti, login, ruoli e permessi: modulo User.
-- Decidere branding, piani e prezzi: applicazione ospite.
+- Creare tenant, sottoscrizioni o impostazioni per tenant dal
+  pannello: i modelli esistono (`Tenant`, `TenantSetting`,
+  `TenantSubscription`, `DatabaseConfig`) ma non hanno schermate
+  qui; piani e prezzi restano dell'applicazione.
 - Applicare l'isolamento ai dati di dominio: ogni modulo applica
   il contesto tenant ai propri dati.
-- Nel modulo non esiste `app/Policies`: i controlli di accesso
-  alle Resource vanno verificati nella base ospite / modulo User,
-  non dati per scontati qui.
 
 ## Errori frequenti
 
-- **Tenant creato ma «non si vede»** — manca l'associazione del
-  dominio (`TenantDomain`): senza dominio il contesto non si
-  risolve.
-- **Dominio che punta al tenant sbagliato** — controllare
-  l'associazione in `TenantDomain` prima di toccare i dati.
-- **Impostazione modificata senza effetto** — verificare se il
-  valore letto è quello di `TenantSetting` o il default in
-  `config/` della base ospite.
-- **Accesso al pannello negato** — è un problema di utente/ruoli
-  nel modulo User, non di Tenant.
-- **Versione PHP incoerente nei documenti** — `module.json`
-  dichiara PHP `^8.3`, il badge del README in repo indica `^8.4`:
-  da allineare (vedi errori nel report).
+- **«Il dominio non si vede»**: manca la cartella di
+  configurazione, o non contiene file `.php` diretti: senza, il
+  dominio non compare e il contesto non si risolve.
+- **Dominio che risolve l'organizzazione sbagliata**: controllare
+  la cartella `config/` corrispondente prima di toccare i dati.
+- **Impostazione senza effetto**: le Impostazioni scrivono il
+  `metatag.php` del tenant corrente; se sei entrato da un altro
+  dominio, hai modificato un altro tenant.
+- **Accesso negato**: è un problema di utente e ruoli nel modulo
+  User, non di Tenant.
 
-## Screenshot da catturare
+<a id="superadmin"></a>
 
-Da catturare quando l'app gira, ruolo: admin di piattaforma,
-dati: un tenant di prova con dominio di prova (mai dati reali di
-un cliente).
+## Manuale superadmin — Tenant
 
-1. Pannello Admin — elenco tenant (`Tenant`) con il tenant di prova.
-2. Form di creazione/modifica tenant.
-3. Elenco/associazione domini (`Domain`, `TenantDomain`) per il
-   tenant di prova.
-4. Impostazioni per tenant (`TenantSetting`).
-5. Sottoscrizioni (`TenantSubscription`) del tenant di prova.
-6. Eventuale schermata `DatabaseConfig`, se esposta in pannello
-   (da confermare: se non esiste, non inventarla).
-7. Menu del pannello con le voci Tenant visibili, per fissare
-   nomi ed etichette reali in italiano.
+Il super-admin usa le stesse schermate dell'admin, più le
+**Impostazioni** (`/tenant/admin/setting`): nome del sito e
+altezza del logo del tenant corrente, salvati in
+`config/{tenant}/metatag.php`.
+
+![Impostazioni del tenant: nome del sito e altezza del logo](assets/impostazioni.webp)
+
+*Figura: impostazioni del tenant: nome del sito e altezza del logo — schermata reale del 28 dicembre 2026 (`/tenant/admin/setting`), istanza di prova con
+dati sintetici; manifesto `screenshots.json`.*
+
+Non esiste un «passa a qualsiasi tenant e opera come lui» in
+questo pannello: per lavorare su un altro tenant si entra dal suo
+dominio. Le scelte di piattaforma — nuovo dominio di produzione,
+strategia di isolamento, configurazioni globali in `config/` —
+sono lavoro su server e codice, non funzioni del pannello.
+
+Schermate rifatte il 28 dicembre 2026; testo ricontrollato sul codice il 28 dicembre 2026 (`origin/dev` `cfb2f05989`).
