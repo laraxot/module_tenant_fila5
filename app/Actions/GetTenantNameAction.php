@@ -28,7 +28,7 @@ class GetTenantNameAction
 
     public function execute(): string
     {
-        $default = config('app.url');
+        $default = (string) env('APP_URL', '');
 
         if (! \is_string($default)) {
             $default = 'localhost';
@@ -56,7 +56,7 @@ class GetTenantNameAction
      */
     private function withoutDevelopmentTenant(?string $tenant): ?string
     {
-        if ($tenant !== self::DEVELOPMENT_TENANT || app()->environment(['local', 'testing'])) {
+        if ($tenant !== self::DEVELOPMENT_TENANT || in_array(env('APP_ENV'), ['local', 'testing'], true)) {
             return $tenant;
         }
 
@@ -80,7 +80,7 @@ class GetTenantNameAction
      */
     private function fallbackTenant(string $serverName): string
     {
-        if (app()->environment(['local', 'testing'])) {
+        if (in_array(env('APP_ENV'), ['local', 'testing'], true)) {
             return self::DEVELOPMENT_TENANT;
         }
 
