@@ -28,7 +28,7 @@ class GetTenantNameAction
 
     public function execute(): string
     {
-        $default = (string) env('APP_URL', '');
+        $default = (string) ($this->envValue('APP_URL') ?? '');
 
         if (! \is_string($default)) {
             $default = 'localhost';
@@ -56,7 +56,7 @@ class GetTenantNameAction
      */
     private function withoutDevelopmentTenant(?string $tenant): ?string
     {
-        if ($tenant !== self::DEVELOPMENT_TENANT || in_array(env('APP_ENV'), ['local', 'testing'], true)) {
+        if ($tenant !== self::DEVELOPMENT_TENANT || in_array($this->envValue('APP_ENV'), ['local', 'testing'], true)) {
             return $tenant;
         }
 
@@ -80,7 +80,7 @@ class GetTenantNameAction
      */
     private function fallbackTenant(string $serverName): string
     {
-        if (in_array(env('APP_ENV'), ['local', 'testing'], true)) {
+        if (in_array($this->envValue('APP_ENV'), ['local', 'testing'], true)) {
             return self::DEVELOPMENT_TENANT;
         }
 
@@ -215,5 +215,27 @@ class GetTenantNameAction
     private function buildConfigPath(Collection $parts): string
     {
         return config_path($parts->implode(DIRECTORY_SEPARATOR));
+    }
+
+    /**
+     * env() is empty when config is cached (.env not loaded) and config()
+     * is not ready while config files load: fall back to parsing .env.
+     */
+    private function envValue(string $key): ?string
+    {
+        $value = $_SERVER[$key] ?? $_ENV[$key] ?? env($key);
+        if (is_string($value) && $value !== '') {
+            return $value;
+        }
+        $envFile = dirname(__DIR__, 4).'/.env';
+        if (! is_file($envFile)) {
+            return null;
+        }
+        foreach (file($envFile, FILE_IGNORE_NEW_LINES) ?: [] as $line) {
+            if (str_starts_with($line, $key.'=')) {
+                return trim(substr($line, strlen($key) + 1), chr(32).chr(34).chr(39));
+            }
+        }
+        return null;
     }
 }
